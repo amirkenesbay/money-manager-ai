@@ -4,6 +4,7 @@ import { ANDROID_PLATFORM, telegramPlatform } from '../telegram/telegramEnv'
 import { Button } from '../ui/Button'
 import { PhoneIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
+import { SHEET_TITLE } from '../ui/textStyles'
 
 const GUIDE_VIDEOS = {
   ios: `${import.meta.env.BASE_URL}guides/home-screen-ios.mp4`,
@@ -16,7 +17,7 @@ export function HomeScreenGuide({ onAdd, onClose }: { onAdd: () => void; onClose
   const [videoMissing, setVideoMissing] = useState(false)
   return (
     <Sheet label={strings.homeScreenGuideTitle} onClose={onClose}>
-      <h2 className="sheet-title">{strings.homeScreenGuideTitle}</h2>
+      <h2 className={SHEET_TITLE}>{strings.homeScreenGuideTitle}</h2>
       <div className="flex aspect-[9/16] max-h-[45vh] w-[min(14rem,60%)] items-center justify-center self-center overflow-hidden rounded-card bg-(--tint) [&_video]:size-full [&_video]:object-cover">
         {videoMissing
           ? <span className="text-accent [transform:scale(2)]" aria-hidden="true"><PhoneIcon /></span>

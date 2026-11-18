@@ -17,6 +17,7 @@ import { ArrowDownIcon, ChevronRightIcon, SwapIcon, TrashIcon } from '../ui/icon
 import { GlassIcon } from '../ui/GlassIcon'
 import { cn } from '../ui/cn'
 import { ICON_SHORTER, ROW_LAYOUT } from './homeStyles'
+import { AMOUNT } from '../ui/textStyles'
 
 const SECTION = 'flex flex-col gap-4 short:gap-2.5 shorter:gap-2'
 
@@ -37,7 +38,7 @@ export function HomeDebt({ groupId, currency, language, onOpen }: {
     <button type="button" className={cn('glass pressable flex min-h-15 w-full items-center gap-3 rounded-[1.875rem] py-0 pr-3.5 pl-2.5 text-left text-[1rem] text-text short:min-h-13 shorter:min-h-11 shorter:rounded-[1.375rem] [&_svg]:text-muted', ICON_SHORTER)} aria-label={strings.debtsTitle} onClick={onOpen}>
       <GlassIcon kind="debts" />
       <span className="flex-1">{owed ? strings.homeDebtOwed : strings.homeDebtMine}</span>
-      <span className="amount font-label">{formatMoney(String(Math.abs(balance)), currency, language)}</span>
+      <span className={AMOUNT} data-secret>{formatMoney(String(Math.abs(balance)), currency, language)}</span>
       <ChevronRightIcon />
     </button>
   )
@@ -73,7 +74,7 @@ function BudgetTile({ budget, language, onOpen }: { budget: Budget; language: st
       <span className="block h-1.5 overflow-hidden rounded-[0.1875rem] bg-(--tint)" aria-hidden="true">
         <i className="block h-full rounded-[inherit]" style={{ width: `${Math.min(FULL_PERCENT, budget.percent)}%`, background: budgetColor(budget.percent) }} />
       </span>
-      <span className="amount text-xs leading-[1.3] text-muted">{`${formatNumber(budget.spent, language)} / ${formatNumber(budget.limit, language)}`}</span>
+      <span className={cn(AMOUNT, 'text-xs leading-[1.3] text-muted')} data-secret>{`${formatNumber(budget.spent, language)} / ${formatNumber(budget.limit, language)}`}</span>
     </button>
   )
 }
@@ -123,7 +124,7 @@ export function OperationRowBody({ operation, subtitle, currency, language }: { 
         <span className="text-[1rem] font-label shorter:text-lg">{operation.categoryName}</span>
         <span className="truncate text-sm text-muted">{subtitle}</span>
       </span>
-      <span className={cn('amount font-label whitespace-nowrap', operation.type === 'INCOME' && 'text-accent')}>
+      <span className={cn(AMOUNT, operation.type === 'INCOME' && 'text-accent')} data-secret>
         {formatSignedMoney(operation.type, operation.amount, currency, language)}
       </span>
     </>

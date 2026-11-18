@@ -6,6 +6,7 @@ import { CheckIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
 import { cn } from '../ui/cn'
 import { RADIO_MARK } from './moreStyles'
+import { SHEET_TITLE } from '../ui/textStyles'
 
 const PREVIEW = 'relative flex h-26 w-18 flex-col gap-1.5 overflow-hidden rounded-2xl px-2 py-3 shadow-[inset_0_0_0_1px_var(--line)] *:h-5 *:rounded-[0.4375rem] *:first:h-8'
 
@@ -34,7 +35,7 @@ export function ThemeSheet({ me, onChanged, onFailed, onClose }: {
 
   return (
     <Sheet label={strings.themeLabel} onClose={onClose}>
-      <h2 className="sheet-title">{strings.themeLabel}</h2>
+      <h2 className={SHEET_TITLE}>{strings.themeLabel}</h2>
       <div className="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label={strings.themeLabel}>
         {THEMES.map((theme) => (
           <button key={theme} type="button" role="radio" aria-checked={theme === me.theme} className="group glass pressable flex flex-col items-center gap-2.5 rounded-[1.375rem] border-0 px-2 pt-2.5 pb-3 text-sm font-label text-text aria-checked:shadow-[var(--glass-shadow-sm),0_0_0_2px_var(--accent)] press-well" onClick={() => pick(theme)}>

@@ -18,6 +18,9 @@ import { useCategoryIcon } from './useCategoryIcon'
 import { parseAmount } from '../operation/amount'
 import { AmountInput } from '../ui/AmountInput'
 import { LimitSlider } from '../ui/LimitSlider'
+import { LINK_BUTTON } from '../ui/styles'
+import { CAPTION, ERROR_TEXT, HINT } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 export function CategoryForm({ group, language, type, category, onBack, onSaved, onDeleted, onLimit, onBudgetLimit }: {
   group: Group
@@ -90,15 +93,15 @@ export function CategoryForm({ group, language, type, category, onBack, onSaved,
             <div className="switch-row">
               <span className="row-main">
                 <span className="row-title">{strings.budgetRolloverLabel}</span>
-                <span className="caption">{strings.budgetRolloverHint}</span>
+                <span className={CAPTION}>{strings.budgetRolloverHint}</span>
               </span>
               <Switch checked={rollover} label={strings.budgetRolloverLabel} onChange={setRollover} />
             </div>
           )}
         </>
       )}
-      {category && <button type="button" className="link-button danger-link" onClick={() => setDeleteOpen(true)}>{strings.deleteCategory}</button>}
-      {otherError && <p className="error-text" role="alert">{otherError}</p>}
+      {category && <button type="button" className={cn(LINK_BUTTON, 'self-center text-negative')} onClick={() => setDeleteOpen(true)}>{strings.deleteCategory}</button>}
+      {otherError && <p className={ERROR_TEXT} role="alert">{otherError}</p>}
       <BottomBar>
         <Button disabled={submit.pending} onClick={save}>{submit.pending ? strings.saving : category ? strings.saveChanges : strings.save}</Button>
       </BottomBar>
@@ -110,8 +113,8 @@ export function CategoryForm({ group, language, type, category, onBack, onSaved,
           onDone={() => onDeleted(category)}
           onClose={() => setDeleteOpen(false)}
         >
-          <p className="hint">{strings.deleteCategoryWarning}</p>
-          {shared && <p className="hint">{strings.sharedChangeNotice}</p>}
+          <p className={HINT}>{strings.deleteCategoryWarning}</p>
+          {shared && <p className={HINT}>{strings.sharedChangeNotice}</p>}
         </ConfirmSheet>
       )}
     </>

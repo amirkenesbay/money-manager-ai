@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 import { percentOf } from '../percent'
 import { chartColor } from './chartMath'
 import { cn } from '../ui/cn'
-import { RING_CARD } from '../ui/styles'
+import { RING_CARD, WELL } from '../ui/styles'
+import { AMOUNT, CAPTION } from '../ui/textStyles'
 
 const RADIUS = 64
 const STROKE = 20
@@ -55,14 +56,14 @@ function Donut({ values, label, selected, children }: { values: number[]; label:
 export function MonthBars({ label, bars }: { label: string; bars: { key: string; name: string; value: number; caption: string }[] }) {
   const max = Math.max(...bars.map((bar) => bar.value), 0)
   return (
-    <div className="well h-[13.75rem] flex-row items-end justify-between px-3 pt-[1.125rem] pb-3.5" role="img" aria-label={label}>
+    <div className={cn(WELL, 'h-[13.75rem] flex-row items-end justify-between px-3 pt-[1.125rem] pb-3.5')} role="img" aria-label={label}>
       {bars.map((bar, index) => {
         const last = index === bars.length - 1
         return (
           <span key={bar.key} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
-            <span className={cn('amount text-xs', last ? 'text-accent' : 'text-muted')}>{bar.caption}</span>
+            <span className={cn(AMOUNT, 'text-xs', last ? 'text-accent' : 'text-muted')}>{bar.caption}</span>
             <span className={cn('max-h-full min-h-1 w-7 rounded-[0.625rem] shadow-glass-sm [transition:height_var(--appear)]', last ? 'bg-accent' : 'bg-accent-soft')} style={{ height: `${percentOf(bar.value, max)}%` }} />
-            <span className="caption">{bar.name}</span>
+            <span className={CAPTION}>{bar.name}</span>
           </span>
         )
       })}

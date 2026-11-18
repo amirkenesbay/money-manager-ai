@@ -5,7 +5,11 @@ import { selectionTick } from '../telegram/haptics'
 import { prefersLessMotion } from '../ui/motion'
 import { createLiquidLens } from './liquidLens'
 import { type TourTarget, tourTargetSelector } from './tourTarget'
+import { cn } from '../ui/cn'
+import { LINK_BUTTON } from '../ui/styles'
 import './tour.css'
+
+const SKIP_BUTTON = cn(LINK_BUTTON, 'rounded-pill text-muted')
 
 export interface TourStep {
   target: TourTarget
@@ -52,7 +56,7 @@ function useAvailableSteps(steps: TourStep[]): TourStep[] | null {
 function skipButton(label: string, onSkip: () => void): HTMLButtonElement {
   const button = document.createElement('button')
   button.type = 'button'
-  button.className = 'link-button tour-skip'
+  button.className = SKIP_BUTTON
   button.textContent = label
   button.addEventListener('click', onSkip)
   return button

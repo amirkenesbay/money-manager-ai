@@ -11,6 +11,8 @@ import { ChevronLeftIcon, ChevronRightIcon } from '../ui/icons'
 import { Segmented } from '../ui/Segmented'
 import { AnalyticsView, CategoryView, ComparisonView, MembersView } from './reportViews'
 import { currentPeriodMonth, isCalendarMonth, monthRange } from '../operations/periods'
+import { MONTH_ARROW } from '../ui/styles'
+import { TITLE } from '../ui/textStyles'
 
 const REPORT_TABS: ReportTab[] = ['analytics', 'comparison', 'members', 'category']
 
@@ -40,7 +42,7 @@ export function ReportsScreen({ me, group, initialMonth = null, onAddOperation, 
 
   return (
     <>
-      <h1 className="title">{strings.reportsTitle}</h1>
+      <h1 className={TITLE}>{strings.reportsTitle}</h1>
       <div {...tourTarget('reports-tabs')}>
         <Segmented label={strings.reportTabsLabel} options={REPORT_TABS} value={tab} optionKey={(option) => option} optionLabel={strings.reportTab} onChange={setTab} />
       </div>
@@ -73,11 +75,11 @@ function MonthNav({ tab, month, currentMonth, startDay, language, onChange }: {
     : monthTitle(month, startDay, language)
   return (
     <div className="month-nav" {...tourTarget('reports-month')}>
-      <button type="button" className="round-button pressable month-nav-arrow" aria-label={strings.previousMonth} onClick={() => onChange(shiftMonth(month, -1))}>
+      <button type="button" className={MONTH_ARROW} aria-label={strings.previousMonth} onClick={() => onChange(shiftMonth(month, -1))}>
         <ChevronLeftIcon />
       </button>
       <span className="month-nav-title" aria-live="polite">{title}</span>
-      <button type="button" className="round-button pressable month-nav-arrow" aria-label={strings.nextMonth} disabled={month >= currentMonth} onClick={() => onChange(shiftMonth(month, 1))}>
+      <button type="button" className={MONTH_ARROW} aria-label={strings.nextMonth} disabled={month >= currentMonth} onClick={() => onChange(shiftMonth(month, 1))}>
         <ChevronRightIcon />
       </button>
     </div>

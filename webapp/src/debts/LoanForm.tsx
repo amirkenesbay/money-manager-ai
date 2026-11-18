@@ -17,6 +17,9 @@ import { useShake } from '../ui/useShake'
 import { type DueChoice, DUE_CHOICES, latestDueDate, quickDueDate } from './loanDates'
 import { createLoan, fetchLoanPeople } from './loansApi'
 import { DATE_CHIP, DATE_CHIP_ICON, DATE_CHIPS } from '../operation/operationStyles'
+import { AMOUNT_CURRENCY, AMOUNT_FIELD, AMOUNT_INPUT, AMOUNT_INPUT_ROW, FIELD_GROUP, FIELD_INVALID, FIELD_LABEL, TEXT_FIELD } from '../ui/fieldStyles'
+import { AMOUNT, CAPTION, ERROR_TEXT } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 const DIRECTIONS: LoanDirection[] = ['LENT', 'BORROWED']
 const MAX_PERSON_LENGTH = 50
@@ -78,17 +81,17 @@ export function LoanForm({ group, language, initialPerson = '', initialDirection
     <>
       <ScreenHeader title={strings.loanNew} onBack={onBack} />
       <Segmented label={strings.loanNew} options={DIRECTIONS} value={direction} optionKey={(option) => option} optionLabel={directionLabel} onChange={setDirection} />
-      <label className={`amount-field ${attempted && amount === null ? 'field-invalid' : ''} ${amountShake.shakeClass}`} onAnimationEnd={amountShake.onAnimationEnd}>
-        <span className="field-label">{strings.amountLabel}</span>
-        <span className="amount-input-row">
-          <input className="amount-input amount" inputMode="decimal" autoComplete="off" placeholder="0" value={amountText} onChange={(event) => setAmountText(groupAmountInput(event.target.value))} />
-          <span className="amount-currency" aria-hidden="true">{currencySymbol(group.currency)}</span>
+      <label className={cn(AMOUNT_FIELD, attempted && amount === null && FIELD_INVALID, amountShake.shakeClass)} onAnimationEnd={amountShake.onAnimationEnd}>
+        <span className={FIELD_LABEL}>{strings.amountLabel}</span>
+        <span className={AMOUNT_INPUT_ROW}>
+          <input className={cn(AMOUNT, AMOUNT_INPUT)} inputMode="decimal" autoComplete="off" placeholder="0" value={amountText} onChange={(event) => setAmountText(groupAmountInput(event.target.value))} />
+          <span className={AMOUNT_CURRENCY} aria-hidden="true">{currencySymbol(group.currency)}</span>
         </span>
       </label>
-      <fieldset className="field-group">
-        <legend className="field-label">{direction === 'LENT' ? strings.loanTo : strings.loanFrom}</legend>
+      <fieldset className={FIELD_GROUP}>
+        <legend className={FIELD_LABEL}>{direction === 'LENT' ? strings.loanTo : strings.loanFrom}</legend>
         <input
-          className={`text-field ${attempted && person.trim() === '' ? 'field-invalid' : ''} ${personShake.shakeClass}`}
+          className={cn(TEXT_FIELD, attempted && person.trim() === '' && FIELD_INVALID, personShake.shakeClass)}
           onAnimationEnd={personShake.onAnimationEnd}
           aria-label={direction === 'LENT' ? strings.loanTo : strings.loanFrom}
           maxLength={MAX_PERSON_LENGTH}
@@ -101,8 +104,8 @@ export function LoanForm({ group, language, initialPerson = '', initialDirection
           </div>
         )}
       </fieldset>
-      <fieldset className="field-group">
-        <legend className="field-label">{strings.loanDue}</legend>
+      <fieldset className={FIELD_GROUP}>
+        <legend className={FIELD_LABEL}>{strings.loanDue}</legend>
         <div className={DATE_CHIPS}>
           {DUE_CHOICES.map((choice) => (
             choice === 'pick'
@@ -110,10 +113,10 @@ export function LoanForm({ group, language, initialPerson = '', initialDirection
               : <button key={choice} type="button" className={DATE_CHIP} aria-pressed={due === choice} onClick={() => setDue(choice)}>{dueLabel(choice)}</button>
           ))}
         </div>
-        {dueDate && <p className="caption">{strings.loanRemindOn(formatDayLabel(dueDate, today, language))}</p>}
+        {dueDate && <p className={CAPTION}>{strings.loanRemindOn(formatDayLabel(dueDate, today, language))}</p>}
       </fieldset>
-      <input className="text-field" aria-label={strings.loanNotePlaceholder} placeholder={strings.loanNotePlaceholder} value={note} onChange={(event) => setNote(event.target.value)} />
-      {error && <p className="error-text" role="alert">{error}</p>}
+      <input className={TEXT_FIELD} aria-label={strings.loanNotePlaceholder} placeholder={strings.loanNotePlaceholder} value={note} onChange={(event) => setNote(event.target.value)} />
+      {error && <p className={ERROR_TEXT} role="alert">{error}</p>}
       <BottomBar>
         <Button disabled={saving} onClick={save}>{saving ? strings.saving : strings.save}</Button>
       </BottomBar>

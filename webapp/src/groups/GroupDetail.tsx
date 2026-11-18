@@ -24,6 +24,9 @@ import { useMembers } from './useMembers'
 import { NoticesSheet } from './NoticesSheet'
 import { RenameSheet } from './RenameSheet'
 import { SplitSwitch } from './SplitSwitch'
+import { AVATAR, WELL } from '../ui/styles'
+import { BADGE, CAPTION, HINT, SECTION_TITLE } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 const MEMBER_SKELETON_ROWS = 2
 
@@ -50,7 +53,7 @@ export function GroupDetail({ me, group, onBack, onActivate, onUpdated, onDelete
   return (
     <>
       <ScreenHeader title={group.name} onBack={onBack} />
-      <p className="caption">{groupMeta(group)}</p>
+      <p className={CAPTION}>{groupMeta(group)}</p>
       {!group.isActive && <Button variant="secondary" onClick={() => onActivate(group)}>{strings.makeActive}</Button>}
       {shared && <SharedGroupPanels me={me} group={group} notify={notify} />}
       {shared && (
@@ -67,7 +70,7 @@ export function GroupDetail({ me, group, onBack, onActivate, onUpdated, onDelete
             {shared && <li><SettingsRow icon={<TrashIcon />} label={strings.deleteGroup} danger onClick={() => setSheet('delete')} /></li>}
           </ul>
         )
-        : <p className="caption centered">{strings.ownerOnlyHint}</p>}
+        : <p className={cn(CAPTION, 'text-center')}>{strings.ownerOnlyHint}</p>}
       {sheet === 'rename' && <RenameSheet group={group} onSaved={(next) => updated(next, strings.groupRenamedToast)} onClose={() => setSheet(null)} />}
       {sheet === 'notices' && <NoticesSheet group={group} onSaved={(next) => updated(next, strings.groupNoticesSavedToast)} onClose={() => setSheet(null)} />}
       {sheet === 'currency' && <CurrencySheet group={group} language={me.language} onSaved={(next, undo) => updated(next, strings.currencyChangedToast, undo)} onClose={() => setSheet(null)} />}
@@ -79,8 +82,8 @@ export function GroupDetail({ me, group, onBack, onActivate, onUpdated, onDelete
           onDone={() => onDeleted(group)}
           onClose={() => setSheet(null)}
         >
-          <p className="hint">{strings.deleteGroupWarning(group.memberCount)}</p>
-          <p className="hint negative">{strings.irreversible}</p>
+          <p className={HINT}>{strings.deleteGroupWarning(group.memberCount)}</p>
+          <p className={cn(HINT, 'text-negative')}>{strings.irreversible}</p>
         </ConfirmSheet>
       )}
     </>
@@ -94,8 +97,8 @@ function SharedGroupPanels({ me, group, notify }: { me: Me; group: Group; notify
 
   return (
     <>
-      <section className="well flex flex-col gap-3 p-[1.125rem]">
-        <h2 className="section-title">{strings.membersTitle}</h2>
+      <section className={cn(WELL, 'gap-3 p-[1.125rem]')}>
+        <h2 className={SECTION_TITLE}>{strings.membersTitle}</h2>
         {members.state.status === 'loading' && <SkeletonRows count={MEMBER_SKELETON_ROWS} />}
         {members.state.status === 'error' && <LoadError message={members.state.message} onRetry={members.reload} />}
         {members.state.status === 'ready' && <MembersMoment members={members.state.data} userId={me.userId} />}
@@ -103,17 +106,17 @@ function SharedGroupPanels({ me, group, notify }: { me: Me; group: Group; notify
           <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
             {members.state.data.map((member) => (
               <li key={member.userId} className="flex items-center gap-2.5">
-                <span className="avatar" aria-hidden="true">{initialOf(member.name)}</span>
+                <span className={AVATAR} aria-hidden="true">{initialOf(member.name)}</span>
                 <span className="row-title min-w-0 grow truncate">{member.name}</span>
-                {member.userId === me.userId && <span className="caption">{strings.youMark}</span>}
-                {member.isOwner && <span className="badge">{strings.ownerMark}</span>}
+                {member.userId === me.userId && <span className={CAPTION}>{strings.youMark}</span>}
+                {member.isOwner && <span className={BADGE}>{strings.ownerMark}</span>}
               </li>
             ))}
           </ul>
         )}
       </section>
-      <section className="well flex flex-col gap-3 p-[1.125rem]" {...tourTarget('group-invite')}>
-        <h2 className="section-title">{strings.inviteTitle(group.name)}</h2>
+      <section className={cn(WELL, 'gap-3 p-[1.125rem]')} {...tourTarget('group-invite')}>
+        <h2 className={SECTION_TITLE}>{strings.inviteTitle(group.name)}</h2>
         {invite.state.status === 'loading' && <SkeletonRows count={1} />}
         {invite.state.status === 'error' && <LoadError message={invite.state.message} onRetry={invite.reload} />}
         {invite.state.status === 'ready' && <InviteActions url={invite.state.data.url} groupName={group.name} notify={notify} />}

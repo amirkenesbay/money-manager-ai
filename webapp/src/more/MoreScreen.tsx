@@ -26,6 +26,10 @@ import { ExportSheet } from './ExportSheet'
 import { BalanceSheet } from './BalanceSheet'
 import { LanguageSheet } from './LanguageSheet'
 import type { Notify } from '../ui/useToast'
+import { FIELD_LABEL } from '../ui/fieldStyles'
+import { AVATAR, CARD } from '../ui/styles'
+import { CAPTION, TITLE } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 export type Section = 'accounts' | 'categories' | 'groups' | 'reminders' | 'recurring' | 'premium' | 'debts' | 'import' | 'converter'
 
@@ -60,18 +64,18 @@ export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdate
 
   return (
     <>
-      <h1 className="title">{strings.moreTitle}</h1>
+      <h1 className={TITLE}>{strings.moreTitle}</h1>
       <ScreenTour hint="MORE" />
-      <section className="card flex-row items-center gap-3.5 p-4">
-        <span className="avatar" aria-hidden="true">{name.charAt(0)}</span>
+      <section className={cn(CARD, 'flex-row items-center gap-3.5 p-4')}>
+        <span className={AVATAR} aria-hidden="true">{name.charAt(0)}</span>
         <span className="row-main">
           <span className="row-title">{name}</span>
-          <span className="caption">{!paid ? strings.tierFree : subscription.expiresAt ? strings.tierPaid(formatDate(subscription.expiresAt, language)) : strings.tierForever}</span>
+          <span className={CAPTION}>{!paid ? strings.tierFree : subscription.expiresAt ? strings.tierPaid(formatDate(subscription.expiresAt, language)) : strings.tierForever}</span>
         </span>
         <Button size="small" onClick={() => onOpenSection('premium')}>{strings.premiumButton}</Button>
       </section>
 
-      <h2 className="field-label">{strings.manageSection}</h2>
+      <h2 className={FIELD_LABEL}>{strings.manageSection}</h2>
       <ul className="settings-list" {...tourTarget('more-manage')}>
         <li><SettingsRow icon={<GlassIcon kind="wallet" size="sm" />} label={strings.accountsTitle} onClick={() => onOpenSection('accounts')} /></li>
         <li><SettingsRow icon={<GlassIcon kind="groups" size="sm" />} label={strings.groupsTitle} value={String(groups.length)} onClick={() => onOpenSection('groups')} /></li>
@@ -85,7 +89,7 @@ export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdate
         <li><SettingsRow icon={<GlassIcon kind="digests" size="sm" />} label={strings.digestsTitle} value={strings.digestsOn(DIGEST_KINDS.length - me.mutedDigests.length)} onClick={() => setSheet('digests')} /></li>
       </ul>
 
-      <h2 className="field-label">{strings.preferencesSection}</h2>
+      <h2 className={FIELD_LABEL}>{strings.preferencesSection}</h2>
       <ul className="settings-list" {...tourTarget('more-preferences')}>
         <li><SettingsRow icon={<GlassIcon kind="language" size="sm" />} label={strings.languageLabel} value={isLanguage(language) ? LANGUAGE_NAMES[language] : language} onClick={() => setSheet('language')} /></li>
         <li><SettingsRow icon={<GlassIcon kind="theme" size="sm" />} label={strings.themeLabel} value={themeName(me.theme)} onClick={() => setSheet('theme')} /></li>

@@ -11,6 +11,7 @@ import { tourTarget } from '../onboarding/tourTarget'
 import { type HeroSlide, HERO_SLIDES, loadHeroSlide, saveHeroSlide } from './heroSlide'
 import { dayBars, todaySpend } from './homeMath'
 import { cn } from '../ui/cn'
+import { AMOUNT, CAPTION } from '../ui/textStyles'
 
 const NEGATIVE = 'negative'
 const CAP = 'm-0 text-lg text-muted shorter:text-sm'
@@ -140,7 +141,7 @@ export function HomeHero({ summary, language, onAddIncome }: {
 
 function HeroAmount({ amount, summary, language }: { amount: number; summary: MonthSummary; language: string }) {
   return (
-    <p className="amount amount-primary m-0 text-[2.875rem] leading-[1.05] tracking-[-0.02em] short:text-[2.25rem] shorter:text-[1.875rem]">
+    <p className={cn(AMOUNT, 'font-hero m-0 text-[2.875rem] leading-[1.05] tracking-[-0.02em] short:text-[2.25rem] shorter:text-[1.875rem]')} data-secret>
       <MoneyFlow amount={amount} currency={summary.currency} language={language} memoryKey={`${summary.currency}:${summary.from}`} />
     </p>
   )
@@ -150,7 +151,7 @@ function Stat({ label, value, tone = '' }: { label: string; value: string; tone?
   return (
     <span className="flex flex-1 flex-col gap-0.5 text-sm text-muted shorter:text-xs">
       <span>{label}</span>
-      <b className={cn('amount text-[1.1875rem] short:text-[1.0625rem] shorter:text-lg', tone === NEGATIVE ? 'text-negative' : 'text-text')}>{value}</b>
+      <b className={cn(AMOUNT, 'text-[1.1875rem] short:text-[1.0625rem] shorter:text-lg', tone === NEGATIVE ? 'text-negative' : 'text-text')} data-secret>{value}</b>
     </span>
   )
 }
@@ -235,7 +236,7 @@ function DayBars({ summary, language, today }: { summary: MonthSummary; language
   const bar = active === null ? null : bars[active]
   return (
     <div className="relative mx-0 mt-3 mb-1 flex flex-col gap-1 short:mt-2 short:mb-0.5 shorter:mt-1 shorter:mb-0" role="img" aria-label={strings.homeChartLabel}>
-      <span className="caption amount absolute top-0 left-0" data-secret aria-live="polite">
+      <span className={cn(CAPTION, AMOUNT, 'absolute top-0 left-0')} data-secret aria-live="polite">
         {bar ? `${formatDayLabel(bar.date, today, language)}, ${formatMoney(String(bar.total), summary.currency, language)}` : ''}
       </span>
       <div

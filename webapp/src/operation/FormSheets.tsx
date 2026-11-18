@@ -13,6 +13,10 @@ import { MAX_COMMENT_LENGTH } from './limits'
 import { TagsField } from './TagsField'
 import { DATE_CHIP, DATE_CHIP_ICON, DATE_CHIPS } from './operationStyles'
 import { loadCalendar } from './calendarLoader'
+import { FIELD_GROUP, FIELD_LABEL, TEXT_FIELD } from '../ui/fieldStyles'
+import { LINK_BUTTON } from '../ui/styles'
+import { SHEET_TITLE } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 export function CategorySheet({ group, type, categories, selected, amount, editing, language, onSelect, onCreated, onClose }: {
   group: Group
@@ -28,7 +32,7 @@ export function CategorySheet({ group, type, categories, selected, amount, editi
 }) {
   return (
     <Sheet label={strings.categoryLabel} onClose={onClose}>
-      <h2 className="sheet-title">{strings.categoryLabel}</h2>
+      <h2 className={SHEET_TITLE}>{strings.categoryLabel}</h2>
       <CategoryTiles
         categories={categories}
         selectedId={selected?.id ?? null}
@@ -54,7 +58,7 @@ export function DateSheet({ value, quickDates, onPick, onOpenCalendar, onClose }
   }, [])
   return (
     <Sheet label={strings.dateLabel} onClose={onClose}>
-      <h2 className="sheet-title">{strings.dateLabel}</h2>
+      <h2 className={SHEET_TITLE}>{strings.dateLabel}</h2>
       <div className={DATE_CHIPS}>
         {quickDates.map((quickDate, daysAgo) => (
           <button key={quickDate} type="button" className={DATE_CHIP} aria-pressed={value === quickDate} onClick={() => { onPick(quickDate); onClose() }}>
@@ -72,7 +76,7 @@ export function DateSheet({ value, quickDates, onPick, onOpenCalendar, onClose }
 export function CommentField({ value, maxLength = MAX_COMMENT_LENGTH, onChange }: { value: string; maxLength?: number; onChange: (value: string) => void }) {
   return (
     <input
-      className="text-field"
+      className={TEXT_FIELD}
       aria-label={strings.commentLabel}
       placeholder={strings.commentPlaceholder}
       maxLength={maxLength}
@@ -97,16 +101,16 @@ export function DetailsSheet({ groupId, comment, tags, repeat, canRepeat, canDel
 }) {
   return (
     <Sheet label={strings.moreDetails} onClose={onClose}>
-      <h2 className="sheet-title">{strings.moreDetails}</h2>
+      <h2 className={SHEET_TITLE}>{strings.moreDetails}</h2>
       <CommentField value={comment} maxLength={MAX_COMMENT_LENGTH - tagsLength(tags)} onChange={onComment} />
       <TagsField groupId={groupId} tags={tags} onChange={onTags} />
       {canRepeat && (
-        <fieldset className="field-group">
-          <legend className="field-label">{strings.repeatLabel}</legend>
+        <fieldset className={FIELD_GROUP}>
+          <legend className={FIELD_LABEL}>{strings.repeatLabel}</legend>
           <Segmented variant="choices" label={strings.repeatLabel} options={REPEAT_CHOICES} value={repeat} optionKey={(option) => option ?? 'none'} optionLabel={repeatChoiceLabel} onChange={onRepeat} />
         </fieldset>
       )}
-      {canDelete && <button type="button" className="link-button danger-link" onClick={onDelete}>{strings.deleteOperation}</button>}
+      {canDelete && <button type="button" className={cn(LINK_BUTTON, 'self-center text-negative')} onClick={onDelete}>{strings.deleteOperation}</button>}
       <Button onClick={onClose}>{strings.done}</Button>
     </Sheet>
   )

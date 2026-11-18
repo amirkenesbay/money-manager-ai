@@ -29,6 +29,7 @@ import { useBudgets } from '../budgets/useBudgets'
 import { budgetColor } from '../budgets/budgetTone'
 import { Meter } from '../ui/Meter'
 import { formatMoney } from '../format'
+import { CAPTION } from '../ui/textStyles'
 
 const SKELETON_ROWS = 5
 
@@ -185,7 +186,7 @@ function CategoryBudget({ budget, currency, language }: { budget: Budget; curren
   return (
     <span className="mt-1.5 flex flex-col gap-1">
       <Meter percent={budget.percent} color={budgetColor(budget.percent)} />
-      <span className="caption">{strings.budgetSpentOf(formatMoney(budget.spent, currency, language), formatMoney(budget.limit, currency, language))}</span>
+      <span className={CAPTION}>{strings.budgetSpentOf(formatMoney(budget.spent, currency, language), formatMoney(budget.limit, currency, language))}</span>
     </span>
   )
 }

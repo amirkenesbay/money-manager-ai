@@ -18,6 +18,8 @@ import {
   WEEKDAYS,
   weekdayName,
 } from './schedule'
+import { FIELD_GROUP, FIELD_INVALID, FIELD_LABEL } from '../ui/fieldStyles'
+import { CAPTION } from '../ui/textStyles'
 
 const DAYS_OF_MONTH = Array.from({ length: MAX_DAY_OF_MONTH }, (_, index) => index + 1)
 const MONTHS = Array.from({ length: MONTH_COUNT }, (_, index) => index + 1)
@@ -34,16 +36,16 @@ export function ScheduleFields({ draft, language, intervalInvalid, onChange }: {
 
   return (
     <>
-      <fieldset className="field-group">
-        <legend className="field-label">{strings.repeatLabel}</legend>
+      <fieldset className={FIELD_GROUP}>
+        <legend className={FIELD_LABEL}>{strings.repeatLabel}</legend>
         <Segmented variant="choices" label={strings.repeatLabel} options={REPEAT_OPTIONS} value={draft.repeat} optionKey={(option) => option} optionLabel={strings.repeatOption} onChange={(repeat) => change({ repeat })} />
       </fieldset>
       {draft.repeat === 'custom' && (
         <div className={INTERVAL_ROW}>
-          <label className="field-label" htmlFor={ids.interval}>{strings.intervalLabel}</label>
+          <label className={FIELD_LABEL} htmlFor={ids.interval}>{strings.intervalLabel}</label>
           <input
             id={ids.interval}
-            className={cn(INTERVAL_INPUT, intervalInvalid && 'field-invalid')}
+            className={cn(INTERVAL_INPUT, intervalInvalid && FIELD_INVALID)}
             type="number"
             inputMode="numeric"
             min={1}
@@ -56,8 +58,8 @@ export function ScheduleFields({ draft, language, intervalInvalid, onChange }: {
         </div>
       )}
       {anchor === 'weekday' && (
-        <fieldset className="field-group">
-          <legend className="field-label">{strings.weekdayLabel}</legend>
+        <fieldset className={FIELD_GROUP}>
+          <legend className={FIELD_LABEL}>{strings.weekdayLabel}</legend>
           <Segmented variant="choices" label={strings.weekdayLabel} options={WEEKDAYS} value={draft.weekday} optionKey={(day) => day} optionLabel={(day) => weekdayName(day, language)} onChange={(weekday) => change({ weekday })} />
         </fieldset>
       )}
@@ -65,23 +67,23 @@ export function ScheduleFields({ draft, language, intervalInvalid, onChange }: {
         <div className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-3">
           {anchor === 'yearDay' && (
             <span className={SELECT_FIELD}>
-              <label className="field-label" htmlFor={ids.month}>{strings.monthLabel}</label>
+              <label className={FIELD_LABEL} htmlFor={ids.month}>{strings.monthLabel}</label>
               <select id={ids.month} className={SELECT_INPUT} value={draft.month} onChange={(event) => change({ month: Number(event.target.value) })}>
                 {MONTHS.map((month) => <option key={month} value={month}>{monthName(month, language)}</option>)}
               </select>
             </span>
           )}
           <span className={SELECT_FIELD}>
-            <label className="field-label" htmlFor={ids.dayOfMonth}>{strings.dayOfMonthLabel}</label>
+            <label className={FIELD_LABEL} htmlFor={ids.dayOfMonth}>{strings.dayOfMonthLabel}</label>
             <select id={ids.dayOfMonth} className={SELECT_INPUT} value={draft.dayOfMonth} onChange={(event) => change({ dayOfMonth: Number(event.target.value) })}>
               {DAYS_OF_MONTH.map((day) => <option key={day} value={day}>{day}</option>)}
             </select>
           </span>
         </div>
       )}
-      {(anchor === 'monthDay' || anchor === 'yearDay') && <p className="caption">{strings.dayOfMonthHint}</p>}
+      {(anchor === 'monthDay' || anchor === 'yearDay') && <p className={CAPTION}>{strings.dayOfMonthHint}</p>}
       <span className={SELECT_FIELD}>
-        <label className="field-label" htmlFor={ids.time}>{strings.timeLabel}</label>
+        <label className={FIELD_LABEL} htmlFor={ids.time}>{strings.timeLabel}</label>
         <input
           id={ids.time}
           className={SELECT_INPUT}

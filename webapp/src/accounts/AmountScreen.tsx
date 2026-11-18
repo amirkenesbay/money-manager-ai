@@ -9,6 +9,8 @@ import { Button } from '../ui/Button'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { FORM_KEYPAD } from '../operation/operationStyles'
 import { SPACER } from './accountStyles'
+import { AMOUNT, CAPTION } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 export function AmountScreen({ title, initial, currency, language, caption, doneLabel = strings.accountDone, note, tool, children, onDone, onBack }: {
   title: string
@@ -32,9 +34,9 @@ export function AmountScreen({ title, initial, currency, language, caption, done
       <div className="flex flex-col items-center gap-1.5 [&_b]:text-[1.1875rem] [&_b]:font-semibold">{children}</div>
       <span className={SPACER} />
       <div className="flex flex-col items-end gap-0.5 px-1">
-        {caption && <span className="caption">{caption}</span>}
-        {hasOperator(text) && <span className="amount text-[1.0625rem] text-muted">{displayExpression(text)}</span>}
-        <span className="amount text-[3.25rem] tracking-[-0.02em] [&>i]:ml-1 [&>i]:text-[2rem] [&>i]:text-muted [&>i]:not-italic">
+        {caption && <span className={CAPTION}>{caption}</span>}
+        {hasOperator(text) && <span className={cn(AMOUNT, 'text-[1.0625rem] text-muted')}>{displayExpression(text)}</span>}
+        <span className={cn(AMOUNT, 'text-[3.25rem] tracking-[-0.02em] [&>i]:ml-1 [&>i]:text-[2rem] [&>i]:text-muted [&>i]:not-italic')}>
           {amount === null ? displayExpression(text) : formatNumber(amount, language)}
           <i>{currencySymbol(currency)}</i>
         </span>

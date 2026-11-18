@@ -9,6 +9,7 @@ import { Button } from '../ui/Button'
 import { CrownIcon } from '../ui/icons'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { cn } from '../ui/cn'
+import { AMOUNT, CAPTION, HINT } from '../ui/textStyles'
 
 const CROWN = 'flex size-24 items-center justify-center rounded-full bg-glass shadow-glass backdrop-glass'
 const CROWN_CORE = 'flex size-[4.25rem] items-center justify-center rounded-full bg-accent text-on-accent shadow-glass-accent'
@@ -54,9 +55,9 @@ function PricePlans({ prices, language }: { prices: Price[]; language: string })
         const saving = yearlySaving(price, monthly)
         return (
           <li key={price.period} className="flex flex-col items-center gap-1 rounded-row px-2 py-3.5 shadow-glass-sm">
-            <span className="caption">{strings.planPeriod[price.period]}</span>
-            <span className="amount text-[1.875rem] tracking-[-0.02em]">{formatMoney(price.amount, price.currency, language)}</span>
-            {price.period === 'YEAR' && <span className="caption">{strings.planPerMonth(formatMoney((Number(price.amount) / MONTHS_IN_YEAR).toFixed(2), price.currency, language))}</span>}
+            <span className={CAPTION}>{strings.planPeriod[price.period]}</span>
+            <span className={cn(AMOUNT, 'text-[1.875rem] tracking-[-0.02em]')}>{formatMoney(price.amount, price.currency, language)}</span>
+            {price.period === 'YEAR' && <span className={CAPTION}>{strings.planPerMonth(formatMoney((Number(price.amount) / MONTHS_IN_YEAR).toFixed(2), price.currency, language))}</span>}
             {saving !== null && <span className="rounded-pill bg-(--accent-wash) px-2.5 py-0.5 text-xs font-action text-accent">{strings.planSaving(saving)}</span>}
           </li>
         )
@@ -83,7 +84,7 @@ export function PremiumScreen({ me, onBack }: { me: Me; onBack: () => void }) {
           fallback={<span className={CROWN} aria-hidden="true"><span className={CROWN_CORE}><CrownIcon /></span></span>}
         />
         <h2 className="font-num text-[1.625rem]">{paid ? strings.premiumActiveTitle : strings.premiumTitle}</h2>
-        <p className="hint centered">
+        <p className={cn(HINT, 'text-center')}>
           {forever
             ? strings.premiumForeverBody
             : paid && subscription.expiresAt ? strings.premiumActiveBody(formatDate(subscription.expiresAt, language)) : strings.premiumTagline}
@@ -92,7 +93,7 @@ export function PremiumScreen({ me, onBack }: { me: Me; onBack: () => void }) {
       <table className="w-full border-separate border-spacing-0 rounded-card px-4 py-1 text-sm shadow-glass-well">
         <thead>
           <tr>
-            <th scope="col" className={HEAD_CELL}><span className="visually-hidden">{strings.premiumTitle}</span></th>
+            <th scope="col" className={HEAD_CELL}><span className="sr-only">{strings.premiumTitle}</span></th>
             <th scope="col" className={HEAD_CELL}>{strings.freeColumn}</th>
             <th scope="col" className={cn(HEAD_CELL, PREMIUM_CELL)}>{strings.premiumColumn}</th>
           </tr>
@@ -110,12 +111,12 @@ export function PremiumScreen({ me, onBack }: { me: Me; onBack: () => void }) {
       {!paid && (
         <section className="flex flex-col items-center gap-1.5">
           <PricePlans prices={subscription.prices} language={language} />
-          {perDay && <p className="caption">{strings.perDay(perDay)}</p>}
+          {perDay && <p className={CAPTION}>{strings.perDay(perDay)}</p>}
         </section>
       )}
       {!forever && (
         <>
-          <p className="caption centered">{strings.tributeNote}</p>
+          <p className={cn(CAPTION, 'text-center')}>{strings.tributeNote}</p>
           <BottomBar>
             <Button onClick={() => openExternalLink(subscription.subscribeUrl)}>{paid ? strings.extendPremium : strings.subscribePremium}</Button>
           </BottomBar>

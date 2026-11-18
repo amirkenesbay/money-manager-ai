@@ -5,6 +5,7 @@ import { Button } from './Button'
 import { Meter } from './Meter'
 import { ScreenHeader } from './ScreenHeader'
 import { StateView } from './StateView'
+import { AMOUNT, CAPTION } from './textStyles'
 
 const LIMIT_ICON = '💎'
 
@@ -25,8 +26,8 @@ export function LimitScreen({ header, title, body, meterLabel, used, limit, subs
       <StateView icon={LIMIT_ICON} title={title} body={body}>
         <div className="limit-meter">
           <span className="limit-meter-head">
-            <span className="caption">{meterLabel}</span>
-            <span className="amount">{strings.limitCounter(used, limit)}</span>
+            <span className={CAPTION}>{meterLabel}</span>
+            <span className={AMOUNT}>{strings.limitCounter(used, limit)}</span>
           </span>
           <Meter percent={percentOf(used, limit)} />
         </div>

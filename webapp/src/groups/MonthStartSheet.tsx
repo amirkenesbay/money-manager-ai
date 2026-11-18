@@ -6,6 +6,8 @@ import { Segmented } from '../ui/Segmented'
 import { Sheet } from '../ui/Sheet'
 import { useSubmit } from '../ui/useSubmit'
 import { updateGroup } from './groupsApi'
+import { ERROR_TEXT, HINT, SHEET_TITLE } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 const LAST_START_DAY = 28
 const START_DAYS = Array.from({ length: LAST_START_DAY }, (_, index) => index + 1)
@@ -25,7 +27,7 @@ export function MonthStartSheet({ group, onSaved, onClose }: { group: Group; onS
 
   return (
     <Sheet label={strings.monthStartSheetTitle} onClose={onClose}>
-      <h2 className="sheet-title">{strings.monthStartSheetTitle}</h2>
+      <h2 className={SHEET_TITLE}>{strings.monthStartSheetTitle}</h2>
       <Segmented
         variant="choices"
         label={strings.monthStartSheetTitle}
@@ -35,8 +37,8 @@ export function MonthStartSheet({ group, onSaved, onClose }: { group: Group; onS
         optionLabel={String}
         onChange={(next) => group.isOwner && setDay(next)}
       />
-      <p className={group.isOwner ? 'hint' : 'hint warning'}>{group.isOwner ? strings.monthStartOwnerHint : strings.monthStartNonOwnerHint}</p>
-      {submit.error && <p className="error-text" role="alert">{submit.error.message}</p>}
+      <p className={group.isOwner ? HINT : cn(HINT, 'text-warning')}>{group.isOwner ? strings.monthStartOwnerHint : strings.monthStartNonOwnerHint}</p>
+      {submit.error && <p className={ERROR_TEXT} role="alert">{submit.error.message}</p>}
       {group.isOwner
         ? <Button disabled={submit.pending} onClick={done}>{strings.done}</Button>
         : <Button variant="secondary" onClick={onClose}>{strings.understood}</Button>}

@@ -13,6 +13,7 @@ import { burstConfetti } from '../ui/celebrate'
 import { cn } from '../ui/cn'
 import { DRAFT_AMOUNT, DRAFT_CARD } from '../voice/voiceStyles'
 import { DETAIL_FIELD, DETAIL_FIELDS } from '../operation/operationStyles'
+import { CAPTION, ERROR_TEXT } from '../ui/textStyles'
 
 const MISSING_ICON = '🤔'
 
@@ -77,11 +78,11 @@ export function LoanConfirm({ group, language, loan, onSayAgain, onClose, onSave
         <span className={cn(DRAFT_AMOUNT, lent && 'text-accent')}>{money(amount)}</span>
         <dl className={DETAIL_FIELDS}>
           {fields.map(([label, value]) => (
-            <div key={label} className={DETAIL_FIELD}><dt className="caption">{label}</dt><dd>{value}</dd></div>
+            <div key={label} className={DETAIL_FIELD}><dt className={CAPTION}>{label}</dt><dd>{value}</dd></div>
           ))}
         </dl>
       </section>
-      {error && <p className="error-text" role="alert">{error}</p>}
+      {error && <p className={ERROR_TEXT} role="alert">{error}</p>}
       <BottomBar>
         <Button variant="secondary" onClick={onSayAgain}>{strings.sayAgain}</Button>
         <Button disabled={saving} onClick={save}>{saving ? strings.saving : strings.save}</Button>

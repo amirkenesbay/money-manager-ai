@@ -24,9 +24,10 @@ import { useBankView } from './useBankView'
 import { useHiddenAmounts } from './useHiddenAmounts'
 import { cn } from '../ui/cn'
 import { ROW_LAYOUT } from './homeStyles'
+import { AMOUNT, ERROR_TEXT } from '../ui/textStyles'
 
 const HOME = '-mt-1 flex flex-col gap-4 leading-[1.2] *:[transition:opacity_0.25s_ease] short:gap-3 shorter:gap-2.5 motion-reduce:*:transition-none'
-const HIDDEN_AMOUNTS = '[&_:is(.amount,[data-secret])]:[filter:blur(0.45em)] [&_:is(.amount,[data-secret])]:select-none [&_:is(.amount,[data-secret])]:[transition:filter_var(--fade-duration)_ease-out]'
+const HIDDEN_AMOUNTS = '[&_[data-secret]]:[filter:blur(0.45em)] [&_[data-secret]]:select-none [&_[data-secret]]:[transition:filter_var(--fade-duration)_ease-out]'
 const DRAGGING = '[&>:not(header,[data-pinned])]:opacity-30 [&_[data-drop-bank]:not([data-drop-over],[data-lifted])]:animate-[home-drop-breathe_1.2s_var(--liquid-settle)_infinite_alternate] [&_[data-drop-bank]:not([data-drop-over],[data-lifted])]:outline-offset-3 [&_[data-drop-bank]:not([data-drop-over],[data-lifted])]:[outline:2px_dashed_color-mix(in_srgb,var(--accent)_70%,transparent)] motion-reduce:[&_[data-drop-bank]]:animate-none'
 const GROUP = 'glass relative m-0 inline-flex h-touch min-w-0 items-center gap-1.5 rounded-pill px-4 text-[1.0625rem] font-label whitespace-nowrap focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent [&_select]:absolute [&_select]:inset-0 [&_select]:w-full [&_select]:cursor-pointer [&_select]:opacity-0 [&_span]:overflow-hidden [&_span]:text-ellipsis [&_svg]:flex-none'
 
@@ -109,7 +110,7 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
             onClick={onEditBalance}
           >
             <GlassIcon kind="wallet" size="sm" className="circle" />
-            <b className="amount text-[1.0625rem] font-label">{formatMoney(ready.balance.total, ready.balance.currency, language)}</b>
+            <b className={cn(AMOUNT, 'text-[1.0625rem]')} data-secret>{formatMoney(ready.balance.total, ready.balance.currency, language)}</b>
           </button>
         )}
         {ready && (
@@ -124,7 +125,7 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
           </button>
         )}
       </header>
-      {switchError && <p className="error-text" role="alert">{switchError}</p>}
+      {switchError && <p className={ERROR_TEXT} role="alert">{switchError}</p>}
       {dashboard.state.status === 'loading' && <HomeSkeleton />}
       {dashboard.state.status === 'error' && <LoadError message={dashboard.state.message} onRetry={dashboard.reload} />}
       {ready && group && (

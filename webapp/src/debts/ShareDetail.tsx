@@ -4,6 +4,7 @@ import { strings } from '../strings'
 import { memberName, moneyOf, partsOf, type Share } from './share'
 import { DEBT_ITEM, DEBT_ITEMS } from './debtStyles'
 import { DETAIL_FIELD, DETAIL_FIELDS } from '../operation/operationStyles'
+import { CAPTION } from '../ui/textStyles'
 
 export function ShareDetail({ groupId, userId, amount, share, currency, language }: {
   groupId: string
@@ -20,11 +21,11 @@ export function ShareDetail({ groupId, userId, amount, share, currency, language
   return (
     <dl className={DETAIL_FIELDS}>
       <div className={DETAIL_FIELD}>
-        <dt className="caption">{strings.paidByLabel}</dt>
+        <dt className={CAPTION}>{strings.paidByLabel}</dt>
         <dd>{nameOf(share.payerId)}</dd>
       </div>
       <div className={DETAIL_FIELD}>
-        <dt className="caption">{strings.paidForLabel}</dt>
+        <dt className={CAPTION}>{strings.paidForLabel}</dt>
         <dd>
           <ul className={DEBT_ITEMS}>
             {[...partsOf(amount, share)].map(([id, part]) => (

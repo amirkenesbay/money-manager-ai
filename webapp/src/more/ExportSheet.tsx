@@ -8,6 +8,8 @@ import { Segmented } from '../ui/Segmented'
 import { Sheet } from '../ui/Sheet'
 import { useSubmit } from '../ui/useSubmit'
 import { type ExportFormat, exportOperations } from './exportApi'
+import { ERROR_TEXT, HINT, SHEET_TITLE } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 const EXPORT_PERIODS: Period[] = ['thisMonth', 'lastMonth', 'last3Months', 'allTime']
 const EXPORT_FORMATS: ExportFormat[] = ['XLSX', 'CSV']
@@ -34,13 +36,13 @@ export function ExportSheet({ me, group, onSent, onClose }: {
 
   return (
     <Sheet label={strings.exportTitle} onClose={onClose}>
-      <h2 className="sheet-title">{strings.exportTitle}</h2>
-      <p className="hint">{strings.exportHint}</p>
+      <h2 className={SHEET_TITLE}>{strings.exportTitle}</h2>
+      <p className={HINT}>{strings.exportHint}</p>
       <Segmented variant="choices" label={strings.periodFilterLabel} options={EXPORT_PERIODS} value={period} optionKey={(option) => option} optionLabel={strings.period} onChange={setPeriod} />
       <Segmented label={strings.exportFormatLabel} options={EXPORT_FORMATS} value={format} optionKey={(option) => option} optionLabel={(option) => strings.exportFormats[option]} onChange={setFormat} />
-      {empty && <p className="hint warning" role="status">{strings.exportEmpty}</p>}
+      {empty && <p className={cn(HINT, 'text-warning')} role="status">{strings.exportEmpty}</p>}
       {premiumNeeded && <PremiumOffer historyDaysBack={me.subscription.limits.historyDaysBack} subscribeUrl={me.subscription.subscribeUrl} />}
-      {submit.error && !premiumNeeded && <p className="error-text" role="alert">{submit.error.message}</p>}
+      {submit.error && !premiumNeeded && <p className={ERROR_TEXT} role="alert">{submit.error.message}</p>}
       <Button disabled={submit.pending} onClick={send}>{submit.pending ? strings.exportSending : strings.exportSend}</Button>
     </Sheet>
   )

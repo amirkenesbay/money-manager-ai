@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react'
 import { strings } from '../strings'
 import { EMOJI_GROUPS, searchEmoji } from './emojiCatalog'
+import { FIELD_GROUP, FIELD_LABEL, TEXT_FIELD } from './fieldStyles'
+import { CAPTION } from './textStyles'
+import { cn } from './cn'
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 
@@ -16,8 +19,8 @@ export function EmojiPicker({ value, presets, suggestion = null, onChange }: {
   const offered = [...new Set([suggestion, ...presets].filter((emoji): emoji is string => Boolean(emoji)))]
   const quick = (offered.includes(value) ? offered : [value, ...offered]).slice(0, presets.length)
   return (
-    <fieldset className="field-group">
-      <legend className="field-label">{strings.iconLabel}</legend>
+    <fieldset className={FIELD_GROUP}>
+      <legend className={FIELD_LABEL}>{strings.iconLabel}</legend>
       <div className="emoji-grid">
         {quick.map((emoji) => (
           <EmojiTile key={emoji} emoji={emoji} selected={emoji === value} onPick={onChange} />
@@ -40,24 +43,24 @@ function EmojiLibrary({ value, onChange }: { value: string; onChange: (emoji: st
   return (
     <div className="emoji-library">
       <input
-        className="text-field emoji-search"
+        className={cn(TEXT_FIELD, 'emoji-search')}
         type="search"
         aria-label={strings.iconSearchLabel}
         placeholder={strings.iconSearchPlaceholder}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      {sections.length === 0 && <p className="caption">{strings.iconSearchEmpty}</p>}
+      {sections.length === 0 && <p className={CAPTION}>{strings.iconSearchEmpty}</p>}
       {sections.map(({ group, items }) => (
         <section key={group} className="emoji-section" aria-label={strings.emojiGroupNames[group]}>
-          <p className="caption">{strings.emojiGroupNames[group]}</p>
+          <p className={CAPTION}>{strings.emojiGroupNames[group]}</p>
           <div className="emoji-grid">
             {items.map((item) => <EmojiTile key={item.emoji} emoji={item.emoji} selected={item.emoji === value} onPick={onChange} />)}
           </div>
         </section>
       ))}
       <label className="emoji-custom">
-        <span className="caption">{strings.customIconLabel}</span>
+        <span className={CAPTION}>{strings.customIconLabel}</span>
         <input
           className="emoji-tile emoji-input"
           aria-label={strings.customIconLabel}

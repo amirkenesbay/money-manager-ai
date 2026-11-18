@@ -18,6 +18,8 @@ import { type OwnerId, ownerName, ownerOrder, type Owners } from './owners'
 import { cn } from '../ui/cn'
 import { AccountGlows } from './AccountGlows'
 import { CARD_TEXT_SHADOW, RING } from './accountStyles'
+import { FIELD_LABEL, TEXT_FIELD } from '../ui/fieldStyles'
+import { AMOUNT, CAPTION, ERROR_TEXT, SHEET_TITLE } from '../ui/textStyles'
 
 const BANK_SHAPE = 'relative flex h-[84px] min-w-0 flex-[1_0_84px] flex-col justify-end gap-px overflow-hidden rounded-[20px] px-3 py-2.5 text-left'
 const BANK_PRESET = cn(BANK_SHAPE, 'border-0 bg-transparent bg-[linear-gradient(150deg,color-mix(in_srgb,var(--t)_70%,transparent),color-mix(in_srgb,var(--t)_38%,transparent))] text-(--acc-card-text) shadow-[inset_0_1px_0_rgba(255,255,255,0.7),inset_0_-1px_1px_rgba(255,255,255,0.2),0_10px_24px_var(--glass-shade)] [-webkit-backdrop-filter:blur(20px)_saturate(1.6)] [backdrop-filter:blur(20px)_saturate(1.6)]')
@@ -112,7 +114,7 @@ export function AccountSheet({ groupId, banks, owners, account, initialBank, cur
       >
         <AccountIcon shape={isCashBank(input.bank) ? 'cash' : kindShape(input.kind)} tint={tintOf(input.color)} size="big" />
         <b>{name}</b>
-        <span className="caption">{`${input.bank}, ${strings.accountKind(input.kind).toLowerCase()}`}</span>
+        <span className={CAPTION}>{`${input.bank}, ${strings.accountKind(input.kind).toLowerCase()}`}</span>
       </AmountScreen>
     )
   }
@@ -121,10 +123,10 @@ export function AccountSheet({ groupId, banks, owners, account, initialBank, cur
   const money = (value: string | number) => formatMoney(String(value), currency, language)
   return (
     <Sheet label={title} onClose={onClose}>
-      <h2 className="sheet-title">{title}</h2>
+      <h2 className={SHEET_TITLE}>{title}</h2>
       <NameField label={strings.accountNameLabel} value={input.name} placeholder={strings.accountKind(input.kind)} maxLength={MAX_NAME_LENGTH} error={null} onChange={(name) => change({ name })} />
       {owners && <OwnerChoice owners={owners} value={input.ownerId} onChange={(ownerId) => change({ ownerId })} />}
-      <span className="field-label">{strings.accountBankLabel}</span>
+      <span className={FIELD_LABEL}>{strings.accountBankLabel}</span>
       <div className="-mx-gutter -my-1.5 flex gap-2 overflow-x-auto px-gutter py-1.5 [scrollbar-width:none]">
         {presets.map((preset) => (
           <BankChoice key={preset.bank} preset={preset} count={banks.find((bank) => bank.name === preset.bank)?.accounts.length ?? 0} selected={!customBank && input.bank === preset.bank} onPick={() => pickBank(preset)} />
@@ -134,7 +136,7 @@ export function AccountSheet({ groupId, banks, owners, account, initialBank, cur
         </button>
       </div>
       {customBank && (
-        <input className="text-field" aria-label={strings.accountBankName} placeholder={strings.accountBankName} maxLength={MAX_NAME_LENGTH} value={input.bank} onChange={(event) => change({ bank: event.target.value })} />
+        <input className={TEXT_FIELD} aria-label={strings.accountBankName} placeholder={strings.accountBankName} maxLength={MAX_NAME_LENGTH} value={input.bank} onChange={(event) => change({ bank: event.target.value })} />
       )}
       <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={strings.accountBankLabel}>
         {ACCOUNT_KINDS.map((kind) => (
@@ -145,7 +147,7 @@ export function AccountSheet({ groupId, banks, owners, account, initialBank, cur
           </button>
         ))}
       </div>
-      <span className="field-label">{strings.accountColorLabel}</span>
+      <span className={FIELD_LABEL}>{strings.accountColorLabel}</span>
       <div className="flex justify-between px-0.5 py-1" role="radiogroup" aria-label={strings.accountColorLabel}>
         {PALETTE.map((color, index) => (
           <button key={color} type="button" role="radio" aria-checked={input.color === color} aria-label={strings.accountColorName(index)} className="pressable relative size-touch rounded-full border-0 bg-transparent bg-[radial-gradient(circle,var(--t)_0_15px,transparent_16px)] p-0" style={{ '--t': tintOf(color) } as CSSProperties} onClick={() => change({ color })}>
@@ -155,9 +157,9 @@ export function AccountSheet({ groupId, banks, owners, account, initialBank, cur
       </div>
       <AmountRow label={credit ? strings.accountDebtLabel : strings.accountNowLabel} value={money(credit ? debt : input.initialBalance)} onClick={() => setAmountField('balance')} />
       {credit && <AmountRow label={strings.accountLimitLabel} value={input.creditLimit ? money(input.creditLimit) : '—'} onClick={() => setAmountField('limit')} />}
-      {submit.error && <p className="error-text" role="alert">{submit.error.message}</p>}
+      {submit.error && <p className={ERROR_TEXT} role="alert">{submit.error.message}</p>}
       <Button disabled={!valid || submit.pending} onClick={save}>{submit.pending ? strings.saving : account ? strings.save : strings.accountAdd}</Button>
-      {confirmingDelete && <p className="caption" role="status">{strings.accountDeleteHint}</p>}
+      {confirmingDelete && <p className={CAPTION} role="status">{strings.accountDeleteHint}</p>}
       {account && <Button variant="secondary" className={confirmingDelete ? 'text-negative' : undefined} disabled={submit.pending} onClick={remove}>{strings.accountDelete}</Button>}
     </Sheet>
   )
@@ -184,7 +186,7 @@ function AmountRow({ label, value, onClick }: { label: string; value: string; on
   return (
     <button type="button" className="glass pressable flex min-h-[52px] items-center justify-between rounded-[18px] px-4 text-lg text-muted" onClick={onClick}>
       <span>{label}</span>
-      <b className="amount flex items-center gap-1.5 text-[1.1875rem] text-text">{value}<ChevronRightIcon /></b>
+      <b className={cn(AMOUNT, 'flex items-center gap-1.5 text-[1.1875rem] text-text')}>{value}<ChevronRightIcon /></b>
     </button>
   )
 }
@@ -193,7 +195,7 @@ function OwnerChoice({ owners, value, onChange }: { owners: Owners; value: Owner
   const kick = useLiquidKick(value)
   return (
     <>
-      <span className="field-label">{strings.accountOwnerLabel}</span>
+      <span className={FIELD_LABEL}>{strings.accountOwnerLabel}</span>
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={strings.accountOwnerLabel}>
         {ownerOrder(owners).map((ownerId) => (
           <button key={String(ownerId)} type="button" role="radio" aria-checked={value === ownerId} className={cn('glass pressable relative flex min-h-touch flex-none items-center gap-2 rounded-[22px] py-0 pr-4 pl-2 text-lg font-semibold text-muted', value === ownerId && 'text-text')} onClick={() => onChange(ownerId)}>

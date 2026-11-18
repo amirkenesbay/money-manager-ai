@@ -5,6 +5,9 @@ import { strings } from '../strings'
 import { TrashIcon } from '../ui/icons'
 import type { Notify } from '../ui/useToast'
 import { fetchCategoryRules, forgetCategoryRule } from './categoriesApi'
+import { ROUND_BUTTON } from '../ui/styles'
+import { CAPTION, SECTION_TITLE } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 export function RememberedPlaces({ groupId, type, categories, notify }: {
   groupId: string
@@ -30,15 +33,15 @@ export function RememberedPlaces({ groupId, type, categories, notify }: {
 
   return (
     <section className="mt-2 flex flex-col gap-1.5 px-1" aria-label={strings.rememberedPlacesTitle}>
-      <h2 className="section-title">{strings.rememberedPlacesTitle}</h2>
+      <h2 className={SECTION_TITLE}>{strings.rememberedPlacesTitle}</h2>
       <ul className="m-0 mt-1 list-none p-0">
         {ofType.map((rule) => (
           <li key={rule.id} className="flex min-h-[3.375rem] items-center gap-3 border-line py-1.5 not-first:border-t">
             <span className="row-main">
               <span className="row-title">{strings.rememberedPlace(rule.place)}</span>
-              <span className="caption">{rule.categoryIcon} {rule.categoryName}</span>
+              <span className={CAPTION}>{rule.categoryIcon} {rule.categoryName}</span>
             </span>
-            <button type="button" className="round-button pressable text-muted" aria-label={strings.forgetPlace(rule.place)} onClick={() => void forget(rule.id)}>
+            <button type="button" className={cn(ROUND_BUTTON, 'pressable press-well text-muted')} aria-label={strings.forgetPlace(rule.place)} onClick={() => void forget(rule.id)}>
               <TrashIcon />
             </button>
           </li>

@@ -5,6 +5,10 @@ import { BottomBar } from '../ui/BottomBar'
 import { Button } from '../ui/Button'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { setImportColumns } from './importApi'
+import { FIELD_MESSAGE, TEXT_FIELD } from '../ui/fieldStyles'
+import { CARD } from '../ui/styles'
+import { CAPTION } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 const ROLES: ColumnRole[] = ['DATE', 'AMOUNT', 'EXPENSE', 'INCOME', 'TYPE', 'CATEGORY', 'COMMENT', 'CURRENCY']
 const NO_ROLE = ''
@@ -40,11 +44,11 @@ export function ImportColumns({ group, preview, onBack, onReady, onFailed }: {
       <ScreenHeader title={strings.importColumnsTitle} onBack={onBack} />
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {preview.columns.map((column, index) => (
-          <li key={`${column.header}-${index}`} className="card">
+          <li key={`${column.header}-${index}`} className={CARD}>
             <span className="row-title">{column.header}</span>
-            <span className="caption font-num">{column.samples.filter(Boolean).join(SAMPLE_SEPARATOR)}</span>
+            <span className={cn(CAPTION, 'font-num')}>{column.samples.filter(Boolean).join(SAMPLE_SEPARATOR)}</span>
             <select
-              className="text-field"
+              className={TEXT_FIELD}
               aria-label={column.header}
               value={roles[index] ?? NO_ROLE}
               onChange={(event) => assign(index, (event.target.value || null) as ColumnRole | null)}
@@ -55,7 +59,7 @@ export function ImportColumns({ group, preview, onBack, onReady, onFailed }: {
           </li>
         ))}
       </ul>
-      {!complete && <p className="field-message warning" role="status">{strings.importNeedColumns}</p>}
+      {!complete && <p className={cn(FIELD_MESSAGE, 'text-warning')} role="status">{strings.importNeedColumns}</p>}
       <BottomBar>
         <Button disabled={!complete || saving} onClick={save}>{saving ? strings.saving : strings.importNext}</Button>
       </BottomBar>

@@ -5,6 +5,7 @@ import { MAX_TAG_LENGTH, normalizeTag } from '../operations/tags'
 import { strings } from '../strings'
 import { CloseIcon } from '../ui/icons'
 import { cn } from '../ui/cn'
+import { FIELD_GROUP, FIELD_LABEL } from '../ui/fieldStyles'
 
 const TAG_CHIP = 'inline-flex min-h-9 items-center gap-1 rounded-pill border-0 bg-glass px-3.5 text-sm font-label shadow-glass-sm backdrop-glass'
 
@@ -37,8 +38,8 @@ export function TagsField({ groupId, tags, onChange }: { groupId: string; tags: 
   }
 
   return (
-    <fieldset className="field-group">
-      <legend className="field-label">{strings.tagsLabel}</legend>
+    <fieldset className={FIELD_GROUP}>
+      <legend className={FIELD_LABEL}>{strings.tagsLabel}</legend>
       <div className="flex flex-wrap gap-2">
         {tags.map((tag) => (
           <button key={tag} type="button" className={cn(TAG_CHIP, 'text-accent shadow-glass-well')} aria-label={strings.removeTag(tag)} onClick={() => onChange(tags.filter((item) => item !== tag))}>

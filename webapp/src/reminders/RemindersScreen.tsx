@@ -22,6 +22,7 @@ import { ReminderForm } from './ReminderForm'
 import { describeSchedule } from './schedule'
 import { cn } from '../ui/cn'
 import { REMINDER_OPEN, REMINDER_ROW } from './reminderStyles'
+import { CAPTION } from '../ui/textStyles'
 
 const SKELETON_ROWS = 3
 
@@ -115,7 +116,7 @@ export function RemindersScreen({ me, notify, onBack }: {
                   <span className={cn('icon-circle', !reminder.isActive && 'text-muted')} aria-hidden="true">{reminder.icon}</span>
                   <span className="row-main">
                     <span className={cn('row-title', !reminder.isActive && 'text-muted')}>{reminder.name}</span>
-                    <span className="caption">{describeSchedule(reminder, me.language)}</span>
+                    <span className={CAPTION}>{describeSchedule(reminder, me.language)}</span>
                   </span>
                 </button>
                 <Switch

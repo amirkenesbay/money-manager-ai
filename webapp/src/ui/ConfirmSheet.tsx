@@ -4,6 +4,7 @@ import { Button } from './Button'
 import { Sheet } from './Sheet'
 import { SlideToConfirm } from './SlideToConfirm'
 import { useSubmit } from './useSubmit'
+import { ERROR_TEXT, SHEET_TITLE } from './textStyles'
 
 export function ConfirmSheet({ title, children, confirmLabel, onConfirm, onDone, onClose }: {
   title: string
@@ -22,9 +23,9 @@ export function ConfirmSheet({ title, children, confirmLabel, onConfirm, onDone,
 
   return (
     <Sheet label={title} onClose={onClose}>
-      <h2 className="sheet-title">{title}</h2>
+      <h2 className={SHEET_TITLE}>{title}</h2>
       {children}
-      {submit.error && <p className="error-text" role="alert">{submit.error.message}</p>}
+      {submit.error && <p className={ERROR_TEXT} role="alert">{submit.error.message}</p>}
       <SlideToConfirm label={confirmLabel} disabled={submit.pending} onConfirm={confirm} />
       <Button variant="secondary" onClick={onClose}>{strings.keep}</Button>
     </Sheet>

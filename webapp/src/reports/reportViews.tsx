@@ -15,7 +15,8 @@ import { ReportFrame } from './ReportFrame'
 import type { ReportContext } from './ReportsScreen'
 import { fetchAnalytics, fetchCategoryReport, fetchComparison, fetchMembers } from './reportsApi'
 import { cn } from '../ui/cn'
-import { REPORT_STACK } from '../ui/styles'
+import { CARD, REPORT_STACK } from '../ui/styles'
+import { AMOUNT, CAPTION, SECTION_TITLE } from '../ui/textStyles'
 
 const SPLIT_ROW = 'flex items-center justify-between gap-3'
 
@@ -49,8 +50,8 @@ function Analytics({ report, context }: { report: AnalyticsReport; context: Repo
   return (
     <section className={REPORT_STACK}>
       <RingChart values={slices.map((slice) => slice.value)} label={strings.expensesByCategory(monthTitle)} selected={selected}>
-        <span className="caption">{focused ? focused.name : strings.expensesLabel}</span>
-        <span className="amount amount-primary text-[1.125rem]">{money(focused ? focused.value : expense)}</span>
+        <span className={CAPTION}>{focused ? focused.name : strings.expensesLabel}</span>
+        <span className={cn(AMOUNT, 'font-hero text-[1.125rem]')}>{money(focused ? focused.value : expense)}</span>
       </RingChart>
       <ul className="glass m-0 flex list-none flex-col rounded-[1.5rem] px-3 py-1">
         {slices.map((slice, index) => (
@@ -58,8 +59,8 @@ function Analytics({ report, context }: { report: AnalyticsReport; context: Repo
             <button type="button" className="group pressable flex min-h-13 w-full items-center gap-2.5 border-0 bg-transparent px-1 py-0 text-left text-inherit [font:inherit]" aria-pressed={selected === index} onClick={() => toggle(index)}>
               <span className="size-3 shrink-0 rounded-sm" style={{ background: chartColor(index) }} aria-hidden="true" />
               <span className="min-w-0 grow truncate font-label group-aria-pressed:text-accent">{slice.name}</span>
-              <span className="caption w-11 text-right">{Math.round(percentOf(slice.value, expense))}%</span>
-              <span className="amount">{money(slice.value)}</span>
+              <span className={cn(CAPTION, 'w-11 text-right')}>{Math.round(percentOf(slice.value, expense))}%</span>
+              <span className={AMOUNT}>{money(slice.value)}</span>
             </button>
           </li>
         ))}
@@ -79,7 +80,7 @@ function Analytics({ report, context }: { report: AnalyticsReport; context: Repo
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="caption">{label}</dt>
+      <dt className={CAPTION}>{label}</dt>
       <dd className="row-title m-0">{value}</dd>
     </div>
   )
@@ -125,12 +126,12 @@ function ComparisonCard({ title, pair, months, currency, language, lowerIsBetter
   const max = Math.max(previous, current)
   const change = previous > 0 ? Math.round(((current - previous) / previous) * 100) : null
   const better = change !== null && change !== 0 && (change < 0) === lowerIsBetter
-  const tone = change === null || change === 0 ? 'caption' : better ? 'income' : 'negative'
+  const tone = change === null || change === 0 ? CAPTION : better ? 'text-accent' : 'text-negative'
   return (
-    <article className="card">
+    <article className={CARD}>
       <header className={SPLIT_ROW}>
-        <h2 className="section-title">{title}</h2>
-        {change !== null && <span className={`row-title ${tone}`}>{`${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change)}%`}</span>}
+        <h2 className={SECTION_TITLE}>{title}</h2>
+        {change !== null && <span className={cn('row-title', tone)}>{`${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change)}%`}</span>}
       </header>
       {[
         { month: months.previous, value: previous, color: 'var(--accent-soft)' },
@@ -138,8 +139,8 @@ function ComparisonCard({ title, pair, months, currency, language, lowerIsBetter
       ].map((bar) => (
         <div key={bar.month} className="flex flex-col gap-1.5">
           <span className={SPLIT_ROW}>
-            <span className="caption">{formatMonthTitle(bar.month, language)}</span>
-            <span className="amount">{formatMoney(String(bar.value), currency, language)}</span>
+            <span className={CAPTION}>{formatMonthTitle(bar.month, language)}</span>
+            <span className={AMOUNT}>{formatMoney(String(bar.value), currency, language)}</span>
           </span>
           <Meter percent={percentOf(bar.value, max)} color={bar.color} />
         </div>
@@ -155,10 +156,10 @@ export function MembersView({ context }: { context: ReportContext }) {
     <ReportFrame report={report} context={context}>
       {(data) => (
         <section className={REPORT_STACK}>
-          <p className="caption">{strings.membersCaption(group.name)}</p>
-          {group.type === 'PERSONAL' && <p className="caption">{strings.membersSolo}</p>}
+          <p className={CAPTION}>{strings.membersCaption(group.name)}</p>
+          {group.type === 'PERSONAL' && <p className={CAPTION}>{strings.membersSolo}</p>}
           {data.expenseByMember.length === 0
-            ? <p className="caption">{strings.membersEmpty}</p>
+            ? <p className={CAPTION}>{strings.membersEmpty}</p>
             : <MemberCards members={data.expenseByMember} currency={data.currency} language={me.language} />}
         </section>
       )}
@@ -171,11 +172,11 @@ function MemberCards({ members, currency, language }: { members: MemberAmount[];
   return (
     <ul className="rows">
       {members.map((member) => (
-        <li key={member.name} className="card">
+        <li key={member.name} className={CARD}>
           <span className={SPLIT_ROW}>
             <span className="icon-circle font-action text-accent" aria-hidden="true">{initialOf(member.name)}</span>
             <span className="row-title min-w-0 grow truncate">{member.name}</span>
-            <span className="amount">{formatMoney(member.total, currency, language)}</span>
+            <span className={AMOUNT}>{formatMoney(member.total, currency, language)}</span>
           </span>
           <Meter percent={percentOf(Number(member.total), max)} />
         </li>
@@ -193,7 +194,7 @@ export function CategoryView({ context }: { context: ReportContext }) {
     return <ReportFrame report={categories} context={context}>{() => null}</ReportFrame>
   }
   const expenseCategories = categories.state.data.filter((category) => category.type === 'EXPENSE')
-  if (expenseCategories.length === 0) return <p className="caption">{strings.noExpenseCategories}</p>
+  if (expenseCategories.length === 0) return <p className={CAPTION}>{strings.noExpenseCategories}</p>
   const categoryId = selected ?? expenseCategories[0].id
   return (
     <section className={REPORT_STACK}>
@@ -233,8 +234,8 @@ function CategoryMonths({ months, title, currency, language }: { months: Categor
         }))}
       />
       <p className={cn(SPLIT_ROW, 'px-1 text-sm')}>
-        <span className="caption">{strings.categoryAverage}</span>
-        <span className="amount">{formatMoney(String(Math.round(average)), currency, language)}</span>
+        <span className={CAPTION}>{strings.categoryAverage}</span>
+        <span className={AMOUNT}>{formatMoney(String(Math.round(average)), currency, language)}</span>
       </p>
     </>
   )

@@ -12,6 +12,8 @@ import { AmountSheet } from './AmountSheet'
 import { deleteLoan } from './loansApi'
 import { cn } from '../ui/cn'
 import { DEBT_ITEM, DEBT_ITEMS, MINE, OWED } from './debtStyles'
+import { CARD, LINK_BUTTON } from '../ui/styles'
+import { AMOUNT, CAPTION, HINT, SECTION_TITLE } from '../ui/textStyles'
 
 const FULL_PERCENT = 100
 const CLOSED_ICON = '🎉'
@@ -42,11 +44,11 @@ export function LoanDetail({ group, loan, language, onBack, onRepay, onDeleted, 
       <ScreenHeader title={loan.person} onBack={onBack} />
       {loan.open
         ? (
-          <section className="card">
-            <span className="caption">{lent ? strings.loanOwesMe : strings.loanIOwe}</span>
-            <span className={cn('amount text-amount-hero', lent ? OWED : MINE)}>{money(loan.remaining)}</span>
+          <section className={CARD}>
+            <span className={CAPTION}>{lent ? strings.loanOwesMe : strings.loanIOwe}</span>
+            <span className={cn(AMOUNT, 'text-amount-hero', lent ? OWED : MINE)}>{money(loan.remaining)}</span>
             <span className="block h-2 overflow-hidden rounded-pill shadow-glass-well" aria-hidden="true"><span className="block h-full rounded-[inherit] bg-accent" style={{ width: `${(Number(loan.repaid) / Number(loan.amount)) * FULL_PERCENT}%` }} /></span>
-            <span className="caption">{joinMeta([strings.loanProgress(money(loan.repaid), money(loan.amount)), loan.dueDate && strings.loanDueOn(day(loan.dueDate))])}</span>
+            <span className={CAPTION}>{joinMeta([strings.loanProgress(money(loan.repaid), money(loan.amount)), loan.dueDate && strings.loanDueOn(day(loan.dueDate))])}</span>
           </section>
         )
         : (
@@ -54,13 +56,13 @@ export function LoanDetail({ group, loan, language, onBack, onRepay, onDeleted, 
             <Button variant="secondary" onClick={() => onNewFor(loan.person, loan.direction)}>{strings.loanAgain(loan.person)}</Button>
           </StateView>
         )}
-      <h2 className="section-title">{strings.debtsHistory}</h2>
+      <h2 className={SECTION_TITLE}>{strings.debtsHistory}</h2>
       <ul className={DEBT_ITEMS}>
         {events.map((event) => (
           <li key={event.key} className={DEBT_ITEM}><span>{event.label}</span><span className="font-num">{money(event.amount)}</span></li>
         ))}
       </ul>
-      <button type="button" className="link-button danger-link" onClick={() => setSheet('delete')}>{strings.loanDelete}</button>
+      <button type="button" className={cn(LINK_BUTTON, 'self-center text-negative')} onClick={() => setSheet('delete')}>{strings.loanDelete}</button>
       {loan.open && (
         <BottomBar>
           {lent && (
@@ -92,7 +94,7 @@ export function LoanDetail({ group, loan, language, onBack, onRepay, onDeleted, 
           onDone={() => onDeleted(loan)}
           onClose={() => setSheet(null)}
         >
-          <p className="hint negative">{strings.irreversible}</p>
+          <p className={cn(HINT, 'text-negative')}>{strings.irreversible}</p>
         </ConfirmSheet>
       )}
     </>

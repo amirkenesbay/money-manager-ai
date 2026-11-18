@@ -14,6 +14,7 @@ import { bankDropProps } from '../ui/dropTargets'
 import { cn } from '../ui/cn'
 import { AccountGlows } from './AccountGlows'
 import { CARD_SURFACE, CARD_TEXT_SHADOW } from './accountStyles'
+import { AMOUNT } from '../ui/textStyles'
 
 const SLOT = 'absolute top-0 left-(--gutter) h-[100px] w-[200px] origin-left will-change-transform'
 const CAROUSEL_CARD = cn(CARD_SURFACE, "group/card size-full rounded-[22px] shadow-[inset_0_1px_0_var(--acc-card-rim),inset_0_-1px_1px_var(--acc-card-rim-soft),0_14px_34px_var(--glass-shade)] select-none [-webkit-touch-callout:none] [transition:filter_0.35s,box-shadow_0.25s] data-drop-over:[filter:none] data-drop-over:shadow-[inset_0_1px_0_var(--acc-card-rim),0_0_0_2px_var(--bg),0_0_0_4px_var(--accent),0_14px_34px_var(--glass-accent-glow)] data-drop-over:after:absolute data-drop-over:after:top-[2.375rem] data-drop-over:after:left-3.5 data-drop-over:after:text-[1.25rem] data-drop-over:after:font-bold data-drop-over:after:content-[attr(data-drop-over)] motion-reduce:transition-none")
@@ -156,7 +157,7 @@ function CardFace({ name, balance, currency, language, memoryKey }: { name: stri
       <AccountGlows place="carousel" />
       <span className={SHEEN} aria-hidden="true" />
       <span className="relative flex items-center justify-between gap-1.5 px-3.5 pt-3 text-md font-semibold [&>svg]:flex-none [&>svg]:opacity-85"><span className="truncate">{name}</span><ChevronRightIcon /></span>
-      <MoneyFlow amount={balance} currency={currency} language={language} memoryKey={memoryKey} className={cn('amount relative px-3.5 pt-2 text-[1.25rem] tracking-[-0.01em] group-data-drop-over/card:opacity-0', CARD_TEXT_SHADOW)} />
+      <MoneyFlow amount={balance} currency={currency} language={language} memoryKey={memoryKey} secret className={cn(AMOUNT, 'relative px-3.5 pt-2 text-[1.25rem] tracking-[-0.01em] group-data-drop-over/card:opacity-0', CARD_TEXT_SHADOW)} />
     </>
   )
 }

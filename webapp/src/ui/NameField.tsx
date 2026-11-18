@@ -1,4 +1,6 @@
 import { useId } from 'react'
+import { FIELD_INVALID, FIELD_LABEL, FIELD_MESSAGE, NAME_FIELD, NAME_INPUT, TEXT_FIELD } from './fieldStyles'
+import { cn } from './cn'
 
 export function NameField({ label, value, placeholder, maxLength, error, onChange }: {
   label: string
@@ -10,11 +12,11 @@ export function NameField({ label, value, placeholder, maxLength, error, onChang
 }) {
   const id = useId()
   return (
-    <div className="name-field">
-      <label className="field-label" htmlFor={id}>{label}</label>
+    <div className={NAME_FIELD}>
+      <label className={FIELD_LABEL} htmlFor={id}>{label}</label>
       <input
         id={id}
-        className={`text-field name-input ${error ? 'field-invalid' : ''}`}
+        className={cn(TEXT_FIELD, NAME_INPUT, error && FIELD_INVALID)}
         value={value}
         placeholder={placeholder}
         maxLength={maxLength}
@@ -22,7 +24,7 @@ export function NameField({ label, value, placeholder, maxLength, error, onChang
         aria-invalid={error !== null}
         onChange={(event) => onChange(event.target.value)}
       />
-      {error && <p className="field-message negative" role="alert">{error}</p>}
+      {error && <p className={cn('text-negative', FIELD_MESSAGE, 'mt-0')} role="alert">{error}</p>}
     </div>
   )
 }

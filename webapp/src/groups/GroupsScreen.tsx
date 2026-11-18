@@ -13,6 +13,7 @@ import { GroupDetail } from './GroupDetail'
 import { GroupForm } from './GroupForm'
 import { groupMeta } from './groupMeta'
 import { cn } from '../ui/cn'
+import { BADGE, CAPTION } from '../ui/textStyles'
 
 type Mode = { kind: 'list' } | { kind: 'create' } | { kind: 'detail'; groupId: string } | { kind: 'limit' }
 
@@ -103,15 +104,15 @@ export function GroupsScreen({ me, groups, actions, notify, onBack }: {
               <span className="icon-circle" aria-hidden="true">{group.type === 'SHARED' ? <UsersIcon /> : <UserIcon />}</span>
               <span className="row-main">
                 <span className="row-title">{group.name}</span>
-                <span className="caption whitespace-normal">{groupMeta(group)}</span>
+                <span className={cn(CAPTION, 'whitespace-normal')}>{groupMeta(group)}</span>
               </span>
-              {group.isActive && <span className="badge">{strings.activeBadge}</span>}
+              {group.isActive && <span className={BADGE}>{strings.activeBadge}</span>}
               <ChevronRightIcon />
             </button>
           </li>
         ))}
       </ul>
-      {!groups.some((group) => group.type === 'SHARED') && <p className="caption">{strings.noSharedGroupsHint}</p>}
+      {!groups.some((group) => group.type === 'SHARED') && <p className={CAPTION}>{strings.noSharedGroupsHint}</p>}
       <BottomBar>
         <Button {...tourTarget('groups-create')} onClick={() => setMode(atLimit ? { kind: 'limit' } : { kind: 'create' })}>{strings.createGroup}</Button>
       </BottomBar>

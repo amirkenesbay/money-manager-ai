@@ -4,10 +4,11 @@ import { strings } from '../strings'
 import { PencilIcon } from '../ui/icons'
 import { APPROXIMATELY } from './foreign'
 import { cn } from '../ui/cn'
+import { AMOUNT } from '../ui/textStyles'
 
 const RATE_PENDING = '…'
 
-const CONVERTED = 'amount inline-flex min-h-touch items-center gap-2 border-0 bg-transparent p-0 text-[1.5rem] font-label text-text [&_svg]:size-4 [&_svg]:text-muted'
+const CONVERTED = cn(AMOUNT, 'inline-flex min-h-touch items-center gap-2 border-0 bg-transparent p-0 text-[1.5rem] text-text [&_svg]:size-4 [&_svg]:text-muted')
 
 export function ConvertedAmount({ amount, rateMissing, currency, language, onEdit }: {
   amount: string | null

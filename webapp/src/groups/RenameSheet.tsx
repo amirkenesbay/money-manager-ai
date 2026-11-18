@@ -7,6 +7,7 @@ import { useNameInput } from '../ui/useNameInput'
 import { useSubmit } from '../ui/useSubmit'
 import { updateGroup } from './groupsApi'
 import { MAX_GROUP_NAME_LENGTH } from './GroupForm'
+import { SHEET_TITLE } from '../ui/textStyles'
 
 export function RenameSheet({ group, onSaved, onClose }: { group: Group; onSaved: (group: Group) => void; onClose: () => void }) {
   const submit = useSubmit()
@@ -21,7 +22,7 @@ export function RenameSheet({ group, onSaved, onClose }: { group: Group; onSaved
 
   return (
     <Sheet label={strings.renameGroup} onClose={onClose}>
-      <h2 className="sheet-title">{strings.renameGroup}</h2>
+      <h2 className={SHEET_TITLE}>{strings.renameGroup}</h2>
       <NameField
         label={strings.nameLabel}
         value={name.value}

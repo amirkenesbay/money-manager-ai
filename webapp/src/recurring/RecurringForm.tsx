@@ -20,6 +20,10 @@ import { useSubmit } from '../ui/useSubmit'
 import { intervalUnitOf, RECURRENCE_UNITS } from './recurrence'
 import { createRecurring, deleteRecurring, type RecurringInput, updateRecurring } from './recurringApi'
 import { INTERVAL_INPUT, INTERVAL_ROW } from '../reminders/reminderStyles'
+import { FIELD_GROUP, FIELD_LABEL, TEXT_FIELD } from '../ui/fieldStyles'
+import { LINK_BUTTON } from '../ui/styles'
+import { CAPTION, ERROR_TEXT, HINT } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 const MODES: RecurringMode[] = ['AUTO', 'REMIND']
 const CATEGORY_SKELETON_ROWS = 3
@@ -71,17 +75,17 @@ export function RecurringForm({ group, payment, onBack, onSaved, onDeleted, onLi
       <ScreenHeader title={payment ? strings.editRecurringTitle : strings.newRecurringTitle} onBack={onBack} />
       <Segmented label={strings.operationTypeLabel} options={CATEGORY_TYPES} value={type} optionKey={(option) => option} optionLabel={strings.operationType} onChange={(next) => { setType(next); setCategoryId(null) }} />
       <AmountInput label={strings.amountLabel} value={amountText} currency={group.currency} invalid={amountInvalid} onChange={setAmountText} />
-      <fieldset className="field-group">
-        <legend className="field-label">{strings.categoryLabel}</legend>
+      <fieldset className={FIELD_GROUP}>
+        <legend className={FIELD_LABEL}>{strings.categoryLabel}</legend>
         {categories.state.status === 'loading' && <SkeletonRows count={CATEGORY_SKELETON_ROWS} />}
         {categories.state.status === 'error' && <LoadError message={categories.state.message} onRetry={categories.reload} />}
         {categories.state.status === 'ready' && <CategoryTiles categories={typeCategories} selectedId={selected?.id ?? null} onSelect={setCategoryId} creation={{ groupId: group.id, type, onCreated: categories.add }} />}
       </fieldset>
-      <input className="text-field" aria-label={strings.commentLabel} placeholder={strings.commentPlaceholder} maxLength={MAX_COMMENT_LENGTH} value={description} onChange={(event) => setDescription(event.target.value)} />
-      <fieldset className="field-group">
-        <legend className="field-label">{strings.repeatLabel}</legend>
+      <input className={TEXT_FIELD} aria-label={strings.commentLabel} placeholder={strings.commentPlaceholder} maxLength={MAX_COMMENT_LENGTH} value={description} onChange={(event) => setDescription(event.target.value)} />
+      <fieldset className={FIELD_GROUP}>
+        <legend className={FIELD_LABEL}>{strings.repeatLabel}</legend>
         <div className={INTERVAL_ROW}>
-          <span className="caption">{strings.intervalLabel}</span>
+          <span className={CAPTION}>{strings.intervalLabel}</span>
           <input className={INTERVAL_INPUT} inputMode="numeric" aria-label={strings.intervalLabel} aria-invalid={!intervalValid} value={intervalText} onChange={(event) => setIntervalText(event.target.value)} />
           <ChipSelect
             label={strings.repeatLabel}
@@ -91,20 +95,20 @@ export function RecurringForm({ group, payment, onBack, onSaved, onDeleted, onLi
           />
         </div>
       </fieldset>
-      <label className="field-group">
-        <span className="field-label">{strings.recurringStartLabel}</span>
-        <input className="text-field" type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
+      <label className={FIELD_GROUP}>
+        <span className={FIELD_LABEL}>{strings.recurringStartLabel}</span>
+        <input className={TEXT_FIELD} type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
       </label>
-      <label className="field-group">
-        <span className="field-label">{strings.recurringEndLabel}</span>
-        <input className="text-field" type="date" min={startDate} value={endDate} onChange={(event) => setEndDate(event.target.value)} />
+      <label className={FIELD_GROUP}>
+        <span className={FIELD_LABEL}>{strings.recurringEndLabel}</span>
+        <input className={TEXT_FIELD} type="date" min={startDate} value={endDate} onChange={(event) => setEndDate(event.target.value)} />
       </label>
-      <fieldset className="field-group">
-        <legend className="field-label">{strings.recurringModeLabel}</legend>
+      <fieldset className={FIELD_GROUP}>
+        <legend className={FIELD_LABEL}>{strings.recurringModeLabel}</legend>
         <Segmented label={strings.recurringModeLabel} options={MODES} value={mode} optionKey={(option) => option} optionLabel={(option) => strings.recurringModes[option]} onChange={setMode} />
       </fieldset>
-      {payment && <button type="button" className="link-button danger-link" onClick={() => setDeleteOpen(true)}>{strings.deleteRecurring}</button>}
-      {submit.error && submit.error.code !== 'RECURRING_LIMIT_REACHED' && <p className="error-text" role="alert">{submit.error.message}</p>}
+      {payment && <button type="button" className={cn(LINK_BUTTON, 'self-center text-negative')} onClick={() => setDeleteOpen(true)}>{strings.deleteRecurring}</button>}
+      {submit.error && submit.error.code !== 'RECURRING_LIMIT_REACHED' && <p className={ERROR_TEXT} role="alert">{submit.error.message}</p>}
       <BottomBar>
         <Button disabled={submit.pending || !ready} onClick={save}>{submit.pending ? strings.saving : payment ? strings.saveChanges : strings.save}</Button>
       </BottomBar>
@@ -116,7 +120,7 @@ export function RecurringForm({ group, payment, onBack, onSaved, onDeleted, onLi
           onDone={() => onDeleted(payment)}
           onClose={() => setDeleteOpen(false)}
         >
-          <p className="hint">{strings.deleteRecurringWarning}</p>
+          <p className={HINT}>{strings.deleteRecurringWarning}</p>
         </ConfirmSheet>
       )}
     </>

@@ -9,6 +9,8 @@ import { TypedText } from '../ui/TypedText'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { parseVoice } from './voiceApi'
 import { type Phase, type Problem, problemOf, type VoiceRequest, voiceOutcome } from './voicePhase'
+import { HINT } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 export function ThinkingScreen({ groupId, request, onDone, onFailed, onCancel }: {
   groupId: string
@@ -48,7 +50,7 @@ export function ThinkingScreen({ groupId, request, onDone, onFailed, onCancel }:
     <>
       <ScreenHeader title={asking ? strings.askingTitle : strings.processingTitle} onBack={onCancel} />
       <section className="flex grow flex-col items-center justify-center gap-6 py-4" aria-busy="true">
-        {asking && <p className="hint centered"><TypedText text={strings.quoted(request.text)} /></p>}
+        {asking && <p className={cn(HINT, 'text-center')}><TypedText text={strings.quoted(request.text)} /></p>}
         <ThinkingDots stages={asking ? strings.askingStages : strings.processingStages} />
       </section>
       <Button variant="secondary" onClick={onCancel}>{strings.cancel}</Button>

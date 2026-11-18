@@ -6,6 +6,9 @@ import { Button } from '../ui/Button'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { StateView } from '../ui/StateView'
 import { DATE_CHIP, DATE_CHIPS } from '../operation/operationStyles'
+import { LINK_BUTTON } from '../ui/styles'
+import { CAPTION } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 const ACCEPTED_FILES = '.csv,.xlsx,.txt,text/csv'
 const HERO_ICON = '📥'
@@ -21,7 +24,7 @@ export function ImportPick({ onBack, onFile }: { onBack: () => void; onFile: (fi
       <ScreenHeader title={strings.importTitle} onBack={onBack} />
       <StateView icon={HERO_ICON} title={strings.importHero} body={strings.importFormats}>
         <Button {...tourTarget('import-pick')} onClick={() => input.current?.click()}>{strings.importPick}</Button>
-        <p className="caption centered">{strings.importViaBot}</p>
+        <p className={cn(CAPTION, 'text-center')}>{strings.importViaBot}</p>
       </StateView>
       <input
         ref={input}
@@ -37,7 +40,7 @@ export function ImportPick({ onBack, onFile }: { onBack: () => void; onFile: (fi
       />
       <ScreenTour hint="IMPORT" />
       <details className="mt-6" {...tourTarget('import-help')}>
-        <summary className="link-button mb-3 cursor-pointer">{strings.importHowTo}</summary>
+        <summary className={cn(LINK_BUTTON, 'mb-3 cursor-pointer')}>{strings.importHowTo}</summary>
         <div className={DATE_CHIPS}>
           {APPS.map((candidate) => (
             <button key={candidate} type="button" className={DATE_CHIP} aria-pressed={app === candidate} onClick={() => setApp(candidate)}>

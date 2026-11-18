@@ -7,6 +7,7 @@ import { Button } from '../ui/Button'
 import { Segmented } from '../ui/Segmented'
 import { Sheet } from '../ui/Sheet'
 import { useSubmit } from '../ui/useSubmit'
+import { ERROR_TEXT, SHEET_TITLE } from '../ui/textStyles'
 
 export function LanguageSheet({ me, onChanged, onClose }: { me: Me; onChanged: (me: Me) => void; onClose: () => void }) {
   const [language, setLanguage] = useState<Language>(isLanguage(me.language) ? me.language : LANGUAGES[0])
@@ -23,9 +24,9 @@ export function LanguageSheet({ me, onChanged, onClose }: { me: Me; onChanged: (
 
   return (
     <Sheet label={strings.languageSheetTitle} onClose={onClose}>
-      <h2 className="sheet-title">{strings.languageSheetTitle}</h2>
+      <h2 className={SHEET_TITLE}>{strings.languageSheetTitle}</h2>
       <Segmented variant="choices" label={strings.languageSheetTitle} options={[...LANGUAGES]} value={language} optionKey={(code) => code} optionLabel={(code) => LANGUAGE_NAMES[code]} onChange={setLanguage} />
-      {submit.error && <p className="error-text" role="alert">{submit.error.message}</p>}
+      {submit.error && <p className={ERROR_TEXT} role="alert">{submit.error.message}</p>}
       <Button disabled={submit.pending} onClick={done}>{strings.done}</Button>
     </Sheet>
   )

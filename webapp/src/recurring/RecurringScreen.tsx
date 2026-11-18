@@ -24,6 +24,7 @@ import { RecurringForm } from './RecurringForm'
 import { cn } from '../ui/cn'
 import { REMINDER_OPEN, REMINDER_ROW } from '../reminders/reminderStyles'
 import { TOTALS_LINE } from '../ui/styles'
+import { AMOUNT, CAPTION } from '../ui/textStyles'
 
 const SKELETON_ROWS = 3
 
@@ -120,7 +121,7 @@ export function RecurringScreen({ me, group, onMeChanged, notify, onBack }: {
           <>
             <p className={TOTALS_LINE}>
               <span>{strings.recurringPerMonth(money('EXPENSE', recurring.state.data.monthlyExpense))}</span>
-              {Number(recurring.state.data.monthlyIncome) > 0 && <span className="amount income">{money('INCOME', recurring.state.data.monthlyIncome)}</span>}
+              {Number(recurring.state.data.monthlyIncome) > 0 && <span className={cn(AMOUNT, 'text-accent')}>{money('INCOME', recurring.state.data.monthlyIncome)}</span>}
             </p>
             <ul className="rows">
               {items.map((payment) => (
@@ -129,11 +130,11 @@ export function RecurringScreen({ me, group, onMeChanged, notify, onBack }: {
                     <span className={cn('icon-circle', !payment.active && 'text-muted')} aria-hidden="true">{payment.categoryIcon}</span>
                     <span className="row-main">
                       <span className={cn('row-title', !payment.active && 'text-muted')}>{paymentName(payment)}</span>
-                      <span className="caption whitespace-normal">
+                      <span className={cn(CAPTION, 'whitespace-normal')}>
                         {joinMeta([describeRepeat(payment), payment.active ? strings.recurringNext(formatDayLabel(payment.nextDate, new Date(), me.language)) : strings.recurringPaused])}
                       </span>
                     </span>
-                    <span className={cn('amount shrink-0', payment.type === 'INCOME' && 'income')}>{money(payment.type, payment.amount)}</span>
+                    <span className={cn(AMOUNT, 'shrink-0 text-md', payment.type === 'INCOME' && 'text-accent')}>{money(payment.type, payment.amount)}</span>
                   </button>
                   <Switch
                     checked={payment.active}

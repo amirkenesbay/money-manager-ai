@@ -10,6 +10,8 @@ import { OPERATION_CARD, shareElement } from '../ui/sharedElement'
 import { ROW_MOTION } from '../ui/motion'
 import type { OperationActions } from './operationActions'
 import { originalText } from '../operation/foreign'
+import { cn } from '../ui/cn'
+import { AMOUNT, CAPTION } from '../ui/textStyles'
 
 export function OperationList({ operations, currency, language, userId, actions, note, onSelect }: {
   operations: Operation[]
@@ -36,10 +38,10 @@ export function OperationList({ operations, currency, language, userId, actions,
             <GlassIcon emoji={operation.categoryIcon} />
             <span className="row-main">
               <span className="row-title">{operation.categoryName}</span>
-              <span className="caption"><TaggedText text={note(operation)} /></span>
+              <span className={CAPTION}><TaggedText text={note(operation)} /></span>
             </span>
             <span>
-              <span className={`amount ${operation.type === 'INCOME' ? 'income' : ''}`}>
+              <span className={cn(AMOUNT, 'text-md', operation.type === 'INCOME' && 'text-accent')}>
                 {formatSignedMoney(operation.type, operation.amount, currency, language)}
               </span>
               {operation.original && <span className="row-original">{originalText(operation, language)}</span>}

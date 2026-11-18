@@ -1,3 +1,5 @@
+import { AMOUNT } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 export const ACCOUNTS_PAGE = 'flex min-h-[calc(var(--app-height)-2rem)] flex-col gap-3 pb-6'
 
 export const SPACER = 'flex-1'
@@ -18,6 +20,6 @@ export const ROW_NAME = 'truncate'
 
 export const ROW_NOTE = 'text-xs font-normal text-muted'
 
-export const ROW_SUM = 'amount text-right text-lg'
+export const ROW_SUM = cn(AMOUNT, 'text-right text-lg')
 
 export const RING = 'pointer-events-none absolute inset-0 rounded-[inherit] shadow-[0_0_0_2px_var(--accent),0_8px_22px_var(--glass-accent-glow)]'

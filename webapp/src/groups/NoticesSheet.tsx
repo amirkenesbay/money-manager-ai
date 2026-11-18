@@ -6,6 +6,7 @@ import { Segmented } from '../ui/Segmented'
 import { Sheet } from '../ui/Sheet'
 import { useSubmit } from '../ui/useSubmit'
 import { setGroupNotices } from './groupsApi'
+import { ERROR_TEXT, HINT, SHEET_TITLE } from '../ui/textStyles'
 
 const NOTICE_LEVELS: GroupNoticeLevel[] = ['ALL', 'IMPORTANT', 'OFF']
 
@@ -24,7 +25,7 @@ export function NoticesSheet({ group, onSaved, onClose }: { group: Group; onSave
 
   return (
     <Sheet label={strings.groupNoticesTitle} onClose={onClose}>
-      <h2 className="sheet-title">{strings.groupNoticesTitle}</h2>
+      <h2 className={SHEET_TITLE}>{strings.groupNoticesTitle}</h2>
       <Segmented
         variant="choices"
         label={strings.groupNoticesTitle}
@@ -34,8 +35,8 @@ export function NoticesSheet({ group, onSaved, onClose }: { group: Group; onSave
         optionLabel={(option) => strings.groupNoticeLevels[option]}
         onChange={setLevel}
       />
-      <p className="hint">{strings.groupNoticeDetails[level]}</p>
-      {submit.error && <p className="error-text" role="alert">{submit.error.message}</p>}
+      <p className={HINT}>{strings.groupNoticeDetails[level]}</p>
+      {submit.error && <p className={ERROR_TEXT} role="alert">{submit.error.message}</p>}
       <Button disabled={submit.pending} onClick={done}>{strings.done}</Button>
     </Sheet>
   )

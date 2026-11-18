@@ -26,9 +26,10 @@ import { DND_MEASURING, DROP_ANIMATION, liftFeedback, useDragClickGuard, useHold
 import { useAccounts } from './useAccounts'
 import { cn } from '../ui/cn'
 import { ACCOUNTS_PAGE, CARD_KIND, SPACER } from './accountStyles'
+import { AMOUNT, CAPTION, HINT } from '../ui/textStyles'
 
 const SPLIT = 'glass flex flex-col gap-px rounded-[0.875rem] px-2.5 py-[0.4375rem] text-[0.6875rem] text-muted'
-const SPLIT_VALUE = 'amount text-md font-semibold text-text'
+const SPLIT_VALUE = cn(AMOUNT, 'text-md font-semibold text-text')
 
 const SKELETON_ROWS = 3
 const ALL_OWNERS = 'all'
@@ -150,7 +151,7 @@ function AccountsList({ group, owners, language, overview, loading, error, onBac
         <section className="flex flex-col items-center gap-2 py-8 text-center" role="status">
           <AccountIcon shape="card" tint={tintOf('GREEN')} size="big" />
           <h2 className="state-title">{strings.accountsEmptyTitle}</h2>
-          <p className="hint">{strings.accountsEmptyHint}</p>
+          <p className={HINT}>{strings.accountsEmptyHint}</p>
           <Button className="mt-3 self-stretch" onClick={() => setCreating(true)}>{strings.accountsNew}</Button>
         </section>
       )}
@@ -260,8 +261,8 @@ function AccountsSummary({ overview, shared, currency, language, money }: { over
   const unassigned = Number(overview.unassigned)
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="caption">{shared ? strings.accountsGroupTotal : strings.accountsTotal}</span>
-      <MoneyFlow amount={overview.total} currency={currency} language={language} memoryKey="acc-total" className="amount text-[2.125rem] tracking-[-0.02em]" />
+      <span className={CAPTION}>{shared ? strings.accountsGroupTotal : strings.accountsTotal}</span>
+      <MoneyFlow amount={overview.total} currency={currency} language={language} memoryKey="acc-total" className={cn(AMOUNT, 'text-[2.125rem] tracking-[-0.02em]')} />
       <div className="mt-2 flex flex-wrap gap-1.5">
         <span className={SPLIT}>{strings.accountsAvailable}<b className={SPLIT_VALUE}>{money(totals.available)}</b></span>
         {totals.deposits > 0 && <span className={SPLIT}>{strings.accountsDeposits}<b className={SPLIT_VALUE}>{money(totals.deposits)}</b></span>}

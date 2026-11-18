@@ -6,6 +6,7 @@ import { strings } from '../strings'
 import { GlassIcon } from '../ui/GlassIcon'
 import { cn } from '../ui/cn'
 import { ENTRY_BALANCE, ENTRY_HEAD } from './operationStyles'
+import { AMOUNT, CAPTION } from '../ui/textStyles'
 
 export function EntryHead({ groupId, showBalance, version, type, amount, currency, language, onEditBalance, children }: {
   groupId: string
@@ -36,11 +37,11 @@ export function EntryHead({ groupId, showBalance, version, type, amount, currenc
       {total !== null && (
         <button type="button" className={cn(ENTRY_BALANCE, 'pressable')} aria-label={strings.changeBalance(money(total))} onClick={onEditBalance}>
           <GlassIcon kind="wallet" size="sm" className="circle" />
-          <span className="amount">{money(total)}</span>
+          <span className={AMOUNT}>{money(total)}</span>
         </button>
       )}
       {children}
-      {total !== null && change !== 0 && <span className="caption amount basis-full pl-1">{strings.balanceAfter(money(total + change))}</span>}
+      {total !== null && change !== 0 && <span className={cn(CAPTION, AMOUNT, 'basis-full pl-1')}>{strings.balanceAfter(money(total + change))}</span>}
     </div>
   )
 }

@@ -23,6 +23,9 @@ import { MAX_COMMENT_LENGTH } from '../operation/limits'
 import { cn } from '../ui/cn'
 import { DRAFT_AMOUNT, DRAFT_CARD } from './voiceStyles'
 import { DETAIL_FIELD, DETAIL_FIELDS, TILE, TILE_ICON, TILE_NAME, TILES } from '../operation/operationStyles'
+import { FIELD_INVALID, FIELD_LABEL, FIELD_MESSAGE, TEXT_FIELD } from '../ui/fieldStyles'
+import { LINK_BUTTON } from '../ui/styles'
+import { BADGE, CAPTION, ERROR_TEXT, SHEET_TITLE } from '../ui/textStyles'
 
 type Field = 'amount' | 'category' | 'date' | 'comment'
 
@@ -86,7 +89,7 @@ export function VoiceConfirm({ group, userId, language, initialDrafts, onSayAgai
           </li>
         ))}
       </ul>
-      {submit.error && <p className="error-text" role="alert">{submit.error.message}</p>}
+      {submit.error && <p className={ERROR_TEXT} role="alert">{submit.error.message}</p>}
       <BottomBar>
         <Button variant="secondary" onClick={onSayAgain}>{strings.sayAgain}</Button>
         <Button disabled={!allReady || submit.pending} onClick={save}>
@@ -151,9 +154,9 @@ function DraftCard({ draft, group, userId, language, removable, repeated, onChan
           {formatSignedMoney(draft.type, draft.amount, group.currency, language)}
           {draft.original && <span className="row-original">{originalText(draft, language)}</span>}
         </button>
-        {removable && <button type="button" className="link-button danger-link" onClick={onRemove}>{strings.removeOperation}</button>}
+        {removable && <button type="button" className={cn(LINK_BUTTON, 'self-center text-negative')} onClick={onRemove}>{strings.removeOperation}</button>}
       </span>
-      {repeated && <p className="field-message warning" role="status">{strings.repeatedDraft}</p>}
+      {repeated && <p className={cn(FIELD_MESSAGE, 'text-warning')} role="status">{strings.repeatedDraft}</p>}
       <Segmented label={strings.operationTypeLabel} options={CATEGORY_TYPES} value={draft.type} optionKey={(type) => type} optionLabel={strings.operationType} onChange={(type) => onChange(withType(draft, type))} />
       <dl className={DETAIL_FIELDS}>
         <FieldRow label={strings.categoryLabel} value={category} warning={!draftReady(draft) && draft.categoryId === null && !draft.isNewCategory} badge={draft.isNewCategory ? strings.newCategoryBadge : undefined} onClick={() => onEdit('category')} />
@@ -173,7 +176,7 @@ function DraftCard({ draft, group, userId, language, removable, repeated, onChan
           onChange={(share) => onChange({ ...draft, payerId: share.payerId, participantIds: share.participantIds })}
         />
       )}
-      {draft.isNewCategory && draft.categoryName && <p className="caption">{strings.newCategoryNote(draft.categoryName)}</p>}
+      {draft.isNewCategory && draft.categoryName && <p className={CAPTION}>{strings.newCategoryNote(draft.categoryName)}</p>}
     </section>
   )
 }
@@ -187,11 +190,11 @@ function FieldRow({ label, value, badge, warning = false, onClick }: {
 }) {
   return (
     <div className={DETAIL_FIELD}>
-      <dt className="caption">{label}</dt>
+      <dt className={CAPTION}>{label}</dt>
       <dd>
-        <button type="button" className={cn('inline-flex min-h-touch items-center gap-2 border-0 bg-transparent p-0 text-left font-label', warning ? 'warning' : 'text-inherit')} aria-label={`${label}: ${value}`} onClick={onClick}>
+        <button type="button" className={cn('inline-flex min-h-touch items-center gap-2 border-0 bg-transparent p-0 text-left font-label', warning ? 'text-warning' : 'text-inherit')} aria-label={`${label}: ${value}`} onClick={onClick}>
           {value}
-          {badge && <span className="badge">{badge}</span>}
+          {badge && <span className={BADGE}>{badge}</span>}
         </button>
       </dd>
     </div>
@@ -207,9 +210,9 @@ function CategorySheet({ draft, categories, onPick, onClose }: {
   const ofType = categories.filter((category) => category.type === draft.type)
   return (
     <Sheet label={strings.categoryLabel} onClose={onClose}>
-      <h2 className="sheet-title">{strings.categoryLabel}</h2>
+      <h2 className={SHEET_TITLE}>{strings.categoryLabel}</h2>
       {ofType.length === 0
-        ? <p className="caption">{strings.noCategoriesOfType}</p>
+        ? <p className={CAPTION}>{strings.noCategoriesOfType}</p>
         : (
           <div className={TILES}>
             {ofType.map((category) => (
@@ -239,10 +242,10 @@ function TextSheet({ field, draft, onDone, onClose }: { field: 'amount' | 'comme
 
   return (
     <Sheet label={label} onClose={onClose}>
-      <label className="field-label" htmlFor={id}>{label}</label>
+      <label className={FIELD_LABEL} htmlFor={id}>{label}</label>
       <input
         id={id}
-        className={`text-field ${invalid && text.trim() !== '' ? 'field-invalid' : ''}`}
+        className={cn(TEXT_FIELD, invalid && text.trim() !== '' && FIELD_INVALID)}
         inputMode={amountField ? 'decimal' : 'text'}
         placeholder={amountField ? '0' : strings.commentPlaceholder}
         autoComplete="off"
@@ -250,7 +253,7 @@ function TextSheet({ field, draft, onDone, onClose }: { field: 'amount' | 'comme
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
-      {invalid && text.trim() !== '' && <p className="field-message negative" role="alert">{strings.amountInvalid}</p>}
+      {invalid && text.trim() !== '' && <p className={cn('text-negative', FIELD_MESSAGE)} role="alert">{strings.amountInvalid}</p>}
       <Button disabled={invalid} onClick={done}>{strings.done}</Button>
     </Sheet>
   )

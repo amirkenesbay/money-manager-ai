@@ -14,6 +14,8 @@ import { ImportDone } from './ImportDone'
 import { ImportPick } from './ImportPick'
 import { ImportSummary } from './ImportSummary'
 import { fetchImport, previewImport } from './importApi'
+import { HINT } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 const SKELETON_ROWS = 3
 const LIMIT_ICON = '📦'
@@ -74,7 +76,7 @@ export function ImportScreen({ me, group, initialToken = null, notify, onBack, o
       return (
         <>
           <ScreenHeader title={strings.importTitle} onBack={onBack} />
-          <p className="hint centered">{strings.importReading}</p>
+          <p className={cn(HINT, 'text-center')}>{strings.importReading}</p>
           <SkeletonRows count={SKELETON_ROWS} />
         </>
       )

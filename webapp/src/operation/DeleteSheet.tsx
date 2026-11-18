@@ -3,6 +3,7 @@ import { deleteOperation } from '../operations/operationsApi'
 import { strings } from '../strings'
 import { ConfirmSheet } from '../ui/ConfirmSheet'
 import { operationSummary } from './operationSummary'
+import { HINT } from '../ui/textStyles'
 
 export function DeleteSheet({ group, language, operation, onDeleted, onClose }: {
   group: Group
@@ -19,7 +20,7 @@ export function DeleteSheet({ group, language, operation, onDeleted, onClose }: 
       onDone={() => onDeleted(operation)}
       onClose={onClose}
     >
-      <p className="hint">{strings.deleteWarning(operationSummary(operation, group.currency, language))}</p>
+      <p className={HINT}>{strings.deleteWarning(operationSummary(operation, group.currency, language))}</p>
     </ConfirmSheet>
   )
 }

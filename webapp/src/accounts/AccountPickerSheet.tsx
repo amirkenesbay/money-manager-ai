@@ -9,6 +9,7 @@ import { banksOf, tintOf } from './accountLook'
 import { OwnerAvatars } from './OwnerAvatars'
 import { ownerName, ownerOrder, type Owners } from './owners'
 import { ROWS } from './accountStyles'
+import { SHEET_TITLE } from '../ui/textStyles'
 
 interface PickGroup {
   key: string
@@ -41,7 +42,7 @@ export function AccountPickerSheet({ title, accounts, owners, selectedId, exclud
   const pick = (account: Account) => withMotion('dismiss', () => onPick(account))
   return (
     <Sheet label={title} onClose={onClose}>
-      <h2 className="sheet-title">{title}</h2>
+      <h2 className={SHEET_TITLE}>{title}</h2>
       {groupsOf(accounts, owners).map((group) => (
         <section key={group.key} className="flex flex-col gap-2" aria-label={group.title}>
           <span className="mx-1.5 mt-1 mb-0 flex items-center gap-2 text-sm font-semibold text-muted [&_i]:size-2.5 [&_i]:rounded-[5px]">{group.mark}{group.title}</span>

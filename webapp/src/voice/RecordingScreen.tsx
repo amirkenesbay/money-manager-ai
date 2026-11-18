@@ -10,6 +10,7 @@ import { prefersLessMotion } from '../ui/motion'
 import { useConfirmClosing } from '../ui/useConfirmClosing'
 import { microphoneErrorOf, microphoneSupported, type Recorder, startRecording } from './recorder'
 import { cn } from '../ui/cn'
+import { CAPTION } from '../ui/textStyles'
 
 const RING = 'pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--accent)_55%,transparent)_30%,transparent_70%)] opacity-[calc(0.15+min(var(--voice-level,0),0.3)*2.5)] [transform:scale(calc(1+min(var(--voice-level,0),0.3)*var(--ring-reach)))] [transition:transform_120ms_linear,opacity_160ms_linear] group-data-waiting:opacity-0'
 
@@ -105,9 +106,9 @@ export function RecordingScreen({ groupId, onAsk, onRecorded, onPaused, onSilenc
       <section className="flex grow flex-col items-center justify-center gap-6 py-4">
         <BreathingOrb level={level} waiting={!ready} />
         <p className="m-0 text-lg text-muted" role="status">{ready ? strings.recordingTitle : strings.microphoneStarting}</p>
-        {ready && <p className="caption">{strings.recordingAutoStop}</p>}
+        {ready && <p className={CAPTION}>{strings.recordingAutoStop}</p>}
         <RotatingHint items={hints} onAsk={onAsk} />
-        {left <= WARNING_SECONDS && <p className="caption negative" role="timer">{strings.recordingEnds(left)}</p>}
+        {left <= WARNING_SECONDS && <p className={cn(CAPTION, 'text-negative')} role="timer">{strings.recordingEnds(left)}</p>}
         <button type="button" className="pressable flex size-16 items-center justify-center rounded-full border-0 bg-glass shadow-glass backdrop-glass press-well disabled:opacity-50" aria-label={strings.stopRecording} disabled={!ready} onClick={() => finish(onRecorded)}>
           <span className="size-5 rounded-[0.3125rem] bg-negative" aria-hidden="true" />
         </button>

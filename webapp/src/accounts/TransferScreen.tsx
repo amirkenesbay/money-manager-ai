@@ -30,6 +30,7 @@ import { BAR_CHIP, ICON_CHIP, ICON_CHIP_ON } from '../ui/chipStyles'
 import { cn } from '../ui/cn'
 import { BAR_AFTER_ENTRY, ENTRY, ENTRY_AMOUNT, ENTRY_AMOUNT_ROW, ENTRY_BALANCE, ENTRY_BAR, ENTRY_CURRENCY, ENTRY_FIGURE, ENTRY_HEAD, FORM_KEYPAD } from '../operation/operationStyles'
 import { ROW, ROW_MAIN, ROW_NAME, ROW_NOTE, ROW_SUM, SPACER } from './accountStyles'
+import { AMOUNT, ERROR_TEXT, SHEET_TITLE } from '../ui/textStyles'
 
 const SKELETON_ROWS = 2
 const HALF_TURN_DEG = 180
@@ -118,13 +119,13 @@ function TransferFields({ group, owners, language, overview, initialFromId, init
     <>
       <div className={ENTRY} data-entry>
         <div className={ENTRY_HEAD}>
-          <span className={ENTRY_BALANCE}><GlassIcon kind="wallet" size="sm" className="circle" /><span className="amount">{money(overview.total)}</span></span>
+          <span className={ENTRY_BALANCE}><GlassIcon kind="wallet" size="sm" className="circle" /><span className={AMOUNT}>{money(overview.total)}</span></span>
           <Chip className="ml-auto" aria-label={`${strings.dateLabel}: ${dateChipLabel(date, quickDates, language)}`} onClick={() => setSheet('date')}>{dateChipLabel(date, quickDates, language)}</Chip>
         </div>
         <span className={SPACER} />
         <div className={ENTRY_FIGURE}>
           <span className={ENTRY_AMOUNT_ROW}>
-            <span className={cn(ENTRY_AMOUNT, 'amount-primary')} aria-label={strings.amountLabel}>{displayExpression(text) || '0'}</span>
+            <span className={cn(ENTRY_AMOUNT, 'font-hero')} aria-label={strings.amountLabel}>{displayExpression(text) || '0'}</span>
             <span className={ENTRY_CURRENCY} aria-hidden="true">{currencySymbol(group.currency)}</span>
           </span>
         </div>
@@ -137,7 +138,7 @@ function TransferFields({ group, owners, language, overview, initialFromId, init
           <Chip className={cn(BAR_CHIP, 'font-semibold')} aria-label={strings.accountTransferExit} onClick={onExit}><SwapIcon />{strings.accountTransfer}<CloseIcon /></Chip>
           <Chip className={cn(ICON_CHIP, note.trim() && ICON_CHIP_ON)} aria-label={strings.commentLabel} onClick={() => setSheet('note')}><PencilIcon /></Chip>
         </div>
-        {error && <p className="error-text" role="alert">{error}</p>}
+        {error && <p className={ERROR_TEXT} role="alert">{error}</p>}
       </div>
       <BottomBar className={BAR_AFTER_ENTRY}>
         <div className={FORM_KEYPAD}>
@@ -160,7 +161,7 @@ function TransferFields({ group, owners, language, overview, initialFromId, init
       )}
       {sheet === 'note' && (
         <Sheet label={strings.commentLabel} onClose={() => setSheet(null)}>
-          <h2 className="sheet-title">{strings.commentLabel}</h2>
+          <h2 className={SHEET_TITLE}>{strings.commentLabel}</h2>
           <CommentField value={note} onChange={setNote} />
           <Button onClick={() => setSheet(null)}>{strings.done}</Button>
         </Sheet>

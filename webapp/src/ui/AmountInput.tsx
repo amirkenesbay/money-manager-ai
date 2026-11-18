@@ -3,6 +3,9 @@ import type { Currency } from '../api/types'
 import { currencySymbol } from '../format'
 import { groupAmountInput } from '../operation/amount'
 import { strings } from '../strings'
+import { AMOUNT_CURRENCY, AMOUNT_FIELD, AMOUNT_INPUT, AMOUNT_INPUT_ROW, FIELD_INVALID, FIELD_LABEL, FIELD_MESSAGE } from './fieldStyles'
+import { AMOUNT } from './textStyles'
+import { cn } from './cn'
 
 const DOT = '.'
 const COMMA = ','
@@ -19,14 +22,14 @@ export function AmountInput({ label, value, currency, invalid, onChange }: {
   const id = useId()
   return (
     <>
-      <label className={`amount-field ${invalid ? 'field-invalid' : ''}`} htmlFor={id}>
-        <span className="field-label">{label}</span>
-        <span className="amount-input-row">
-          <input id={id} className="amount-input amount" inputMode="decimal" autoComplete="off" placeholder="0" aria-invalid={invalid} value={displayed(value)} onChange={(event) => onChange(groupAmountInput(event.target.value))} />
-          <span className="amount-currency" aria-hidden="true">{currencySymbol(currency)}</span>
+      <label className={cn(AMOUNT_FIELD, invalid && FIELD_INVALID)} htmlFor={id}>
+        <span className={FIELD_LABEL}>{label}</span>
+        <span className={AMOUNT_INPUT_ROW}>
+          <input id={id} className={cn(AMOUNT, AMOUNT_INPUT)} inputMode="decimal" autoComplete="off" placeholder="0" aria-invalid={invalid} value={displayed(value)} onChange={(event) => onChange(groupAmountInput(event.target.value))} />
+          <span className={AMOUNT_CURRENCY} aria-hidden="true">{currencySymbol(currency)}</span>
         </span>
       </label>
-      {invalid && <p className="field-message negative" role="alert">{strings.amountInvalid}</p>}
+      {invalid && <p className={cn('text-negative', FIELD_MESSAGE)} role="alert">{strings.amountInvalid}</p>}
     </>
   )
 }

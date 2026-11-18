@@ -11,6 +11,7 @@ import { RecordingScreen } from './RecordingScreen'
 import { ThinkingScreen } from './ThinkingScreen'
 import { PROBLEM_ICON, ProblemScreen, VoiceProblem } from './VoiceProblem'
 import type { Phase, Problem, VoiceRequest } from './voicePhase'
+import { HINT, SHEET_TITLE } from '../ui/textStyles'
 
 const EXPLAINED_KEY = 'voice.microphoneExplained'
 export type VoiceStart = { kind: 'record' } | { kind: 'question'; text: string }
@@ -35,8 +36,8 @@ export function VoiceFlow({ me, group, start = { kind: 'record' }, onClose, onMa
     case 'ask':
       return (
         <Sheet label={strings.voiceAskTitle} onClose={onClose}>
-          <h2 className="sheet-title">{strings.voiceAskTitle}</h2>
-          <p className="hint">{strings.voiceAskBody}</p>
+          <h2 className={SHEET_TITLE}>{strings.voiceAskTitle}</h2>
+          <p className={HINT}>{strings.voiceAskBody}</p>
           <Button onClick={() => { storeFlag(EXPLAINED_KEY); record() }}>{strings.voiceAskAllow}</Button>
           <Button variant="secondary" onClick={onClose}>{strings.voiceAskLater}</Button>
         </Sheet>

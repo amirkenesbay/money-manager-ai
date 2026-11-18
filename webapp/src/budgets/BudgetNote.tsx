@@ -3,6 +3,8 @@ import { formatMoney } from '../format'
 import { strings } from '../strings'
 import { GlassIcon } from '../ui/GlassIcon'
 import { useBudgets } from './useBudgets'
+import { AMOUNT, CAPTION } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 export function BudgetNote({ groupId, category, amount, editing, currency, language }: {
   groupId: string
@@ -26,8 +28,8 @@ export function BudgetNote({ groupId, category, amount, editing, currency, langu
         <GlassIcon emoji={category.icon} />
       </span>
       <span className="flex min-w-0 flex-col gap-1">
-        <b className="amount font-action text-negative">{strings.budgetOverTitle(money(left))}</b>
-        <span className="caption">{strings.budgetLimitLine(category.name, limit)}</span>
+        <b className={cn(AMOUNT, 'font-action text-negative')}>{strings.budgetOverTitle(money(left))}</b>
+        <span className={CAPTION}>{strings.budgetLimitLine(category.name, limit)}</span>
       </span>
     </div>
   )

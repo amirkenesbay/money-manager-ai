@@ -49,6 +49,8 @@ import { accountOf } from './formStart'
 import { useEntryAccount } from './useEntryAccount'
 import { useEntryAmount } from './useEntryAmount'
 import { EntryFigure } from './EntryFigure'
+import { FIELD_MESSAGE } from '../ui/fieldStyles'
+import { ERROR_TEXT, SHEET_TITLE } from '../ui/textStyles'
 
 const OPERATION_TYPES: CategoryType[] = ['EXPENSE', 'INCOME']
 const CATEGORY_SKELETON_ROWS = 2
@@ -216,8 +218,8 @@ function FormFields({ group, userId, language, operation, initialType, initialCa
             <ConvertedAmount amount={amount} rateMissing={rate === null && !rateLoading} currency={group.currency} language={language} onEdit={() => setSheet('rate')} />
           </div>
         )}
-        {amountInvalid && <p className="field-message negative text-right" role="alert">{strings.amountInvalid}</p>}
-        {huge && amount !== null && <p className="field-message warning text-right" role="status">{strings.amountHuge(formatMoney(amount, group.currency, language))}</p>}
+        {amountInvalid && <p className={cn('text-negative', FIELD_MESSAGE, 'text-right')} role="alert">{strings.amountInvalid}</p>}
+        {huge && amount !== null && <p className={cn(FIELD_MESSAGE, 'text-warning text-right')} role="status">{strings.amountHuge(formatMoney(amount, group.currency, language))}</p>}
 
         <div {...tourTarget('form-categories')}>
           <CategoryStrip
@@ -260,7 +262,7 @@ function FormFields({ group, userId, language, operation, initialType, initialCa
             <PencilIcon />
           </Chip>
         </div>
-        {saveError && <p className="error-text" role="alert">{saveError}</p>}
+        {saveError && <p className={ERROR_TEXT} role="alert">{saveError}</p>}
       </div>
 
       <BottomBar className={BAR_AFTER_ENTRY}>
@@ -310,7 +312,7 @@ function FormFields({ group, userId, language, operation, initialType, initialCa
       )}
       {sheet === 'currency' && (
         <Sheet label={strings.currencyFieldLabel} onClose={() => setSheet(null)}>
-          <h2 className="sheet-title">{strings.currencyFieldLabel}</h2>
+          <h2 className={SHEET_TITLE}>{strings.currencyFieldLabel}</h2>
           <CurrencyChoices value={currency} onChange={pickCurrency} />
         </Sheet>
       )}

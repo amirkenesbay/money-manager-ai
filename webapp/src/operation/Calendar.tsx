@@ -2,7 +2,10 @@ import { DayPicker, type DayPickerLocale } from 'react-day-picker'
 import { enUS, kk, ru } from 'react-day-picker/locale'
 import { formatMonthTitle, parseLocalDate, toIsoDate, toIsoMonth } from '../format'
 import { strings } from '../strings'
+import { cn } from '../ui/cn'
 import { ChevronLeftIcon, ChevronRightIcon } from '../ui/icons'
+import { MONTH_ARROW } from '../ui/styles'
+import { CAPTION } from '../ui/textStyles'
 
 const MONDAY = 1
 const LOCALES: Record<string, Partial<DayPickerLocale>> = { ru, kk, en: enUS }
@@ -12,11 +15,11 @@ const CLASS_NAMES = {
   months: '',
   month: 'flex flex-col gap-3',
   nav: '',
-  button_previous: 'round-button pressable month-nav-arrow absolute top-0 left-0',
-  button_next: 'round-button pressable month-nav-arrow absolute top-0 right-0',
+  button_previous: cn(MONTH_ARROW, 'absolute top-0 left-0'),
+  button_next: cn(MONTH_ARROW, 'absolute top-0 right-0'),
   month_caption: 'month-nav-title flex min-h-touch items-center justify-center px-14',
   month_grid: '-m-1.5 w-[calc(100%+0.75rem)] border-separate border-spacing-1.5 text-center',
-  weekday: 'caption font-medium',
+  weekday: cn(CAPTION, 'font-medium'),
   day: 'group p-0',
   day_button: 'min-h-touch w-full rounded-[0.875rem] border-0 bg-glass p-0 text-sm font-action text-text backdrop-glass [transition:transform_0.12s_ease,background-color_0.2s_ease] active:[transform:scale(0.94)] motion-reduce:transition-none group-[.is-today:not(.is-selected)]:text-accent group-[.is-selected]:bg-glass-accent group-[.is-selected]:text-on-glass-accent group-[.is-selected]:shadow-glass-accent group-[.is-disabled]:cursor-default group-[.is-disabled]:text-line group-[.is-outside]:cursor-default group-[.is-outside]:text-line',
 }

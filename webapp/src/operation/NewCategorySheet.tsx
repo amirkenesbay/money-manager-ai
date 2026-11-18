@@ -9,6 +9,7 @@ import { NameField } from '../ui/NameField'
 import { Sheet } from '../ui/Sheet'
 import { useNameInput } from '../ui/useNameInput'
 import { useSubmit } from '../ui/useSubmit'
+import { SHEET_TITLE } from '../ui/textStyles'
 
 export function NewCategorySheet({ groupId, type, onCreated, onClose }: {
   groupId: string
@@ -29,7 +30,7 @@ export function NewCategorySheet({ groupId, type, onCreated, onClose }: {
 
   return (
     <Sheet label={strings.newCategoryTitle} onClose={onClose}>
-      <h2 className="sheet-title">{strings.newCategoryTitle}</h2>
+      <h2 className={SHEET_TITLE}>{strings.newCategoryTitle}</h2>
       <NameField
         label={strings.nameLabel}
         value={name.value}

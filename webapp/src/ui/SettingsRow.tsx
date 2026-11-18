@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { ChevronRightIcon } from './icons'
+import { CAPTION } from './textStyles'
+import { cn } from './cn'
 
 export function SettingsRow({ icon, label, value, danger = false, onClick }: {
   icon: ReactNode
@@ -9,10 +11,10 @@ export function SettingsRow({ icon, label, value, danger = false, onClick }: {
   onClick: () => void
 }) {
   return (
-    <button type="button" className={`settings-row ${danger ? 'negative' : ''}`} onClick={onClick}>
+    <button type="button" className="settings-row" data-tone={danger ? 'negative' : undefined} onClick={onClick}>
       <span className="settings-row-icon" aria-hidden="true">{icon}</span>
       <span className="row-title settings-row-label">{label}</span>
-      {value && <span className="caption settings-row-value">{value}</span>}
+      {value && <span className={cn(CAPTION, 'settings-row-value')}>{value}</span>}
       {!danger && <ChevronRightIcon />}
     </button>
   )

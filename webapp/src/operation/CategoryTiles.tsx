@@ -7,6 +7,7 @@ import { PlusIcon } from '../ui/icons'
 import { NewCategorySheet } from './NewCategorySheet'
 import { cn } from '../ui/cn'
 import { TILE, TILE_ICON, TILE_NAME, TILES } from './operationStyles'
+import { CAPTION } from '../ui/textStyles'
 
 export interface CategoryCreation {
   groupId: string
@@ -21,7 +22,7 @@ export function CategoryTiles({ categories, selectedId, onSelect, creation }: {
   creation?: CategoryCreation
 }) {
   const [creating, setCreating] = useState(false)
-  if (categories.length === 0 && !creation) return <p className="caption">{strings.noCategoriesOfType}</p>
+  if (categories.length === 0 && !creation) return <p className={CAPTION}>{strings.noCategoriesOfType}</p>
 
   const created = (category: Category) => {
     setCreating(false)

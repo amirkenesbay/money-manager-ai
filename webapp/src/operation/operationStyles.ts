@@ -1,4 +1,5 @@
 import { cn } from '../ui/cn'
+import { AMOUNT } from '../ui/textStyles'
 
 export const TILES = 'grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-2.5'
 
@@ -28,7 +29,7 @@ export const ENTRY_FIGURE = 'flex flex-col items-end'
 
 export const ENTRY_AMOUNT_ROW = 'flex max-w-full items-baseline gap-1.5'
 
-export const ENTRY_AMOUNT = 'amount min-w-[1ch] max-w-full border-0 bg-transparent p-0 text-right text-[calc(clamp(2.25rem,7dvh,3.5rem)*var(--fit-scale,1))] leading-[1.05] tracking-[-0.02em] text-text tabular-nums caret-accent placeholder:text-muted focus:outline-none'
+export const ENTRY_AMOUNT = cn(AMOUNT, 'min-w-[1ch] max-w-full border-0 bg-transparent p-0 text-right text-[calc(clamp(2.25rem,7dvh,3.5rem)*var(--fit-scale,1))] leading-[1.05] tracking-[-0.02em] text-text caret-accent placeholder:text-muted focus:outline-none')
 
 export const ENTRY_CURRENCY = 'flex-none text-[2.25rem] font-action text-muted'
 

@@ -6,6 +6,9 @@ import { Sheet } from '../ui/Sheet'
 import { MemberFace } from './MemberFace'
 import { impactOf, impactText, memberName, type Share } from './share'
 import { Chip } from '../ui/Chip'
+import { FIELD_MESSAGE } from '../ui/fieldStyles'
+import { CAPTION, SHEET_TITLE } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 const PAIR = 2
 
@@ -56,7 +59,7 @@ function SplitSheet({ members, userId, amount, currency, language, share, onChan
   const empty = draft.participantIds.length === 0
   return (
     <Sheet label={strings.paidForLabel} onClose={onClose}>
-      <h2 className="sheet-title">{strings.paidForLabel}</h2>
+      <h2 className={SHEET_TITLE}>{strings.paidForLabel}</h2>
       <div className="flex flex-wrap gap-5">
         {members.map((member) => (
           <button
@@ -76,8 +79,8 @@ function SplitSheet({ members, userId, amount, currency, language, share, onChan
         <button type="button" className="rounded-[0.6rem] border-0 bg-(--tint) px-[0.6rem] py-[0.15rem] font-label text-text" aria-label={`${strings.paidByLabel}: ${nameOf(draft.payerId)}`} onClick={nextPayer}>{nameOf(draft.payerId)}</button>
       </p>
       {empty
-        ? <p className="field-message negative" role="alert">{strings.pickSomeone}</p>
-        : amount !== null && <p className="caption m-0" role="status">{outcomeOf(amount, draft, userId, currency, language)}</p>}
+        ? <p className={cn('text-negative', FIELD_MESSAGE)} role="alert">{strings.pickSomeone}</p>
+        : amount !== null && <p className={cn(CAPTION, 'm-0')} role="status">{outcomeOf(amount, draft, userId, currency, language)}</p>}
       <Button disabled={empty} onClick={() => { onChange(draft); onClose() }}>{strings.done}</Button>
     </Sheet>
   )

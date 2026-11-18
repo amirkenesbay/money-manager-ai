@@ -18,6 +18,8 @@ import { Sheet } from '../ui/Sheet'
 import { saveCurrencies, savedCurrencies } from './converterCurrencies'
 import { Chip } from '../ui/Chip'
 import { FORM_KEYPAD } from '../operation/operationStyles'
+import { AMOUNT, CAPTION, SHEET_TITLE } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 const START_AMOUNT = '100'
 
@@ -63,7 +65,7 @@ export function ConverterScreen({ group, language, onBack, onRecord }: {
       <ScreenHeader title={strings.converterTitle} onBack={onBack} />
       <div className="flex flex-col items-center gap-1 pt-6 pb-3">
         <span className="flex max-w-full items-baseline justify-center gap-[0.35rem]">
-          <output ref={amountRef} className="amount amount-primary min-w-[1ch] max-w-full overflow-hidden border-0 bg-transparent p-0 text-center font-num text-[calc(3.5rem*var(--fit-scale,1))] leading-[1.1] tracking-[-0.04em] whitespace-nowrap text-text caret-accent data-clipped:mask-fade-start" aria-label={strings.amountLabel}>{shownAmount}</output>
+          <output ref={amountRef} className={cn(AMOUNT, 'font-hero min-w-[1ch] max-w-full overflow-hidden border-0 bg-transparent p-0 text-center text-[calc(3.5rem*var(--fit-scale,1))] leading-[1.1] tracking-[-0.04em] text-text caret-accent data-clipped:mask-fade-start')} aria-label={strings.amountLabel}>{shownAmount}</output>
           <button type="button" className="pressable flex-none cursor-pointer rounded-pill border border-line bg-glass px-[0.6rem] py-[0.2rem] font-num text-[1.5rem] text-muted shadow-glass-sm backdrop-glass press-well" aria-label={`${strings.currencyFieldLabel}: ${base}`} onClick={() => setPicking('base')}>
             {currencySymbol(base)} <ChevronDownIcon />
           </button>
@@ -79,9 +81,9 @@ export function ConverterScreen({ group, language, onBack, onRecord }: {
                 <span className="icon-circle" aria-hidden="true">{currencySymbol(currency)}</span>
                 <span className="row-main">
                   <span className="row-title">{strings.currencyName(currency)}</span>
-                  <span className="caption">{rateCaption(rate, rates === null, base, currency, language)}</span>
+                  <span className={CAPTION}>{rateCaption(rate, rates === null, base, currency, language)}</span>
                 </span>
-                <span className="amount">{converted === null ? '—' : formatMoney(converted, currency, language)}</span>
+                <span className={cn(AMOUNT, 'text-md')}>{converted === null ? '—' : formatMoney(converted, currency, language)}</span>
               </button>
             </li>
           )
@@ -100,7 +102,7 @@ export function ConverterScreen({ group, language, onBack, onRecord }: {
 
       {picking && (
         <Sheet label={strings.currencyFieldLabel} onClose={() => setPicking(null)}>
-          <h2 className="sheet-title">{strings.currencyFieldLabel}</h2>
+          <h2 className={SHEET_TITLE}>{strings.currencyFieldLabel}</h2>
           <CurrencyChoices value={picking === 'base' ? base : group.currency} onChange={pick} />
         </Sheet>
       )}

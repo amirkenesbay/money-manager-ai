@@ -12,6 +12,8 @@ import { Sheet } from '../ui/Sheet'
 import { useSubmit } from '../ui/useSubmit'
 import { CurrencyChoices } from './CurrencyChoices'
 import { updateGroup } from './groupsApi'
+import { AMOUNT, CAPTION, ERROR_TEXT, HINT, SHEET_TITLE } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 export type UndoAction = ToastMessage['action']
 
@@ -42,7 +44,7 @@ export function CurrencySheet({ group, language, onSaved, onClose }: {
     return (
       <Sheet label={title} onClose={onClose}>
         <SwitchPreview group={group} to={currency} language={language} />
-        {submit.error && <p className="error-text" role="alert">{submit.error.message}</p>}
+        {submit.error && <p className={ERROR_TEXT} role="alert">{submit.error.message}</p>}
         <Button disabled={submit.pending} onClick={switchCurrency}>{strings.currencySwitchTo(currencySymbol(currency))}</Button>
         <Button variant="secondary" onClick={() => setConfirming(false)}>{strings.currencyKeep(currencySymbol(group.currency))}</Button>
       </Sheet>
@@ -51,9 +53,9 @@ export function CurrencySheet({ group, language, onSaved, onClose }: {
 
   return (
     <Sheet label={title} onClose={onClose}>
-      <h2 className="sheet-title">{title}</h2>
+      <h2 className={SHEET_TITLE}>{title}</h2>
       <CurrencyChoices value={currency} disabled={!group.isOwner} onChange={setCurrency} />
-      <p className={group.isOwner ? 'hint' : 'hint warning'}>{group.isOwner ? strings.currencyOwnerHint : strings.currencyNonOwnerHint}</p>
+      <p className={group.isOwner ? HINT : cn(HINT, 'text-warning')}>{group.isOwner ? strings.currencyOwnerHint : strings.currencyNonOwnerHint}</p>
       {group.isOwner
         ? <Button onClick={done}>{strings.done}</Button>
         : <Button variant="secondary" onClick={onClose}>{strings.understood}</Button>}
@@ -70,14 +72,14 @@ function SwitchPreview({ group, to, language }: { group: Group; to: Currency; la
     [group.id, group.currency, to],
   )
   const { state } = useAsync(load)
-  if (state.status !== 'ready') return <p className="switch-preview caption">{state.status === 'error' ? state.message ?? strings.rateMissing : strings.rateLoading}</p>
+  if (state.status !== 'ready') return <p className={cn(CAPTION, 'switch-preview')}>{state.status === 'error' ? state.message ?? strings.rateMissing : strings.rateLoading}</p>
   const { total, rate } = state.data
   return (
     <div className="switch-preview">
       <span className="switch-from">{formatMoney(total, group.currency, language)}</span>
       <span className="switch-arrow" aria-hidden="true">↓</span>
-      <span className="switch-to amount">{formatMoney(convertAmount(total, rate), to, language)}</span>
-      <span className="caption">{rateText(rate, group.currency, to, language)}</span>
+      <span className={cn(AMOUNT, 'switch-to')}>{formatMoney(convertAmount(total, rate), to, language)}</span>
+      <span className={CAPTION}>{rateText(rate, group.currency, to, language)}</span>
     </div>
   )
 }

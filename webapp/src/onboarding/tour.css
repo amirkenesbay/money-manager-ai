@@ -134,12 +134,6 @@
   margin-top: 0.5rem;
 }
 
-.tour-card .tour-skip {
-  min-height: var(--touch);
-  border-radius: var(--radius-pill);
-  color: var(--muted);
-}
-
 .tour-card button:focus:not(:focus-visible) {
   outline: none;
 }

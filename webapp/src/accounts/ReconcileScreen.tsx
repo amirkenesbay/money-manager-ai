@@ -16,6 +16,7 @@ import { VoiceAmountButton } from './VoiceAmountButton'
 import { Chip } from '../ui/Chip'
 import { cn } from '../ui/cn'
 import { ACCOUNTS_PAGE, ROW, ROW_MAIN, ROW_NAME, ROW_NOTE, ROW_SUM, ROWS, SPACER } from './accountStyles'
+import { AMOUNT, CAPTION, ERROR_TEXT } from '../ui/textStyles'
 
 const ROW_STAGGER_S = 0.05
 
@@ -67,7 +68,7 @@ export function ReconcileScreen({ group, title, place, accounts, language, onBac
         <StepDashes step={step} total={accounts.length} />
         <AccountIcon shape={shapeOf(account)} tint={tintOf(account.color)} size="big" />
         <b>{account.name}</b>
-        <span className="caption">{strings.accountRecorded(money(shownBalance(account, recorded)))}</span>
+        <span className={CAPTION}>{strings.accountRecorded(money(shownBalance(account, recorded)))}</span>
       </AmountScreen>
     )
   }
@@ -132,8 +133,8 @@ function ReconcileSummary({ group, place, accounts, actual, language, money, onB
           ? <span className="flex items-center gap-2.5 text-[1.25rem] font-bold"><span className="grid size-9 place-items-center rounded-full bg-glass-accent text-on-glass-accent shadow-glass-accent" aria-hidden="true"><CheckIcon /></span>{strings.accountAllMatch}</span>
           : (
             <>
-              <span className="caption">{place ? strings.accountNotRecordedIn(place) : strings.accountNotRecorded}</span>
-              <span className={cn('amount text-[2.25rem] tracking-[-0.02em]', net < 0 ? 'text-negative' : 'text-accent')}>{money(missing)}</span>
+              <span className={CAPTION}>{place ? strings.accountNotRecordedIn(place) : strings.accountNotRecorded}</span>
+              <span className={cn(AMOUNT, 'text-[2.25rem] tracking-[-0.02em]', net < 0 ? 'text-negative' : 'text-accent')}>{money(missing)}</span>
             </>
           )}
       </motion.section>
@@ -145,7 +146,7 @@ function ReconcileSummary({ group, place, accounts, actual, language, money, onB
             onUntracked={() => void toUntracked(account)} />
         ))}
       </div>
-      {submit.error && <p className="error-text" role="alert">{submit.error.message}</p>}
+      {submit.error && <p className={ERROR_TEXT} role="alert">{submit.error.message}</p>}
       <span className={SPACER} />
       <Button onClick={() => onFinished(overview)}>{strings.accountDone}</Button>
     </div>

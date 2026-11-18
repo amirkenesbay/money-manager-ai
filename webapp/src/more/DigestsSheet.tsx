@@ -6,6 +6,7 @@ import { Button } from '../ui/Button'
 import { Sheet } from '../ui/Sheet'
 import { Switch } from '../ui/Switch'
 import { DIGEST_KINDS } from './digestKinds'
+import { CAPTION, SHEET_TITLE } from '../ui/textStyles'
 
 export function DigestsSheet({ me, onChanged, onFailed, onClose }: {
   me: Me
@@ -28,13 +29,13 @@ export function DigestsSheet({ me, onChanged, onFailed, onClose }: {
 
   return (
     <Sheet label={strings.digestsTitle} onClose={onClose}>
-      <h2 className="sheet-title">{strings.digestsTitle}</h2>
+      <h2 className={SHEET_TITLE}>{strings.digestsTitle}</h2>
       <ul className="m-0 list-none p-0">
         {DIGEST_KINDS.map((kind) => (
           <li key={kind} className="flex min-h-14 items-center gap-3 border-line py-2 not-first:border-t">
             <span className="row-main">
               <span className="row-title">{strings.digestLabels[kind]}</span>
-              <span className="caption">{strings.digestSchedules[kind]}</span>
+              <span className={CAPTION}>{strings.digestSchedules[kind]}</span>
             </span>
             <Switch
               checked={!me.mutedDigests.includes(kind)}

@@ -6,8 +6,10 @@ import { MicIcon } from '../ui/icons'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { Chip } from '../ui/Chip'
 import { cn } from '../ui/cn'
+import { CARD } from '../ui/styles'
+import { AMOUNT, CAPTION } from '../ui/textStyles'
 
-const ANSWER_CARD = 'card *:animate-[appear_0.35s_ease_both] [&>:nth-child(2)]:animate-[appear_0.35s_ease_0.12s_both] [&>:nth-child(3)]:animate-[appear_0.35s_ease_0.24s_both] [&>:nth-child(4)]:animate-[appear_0.35s_ease_0.36s_both] [&>:nth-child(n+5)]:animate-[appear_0.35s_ease_0.48s_both]'
+const ANSWER_CARD = cn(CARD, '*:animate-[appear_0.35s_ease_both] [&>:nth-child(2)]:animate-[appear_0.35s_ease_0.12s_both] [&>:nth-child(3)]:animate-[appear_0.35s_ease_0.24s_both] [&>:nth-child(4)]:animate-[appear_0.35s_ease_0.36s_both] [&>:nth-child(n+5)]:animate-[appear_0.35s_ease_0.48s_both]')
 const ANSWER_LIST = 'm-0 mt-1 flex list-none flex-col gap-2.5 p-0'
 
 const FULL_PERCENT = 100
@@ -27,7 +29,7 @@ export function AnswerView({ card, currency, language, onAsk, onRecord, onOpenLi
       <ScreenHeader title={strings.answerTitle} onBack={onClose} />
       <article className={ANSWER_CARD} aria-live="polite">
         <h2 className="m-0 text-lg">{card.title}</h2>
-        {card.headline && <p className="amount m-0 text-amount-hero">{card.headline}</p>}
+        {card.headline && <p className={cn(AMOUNT, 'm-0 text-amount-hero')}>{card.headline}</p>}
         {card.lines.map((line) => <p key={line} className={cn('m-0 text-md', card.understood ? 'text-muted' : 'text-text')}>{line}</p>)}
         {card.bars.length > 0 && <AnswerBars bars={card.bars} currency={currency} language={language} />}
         {card.rows.length > 0 && (
@@ -37,7 +39,7 @@ export function AnswerView({ card, currency, language, onAsk, onRecord, onOpenLi
                 <span aria-hidden="true">{row.icon}</span>
                 <span>{row.label}</span>
                 <span className="font-num font-label">{row.value}</span>
-                {row.note && <span className="caption col-[2/-1]">{row.note}</span>}
+                {row.note && <span className={cn(CAPTION, 'col-[2/-1]')}>{row.note}</span>}
               </li>
             ))}
           </ul>

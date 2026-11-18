@@ -13,6 +13,9 @@ import { useSubmit } from '../ui/useSubmit'
 import { createReminder, deleteReminder, replaceReminder } from './remindersApi'
 import { draftOf, intervalValid, toReminderInput } from './schedule'
 import { ScheduleFields } from './ScheduleFields'
+import { LINK_BUTTON } from '../ui/styles'
+import { ERROR_TEXT, HINT } from '../ui/textStyles'
+import { cn } from '../ui/cn'
 
 const MAX_REMINDER_NAME_LENGTH = 100
 const ICON_PRESETS = ['🔔', '💸', '📝', '💳', '📊', '🧾', '🏠', '📱', '💡', '🎯']
@@ -56,8 +59,8 @@ export function ReminderForm({ reminder, language, onBack, onSaved, onDeleted, o
       />
       <EmojiPicker value={icon} presets={ICON_PRESETS} onChange={setIcon} />
       <ScheduleFields draft={draft} language={language} intervalInvalid={intervalInvalid} onChange={setDraft} />
-      {reminder && <button type="button" className="link-button danger-link" onClick={() => setDeleteOpen(true)}>{strings.deleteReminder}</button>}
-      {submit.error && <p className="error-text" role="alert">{submit.error.message}</p>}
+      {reminder && <button type="button" className={cn(LINK_BUTTON, 'self-center text-negative')} onClick={() => setDeleteOpen(true)}>{strings.deleteReminder}</button>}
+      {submit.error && <p className={ERROR_TEXT} role="alert">{submit.error.message}</p>}
       <BottomBar>
         <Button disabled={submit.pending || intervalInvalid} onClick={save}>{submit.pending ? strings.saving : reminder ? strings.saveChanges : strings.save}</Button>
       </BottomBar>
@@ -69,7 +72,7 @@ export function ReminderForm({ reminder, language, onBack, onSaved, onDeleted, o
           onDone={() => onDeleted(reminder)}
           onClose={() => setDeleteOpen(false)}
         >
-          <p className="hint">{strings.deleteReminderWarning}</p>
+          <p className={HINT}>{strings.deleteReminderWarning}</p>
         </ConfirmSheet>
       )}
     </>
