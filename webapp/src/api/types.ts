@@ -57,6 +57,7 @@ export interface Subscription {
 }
 
 export type DigestKind = 'DAY' | 'WEEK' | 'MONTH'
+export type AppTheme = 'SYSTEM' | 'LIGHT' | 'DARK'
 
 export const APP_HINTS = [
   'WELCOME', 'OPERATIONS', 'REPORTS', 'MORE', 'OPERATION_FORM', 'GROUP', 'MANUAL_ENTRY', 'ASK',
@@ -71,6 +72,8 @@ export interface Me {
   username: string | null
   language: string
   timezone: string | null
+  timezoneAuto: boolean
+  theme: AppTheme
   activeGroupId: string | null
   seenHints: AppHint[]
   mutedDigests: DigestKind[]
@@ -127,6 +130,40 @@ export interface Operation {
   payerId?: number | null
   participantIds?: number[] | null
   original?: ForeignAmount | null
+  accountId?: string | null
+}
+
+export type AccountKind = 'CARD' | 'DEPOSIT' | 'CREDIT'
+
+export type AccountColor = 'RED' | 'ORANGE' | 'YELLOW' | 'GREEN' | 'TEAL' | 'BLUE' | 'VIOLET' | 'PINK'
+
+export interface Account {
+  id: string
+  name: string
+  bank: string
+  kind: AccountKind
+  color: AccountColor
+  ownerId: number | null
+  initialBalance: string
+  creditLimit: string | null
+  balance: string
+}
+
+export interface AccountsOverview {
+  accounts: Account[]
+  total: string
+  unassigned: string
+  lastUsedAccountId: string | null
+}
+
+export interface Transfer {
+  id: string
+  fromAccountId: string
+  toAccountId: string
+  amount: string
+  date: string
+  note: string | null
+  creatorId: number
 }
 
 export interface ForeignAmount {
@@ -423,10 +460,17 @@ export interface Debts {
   loans: Loan[]
 }
 
+export interface VoiceTransfer {
+  fromAccountId: string | null
+  toAccountId: string | null
+  amount: string | null
+}
+
 export interface VoiceResult {
   operations: VoiceOperation[]
   answer?: AnswerCard | null
   loan?: VoiceLoan | null
+  transfer?: VoiceTransfer | null
 }
 
 export type AnswerScreen = 'REPORTS' | 'OPERATIONS' | 'CATEGORIES' | 'RECURRING'

@@ -5,7 +5,7 @@ import { deviceTimezone } from './timezone'
 
 export function syncDeviceTimezone(me: Me): Promise<Me> | null {
   const timezone = deviceTimezone()
-  return me.timezone === timezone ? null : updateMe({ timezone })
+  return !me.timezoneAuto || me.timezone === timezone ? null : updateMe({ timezone })
 }
 
 export function useDeviceTimezone(me: Me, onMeChanged: (me: Me) => void): void {

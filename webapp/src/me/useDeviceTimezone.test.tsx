@@ -1,5 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { strings } from '../strings'
 import { me } from '../test/fixtures'
 import { updateMe } from './meApi'
 import { deviceTimezone, describeTimezone } from './timezone'
@@ -35,6 +36,12 @@ describe('useDeviceTimezone', () => {
     expect(updateMe).toHaveBeenCalledWith({ timezone: BALI })
   })
 
+  it('keeps a time zone picked by hand when the phone is elsewhere', () => {
+    renderHook(() => useDeviceTimezone(me({ timezone: ASTANA, timezoneAuto: false }), vi.fn()))
+
+    expect(updateMe).not.toHaveBeenCalled()
+  })
+
   it('leaves the server alone when the zone already matches the phone', () => {
     renderHook(() => useDeviceTimezone(me({ timezone: BALI }), vi.fn()))
 
@@ -44,7 +51,7 @@ describe('useDeviceTimezone', () => {
 
 describe('describeTimezone', () => {
   it('names the city and its offset from UTC', () => {
-    expect(describeTimezone(BALI)).toBe('Makassar (UTC+8)')
-    expect(describeTimezone('America/New_York')).toMatch(/^New York \(UTC-[45]\)$/)
+    expect(describeTimezone(BALI)).toBe('Makassar, UTC+8')
+    expect(describeTimezone('America/New_York')).toMatch(new RegExp(`^${strings.timezoneCities['America/New_York']}, UTC-[45]$`))
   })
 })

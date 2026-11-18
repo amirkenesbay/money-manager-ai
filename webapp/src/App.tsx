@@ -2,9 +2,10 @@ import { type ReactNode, useCallback, useState } from 'react'
 import type { Me } from './api/types'
 import { MainScreen } from './main/MainScreen'
 import { useMe } from './me/useMe'
+import { applyThemePreference } from './theme/theme'
 import { applyLanguage, strings } from './strings'
 import { LoadError } from './ui/LoadError'
-import { SkeletonCard } from './ui/Skeleton'
+import { BootSkeleton } from './ui/Skeleton'
 import { StateView } from './ui/StateView'
 
 export function App({ insideTelegram }: { insideTelegram: boolean }) {
@@ -27,11 +28,7 @@ function MeScreen() {
   }, [])
 
   if (state.status === 'loading') {
-    return (
-      <Screen>
-        <div aria-busy="true" aria-label={strings.loading}><SkeletonCard /></div>
-      </Screen>
-    )
+    return <BootSkeleton />
   }
   if (state.status === 'error' && state.code === 'USER_BLOCKED') {
     return (
@@ -49,6 +46,7 @@ function MeScreen() {
   }
   const me = changed ?? state.data
   applyLanguage(me.language)
+  applyThemePreference(me.theme)
   if (me.activeGroupId === null) {
     return (
       <Screen>

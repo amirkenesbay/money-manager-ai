@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { ChevronDownIcon } from './icons'
+import { CHIP } from './chipStyles'
+import { cn } from './cn'
 
 export function ChipSelect({ label, value, options, icon, onChange }: {
   label: string
@@ -10,7 +12,7 @@ export function ChipSelect({ label, value, options, icon, onChange }: {
 }) {
   const selected = options.find((option) => option.value === value)
   return (
-    <span className="chip pressable">
+    <span className={cn(CHIP, 'pressable [&_select]:absolute [&_select]:inset-0 [&_select]:w-full [&_select]:cursor-pointer [&_select]:opacity-0')}>
       {icon}
       <span aria-hidden="true">{selected?.label}</span>
       <ChevronDownIcon />

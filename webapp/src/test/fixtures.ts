@@ -15,6 +15,8 @@ export const me = (overrides: Partial<Me> = {}): Me => ({
   username: 'amir',
   language: 'ru',
   timezone: null,
+  timezoneAuto: true,
+  theme: 'SYSTEM',
   activeGroupId: PERSONAL_GROUP_ID,
   seenHints: EVERY_HINT,
   mutedDigests: [],

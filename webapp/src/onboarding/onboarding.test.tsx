@@ -1,5 +1,4 @@
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AppHint } from '../api/types'
 import { markHintSeen } from '../me/meApi'
@@ -45,20 +44,20 @@ describe('ScreenTour', () => {
 
     expect(await screen.findByRole('dialog', { name: strings.tourTexts.reportsTabs.title })).toBeInTheDocument()
     expect(screen.getByText(strings.welcomeStep(1, 3))).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: strings.welcomeNext }))
+    fireEvent.click(screen.getByRole('button', { name: strings.welcomeNext }))
     expect(screen.getByRole('dialog', { name: strings.tourTexts.reportsMonth.title })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: strings.welcomeNext }))
-    await userEvent.click(screen.getByRole('button', { name: strings.tourDone }))
+    fireEvent.click(screen.getByRole('button', { name: strings.welcomeNext }))
+    fireEvent.click(screen.getByRole('button', { name: strings.tourDone }))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(markHintSeen).toHaveBeenCalledWith('REPORTS')
-    expect(onMeChanged).toHaveBeenCalled()
+    await waitFor(() => expect(onMeChanged).toHaveBeenCalled())
   })
 
   it('can be skipped at any step', async () => {
     renderReportsTour()
 
-    await userEvent.click(await screen.findByRole('button', { name: strings.welcomeSkip }))
+    fireEvent.click(await screen.findByRole('button', { name: strings.welcomeSkip }))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(markHintSeen).toHaveBeenCalledWith('REPORTS')
@@ -102,8 +101,8 @@ describe('SpotlightTour', () => {
       </>,
     )
 
-    await userEvent.click(await screen.findByRole('button', { name: strings.welcomeNext }))
-    await userEvent.click(screen.getByRole('button', { name: strings.welcomeTryVoice }))
+    fireEvent.click(await screen.findByRole('button', { name: strings.welcomeNext }))
+    fireEvent.click(screen.getByRole('button', { name: strings.welcomeTryVoice }))
 
     expect(onFinish).toHaveBeenCalledWith(true)
   })

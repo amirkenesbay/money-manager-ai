@@ -42,7 +42,7 @@ describe('App', () => {
     render(<App insideTelegram />)
 
     expect(screen.getByLabelText(strings.loading)).toBeInTheDocument()
-    expect(await screen.findByText(strings.balanceTitle)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: new RegExp(`^${strings.balanceTitle}`) })).toBeInTheDocument()
   })
 
   it('sends the user to the bot when there is no group yet', async () => {
@@ -66,7 +66,7 @@ describe('App', () => {
     expect(await screen.findByText(serverMessage)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: strings.retry }))
 
-    expect(await screen.findByText(strings.balanceTitle)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: new RegExp(`^${strings.balanceTitle}`) })).toBeInTheDocument()
   })
 
   it('tells a blocked user that access is closed and offers no retry', async () => {
@@ -93,7 +93,7 @@ describe('App', () => {
 
     render(<App insideTelegram />)
 
-    expect(await screen.findByText(dictionaries.en.balanceTitle)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: new RegExp(`^${dictionaries.en.balanceTitle}`) })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: dictionaries.en.tabMore })).toBeInTheDocument()
     applyLanguage('ru')
   })

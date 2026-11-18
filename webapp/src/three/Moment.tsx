@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { MomentInputs, MomentKind } from './moments'
 import { supports3d } from './support'
 import './moment.css'
+import { cn } from '../ui/cn'
 
 type Engine = typeof import('./engine')
 
@@ -46,7 +47,7 @@ export function Moment<K extends MomentKind>({ kind, input, fallback, className,
 
   if (!enabled) return fallback
   return (
-    <span className={`moment ${className}`}>
+    <span className={cn('moment', className)}>
       {!ready && fallback}
       <canvas ref={canvas} className="moment-canvas" hidden={!ready} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} />
       {ready && overlay}

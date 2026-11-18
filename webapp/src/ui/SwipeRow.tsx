@@ -1,18 +1,15 @@
-import { type MouseEvent, type PointerEvent, type ReactNode, useRef, useState } from 'react'
+import { type MouseEvent, type ReactNode, useRef, useState } from 'react'
+import { animate, motion, type PanInfo, useMotionValue, useMotionValueEvent } from 'motion/react'
 import { holdImpact, selectionTick } from '../telegram/haptics'
+import { LIQUID_SPRING } from './liquid'
+import { pastAction, swipeOutcome } from './swipeOutcome'
 
-const ACTION_SHARE = 0.4
-const SWIPE_SLOP_PX = 10
 const HOLD_MS = 450
-const LEAVE_MS = 260
+const LEAVE_S = 0.22
+const DRAG_ELASTIC = 0.9
+const HOLD_SLOP_PX = 10
 
-interface Gesture {
-  x: number
-  y: number
-  width: number
-  swiping: boolean
-  crossed: boolean
-}
+type Side = 'to-left' | 'to-right' | ''
 
 export function SwipeRow({ children, leftLabel, rightLabel, onSwipeLeft, onSwipeRight, onLongPress }: {
   children: ReactNode
@@ -22,71 +19,48 @@ export function SwipeRow({ children, leftLabel, rightLabel, onSwipeLeft, onSwipe
   onSwipeRight: () => void
   onLongPress: () => void
 }) {
-  const gesture = useRef<Gesture | null>(null)
-  const hold = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const x = useMotionValue(0)
+  const width = useRef(0)
+  const crossed = useRef(false)
   const handled = useRef(false)
-  const [offset, setOffset] = useState(0)
-  const [dragging, setDragging] = useState(false)
-  const [leaving, setLeaving] = useState<number | null>(null)
+  const hold = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const origin = useRef({ x: 0, y: 0 })
+  const [side, setSide] = useState<Side>('')
+  const [leaving, setLeaving] = useState(false)
 
-  const reset = () => {
-    clearTimeout(hold.current)
-    gesture.current = null
-    setDragging(false)
-    setOffset(0)
-  }
+  useMotionValueEvent(x, 'change', (value) => {
+    setSide(value < 0 ? 'to-left' : value > 0 ? 'to-right' : '')
+    const past = pastAction(value, width.current)
+    if (past !== crossed.current) selectionTick()
+    crossed.current = past
+  })
 
-  const down = (event: PointerEvent<HTMLDivElement>) => {
+  const press = (event: MouseEvent<HTMLDivElement>) => {
     handled.current = false
-    gesture.current = { x: event.clientX, y: event.clientY, width: event.currentTarget.offsetWidth, swiping: false, crossed: false }
+    origin.current = { x: event.clientX, y: event.clientY }
+    width.current = event.currentTarget.offsetWidth
+    clearTimeout(hold.current)
     hold.current = setTimeout(() => {
       handled.current = true
-      gesture.current = null
       holdImpact()
       onLongPress()
     }, HOLD_MS)
   }
 
-  const move = (event: PointerEvent<HTMLDivElement>) => {
-    const current = gesture.current
-    if (!current) return
-    const dx = event.clientX - current.x
-    const dy = event.clientY - current.y
-    if (!current.swiping) {
-      if (Math.abs(dy) > SWIPE_SLOP_PX) return reset()
-      if (Math.abs(dx) <= SWIPE_SLOP_PX) return
-      clearTimeout(hold.current)
-      current.swiping = true
-      event.currentTarget.setPointerCapture?.(event.pointerId)
-      setDragging(true)
+  const release = (_: unknown, info: PanInfo) => {
+    handled.current = true
+    const outcome = swipeOutcome(info.offset.x, width.current)
+    if (outcome === null) {
+      void animate(x, 0, LIQUID_SPRING)
+      return
     }
-    const crossed = Math.abs(dx) > current.width * ACTION_SHARE
-    if (crossed !== current.crossed) selectionTick()
-    current.crossed = crossed
-    setOffset(dx)
-  }
-
-  const up = () => {
-    const current = gesture.current
-    clearTimeout(hold.current)
-    if (current?.swiping) {
-      handled.current = true
-      if (current.crossed && offset < 0) {
-        leave(current.width)
-        return
-      }
-      if (current.crossed) onSwipeRight()
+    if (outcome === 'right') {
+      void animate(x, 0, LIQUID_SPRING)
+      onSwipeRight()
+      return
     }
-    reset()
-  }
-
-  const leave = (width: number) => {
-    clearTimeout(hold.current)
-    gesture.current = null
-    setDragging(false)
-    setOffset(-width)
-    setLeaving(width)
-    setTimeout(onSwipeLeft, LEAVE_MS)
+    setLeaving(true)
+    void animate(x, -width.current, { duration: LEAVE_S }).then(onSwipeLeft)
   }
 
   const swallowClick = (event: MouseEvent) => {
@@ -97,24 +71,31 @@ export function SwipeRow({ children, leftLabel, rightLabel, onSwipeLeft, onSwipe
   }
 
   return (
-    <div className={`swipe-row ${offset < 0 ? 'to-left' : offset > 0 ? 'to-right' : ''} ${leaving !== null ? 'leaving' : ''}`}>
+    <div className={`swipe-row ${side} ${leaving ? 'leaving' : ''}`}>
       <span className="swipe-under" aria-hidden="true">
         <span className="swipe-right">{rightLabel}</span>
         <span className="swipe-left">{leftLabel}</span>
       </span>
-      <div
-        className={`swipe-face ${dragging ? 'dragging' : ''}`}
-        style={offset ? { transform: `translateX(${offset}px)` } : undefined}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={reset}
-        onPointerLeave={() => !gesture.current?.swiping && clearTimeout(hold.current)}
+      <motion.div
+        className="swipe-face"
+        style={{ x }}
+        drag="x"
+        dragDirectionLock
+        dragElastic={DRAG_ELASTIC}
+        dragMomentum={false}
+        onPointerDown={press}
+        onPointerMove={(event) => {
+          if (Math.hypot(event.clientX - origin.current.x, event.clientY - origin.current.y) > HOLD_SLOP_PX) clearTimeout(hold.current)
+        }}
+        onPointerUp={() => clearTimeout(hold.current)}
+        onPointerCancel={() => clearTimeout(hold.current)}
+        onDragStart={() => clearTimeout(hold.current)}
+        onDragEnd={release}
         onClickCapture={swallowClick}
         onContextMenu={(event) => event.preventDefault()}
       >
         {children}
-      </div>
+      </motion.div>
     </div>
   )
 }

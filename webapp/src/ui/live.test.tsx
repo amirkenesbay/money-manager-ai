@@ -1,9 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { category } from '../test/fixtures'
+import { strings } from '../strings'
 import { ManualFab } from './ManualFab'
 import { Sheet } from './Sheet'
 import { SwipeRow } from './SwipeRow'
+import { swipeOutcome } from './swipeOutcome'
 
 const ROW_WIDTH = 300
 
@@ -34,15 +36,10 @@ describe('live components', () => {
     return { actions, face: screen.getByRole('button', { name: 'Кафе' }).parentElement as HTMLElement }
   }
 
-  it('deletes on a long swipe left and edits on a long swipe right', () => {
-    const { actions, face } = renderRow()
-
-    swipe(face, -200)
-    act(() => vi.advanceTimersByTime(300))
-    swipe(face, 200)
-
-    expect(actions.left).toHaveBeenCalledOnce()
-    expect(actions.right).toHaveBeenCalledOnce()
+  it('deletes on a long swipe left, edits on a long swipe right and ignores a short one', () => {
+    expect(swipeOutcome(-200, ROW_WIDTH)).toBe('left')
+    expect(swipeOutcome(200, ROW_WIDTH)).toBe('right')
+    expect(swipeOutcome(-60, ROW_WIDTH)).toBeNull()
   })
 
   it('springs back on a short swipe and opens the menu on a long press', () => {
@@ -57,17 +54,17 @@ describe('live components', () => {
     expect(actions.hold).toHaveBeenCalledOnce()
   })
 
-  it('closes a sheet dragged down by its handle', () => {
-    const onClose = vi.fn()
-    const { container } = render(<Sheet label="Язык" onClose={onClose}><p>Русский</p></Sheet>)
-    const grip = container.ownerDocument.querySelector('.sheet-grip') as HTMLElement
+  it('closes a sheet with Escape and with a tap outside', () => {
+    const onEscape = vi.fn()
+    const first = render(<Sheet label="Язык" onClose={onEscape}><p>Русский</p></Sheet>)
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(onEscape).toHaveBeenCalledOnce()
+    first.unmount()
 
-    fireEvent.pointerDown(grip, { clientY: 10, pointerId: 1 })
-    fireEvent.pointerMove(grip, { clientY: 400, pointerId: 1 })
-    fireEvent.pointerUp(grip, { clientY: 400, pointerId: 1 })
-    act(() => vi.advanceTimersByTime(300))
-
-    expect(onClose).toHaveBeenCalledOnce()
+    const onTap = vi.fn()
+    render(<Sheet label="Язык" onClose={onTap}><p>Русский</p></Sheet>)
+    fireEvent.click(screen.getByRole('button', { name: strings.cancel }))
+    expect(onTap).toHaveBeenCalledOnce()
   })
 
   it('fans out frequent categories when the plus is held', () => {

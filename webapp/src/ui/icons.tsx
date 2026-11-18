@@ -76,6 +76,8 @@ export const EyeOffIcon = () => <Icon size={18}><path d="M3 3l18 18M10.6 5.1A10.
 export const BackspaceIcon = () => <Icon size={24} strokeWidth={1.8}><path d="M9 5h11v14H9l-6-7z" /><path d="M13 9l5 6M18 9l-5 6" /></Icon>
 
 export const SearchIcon = () => <Icon size={18}><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></Icon>
+export const RefreshIcon = () => <Icon size={18}><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></Icon>
+export const CheckIcon = () => <Icon size={14}><path d="M5 12.5l4.5 4.5L19 7.5" /></Icon>
 
 export const CloseIcon = () => <Icon size={16} strokeWidth={2.2}><path d="M6 6l12 12M18 6L6 18" /></Icon>
 
@@ -96,3 +98,5 @@ export const SwapIcon = () => <Icon size={18}><path d="M7 4L3 8l4 4M3 8h14M17 20
 export const UploadIcon = () => <Icon size={18}><path d="M12 21V9M7 14l5-5 5 5M5 3h14" /></Icon>
 
 export const GripIcon = () => <Icon size={18}><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" /></Icon>
+
+export const SwapVerticalIcon = () => <Icon size={18}><path d="M8 4v15l-4-4M16 20V5l4 4" /></Icon>

@@ -1,8 +1,9 @@
-import { type CSSProperties, useEffect, useLayoutEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useEffect, useRef, useState } from 'react'
+import { driver } from 'driver.js'
 import { strings } from '../strings'
 import { selectionTick } from '../telegram/haptics'
-import { Button } from '../ui/Button'
+import { prefersLessMotion } from '../ui/motion'
+import { createLiquidLens } from './liquidLens'
 import { type TourTarget, tourTargetSelector } from './tourTarget'
 import './tour.css'
 
@@ -13,43 +14,20 @@ export interface TourStep {
 }
 
 const HOLE_PADDING = 6
+const HOLE_RADIUS = 16
 const READY_TIMEOUT_MS = 3000
 const LOADING_SELECTOR = '[aria-busy="true"]'
-const CARD_GAP = 14
-const CARD_MIN_SPACE = 200
+const HIDDEN_SELECTOR = '[hidden]'
+const OVERLAY_COLOR = '#000'
+const HIDDEN_OVERLAY = 0
+const POPOVER_CLASS = 'tour-card'
+const PREFERRED_SIDE = 'bottom'
 
-type Box = { top: number; left: number; width: number; height: number }
+const shown = (element: HTMLElement | null): element is HTMLElement => element !== null && element.closest(HIDDEN_SELECTOR) === null
 
-const targetOf = (step: TourStep): HTMLElement | null => document.querySelector(tourTargetSelector(step.target))
-
-function boxOf(element: HTMLElement): Box {
-  const rect = element.getBoundingClientRect()
-  const top = Math.max(rect.top - HOLE_PADDING, 0)
-  const bottom = Math.min(rect.bottom + HOLE_PADDING, window.innerHeight)
-  return { top, left: rect.left - HOLE_PADDING, width: rect.width + HOLE_PADDING * 2, height: Math.max(bottom - top, 0) }
-}
-
-const sameBox = (left: Box | null, right: Box): boolean =>
-  left !== null && left.top === right.top && left.left === right.left && left.width === right.width && left.height === right.height
-
-function useTrackedBox(step: TourStep | undefined): Box | null {
-  const [box, setBox] = useState<Box | null>(null)
-  useLayoutEffect(() => {
-    if (!step) return undefined
-    targetOf(step)?.scrollIntoView?.({ block: 'center' })
-    let frame = 0
-    const follow = () => {
-      const element = targetOf(step)
-      if (element) {
-        const next = boxOf(element)
-        setBox((current) => (sameBox(current, next) ? current : next))
-      }
-      frame = requestAnimationFrame(follow)
-    }
-    follow()
-    return () => cancelAnimationFrame(frame)
-  }, [step])
-  return box
+const targetOf = (step: TourStep): HTMLElement | null => {
+  const element = document.querySelector<HTMLElement>(tourTargetSelector(step.target))
+  return shown(element) ? element : null
 }
 
 function useAvailableSteps(steps: TourStep[]): TourStep[] | null {
@@ -71,11 +49,13 @@ function useAvailableSteps(steps: TourStep[]): TourStep[] | null {
   return available
 }
 
-function cardPlacement(box: Box): CSSProperties {
-  const spaceAbove = box.top
-  const spaceBelow = window.innerHeight - (box.top + box.height)
-  if (Math.max(spaceAbove, spaceBelow) < CARD_MIN_SPACE) return { bottom: CARD_GAP }
-  return spaceBelow >= spaceAbove ? { top: box.top + box.height + CARD_GAP } : { bottom: window.innerHeight - box.top + CARD_GAP }
+function skipButton(label: string, onSkip: () => void): HTMLButtonElement {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'link-button tour-skip'
+  button.textContent = label
+  button.addEventListener('click', onSkip)
+  return button
 }
 
 export function SpotlightTour({ steps, finishLabel, laterLabel, onFinish }: {
@@ -85,44 +65,75 @@ export function SpotlightTour({ steps, finishLabel, laterLabel, onFinish }: {
   onFinish: (completed: boolean) => void
 }) {
   const present = useAvailableSteps(steps)
-  const [index, setIndex] = useState(0)
-  const step = present?.[index]
-  const box = useTrackedBox(step)
-  const last = present !== null && index === present.length - 1
+  const finish = useRef(onFinish)
 
   useEffect(() => {
-    if (present?.length === 0) onFinish(false)
-  }, [present, onFinish])
+    finish.current = onFinish
+  })
 
   useEffect(() => {
-    const skipOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onFinish(false)
+    if (!present) return undefined
+    if (present.length === 0) {
+      finish.current(false)
+      return undefined
     }
-    document.addEventListener('keydown', skipOnEscape)
-    return () => document.removeEventListener('keydown', skipOnEscape)
-  }, [onFinish])
+    let ended = false
+    let frame = 0
+    let shownIndex = -1
+    const last = present.length - 1
+    const lens = createLiquidLens()
+    const stop = () => {
+      cancelAnimationFrame(frame)
+      lens.remove()
+      tour.destroy()
+    }
+    const end = (completed: boolean) => {
+      if (ended) return
+      ended = true
+      stop()
+      finish.current(completed)
+    }
+    const tour = driver({
+      steps: present.map((step) => ({ element: tourTargetSelector(step.target), popover: { title: step.title, description: step.body, side: PREFERRED_SIDE } })),
+      animate: !prefersLessMotion(),
+      smoothScroll: !prefersLessMotion(),
+      showButtons: ['next'],
+      showProgress: present.length > 1,
+      nextBtnText: strings.welcomeNext,
+      doneBtnText: finishLabel,
+      popoverClass: POPOVER_CLASS,
+      stagePadding: HOLE_PADDING,
+      stageRadius: HOLE_RADIUS,
+      overlayColor: OVERLAY_COLOR,
+      overlayOpacity: HIDDEN_OVERLAY,
+      onPopoverRender: (popover, { driver: active }) => {
+        const index = active.getActiveIndex() ?? 0
+        popover.progress.textContent = strings.welcomeStep(index + 1, present.length)
+        popover.wrapper.insertBefore(popover.progress, popover.title)
+        const skipLabel = index === last ? laterLabel : strings.welcomeSkip
+        if (skipLabel) popover.footer.prepend(skipButton(skipLabel, () => end(false)))
+        if (index !== shownIndex) lens.kick(popover.wrapper)
+        shownIndex = index
+      },
+      onNextClick: (_element, _step, { driver: active }) => {
+        selectionTick()
+        if (active.isLastStep()) end(true)
+        else active.moveNext()
+      },
+      onDestroyStarted: () => end(false),
+    })
+    const follow = () => {
+      if (lens.follow(tour.getActiveElement() ?? null, document.querySelector<HTMLElement>(`.${POPOVER_CLASS}`))) tour.refresh()
+      frame = requestAnimationFrame(follow)
+    }
+    tour.drive()
+    frame = requestAnimationFrame(follow)
+    return () => {
+      if (ended) return
+      ended = true
+      stop()
+    }
+  }, [present, finishLabel, laterLabel])
 
-  if (!present || !step || !box) return null
-
-  const next = () => {
-    selectionTick()
-    if (last) onFinish(true)
-    else setIndex(index + 1)
-  }
-
-  return createPortal(
-    <div className="tour" role="dialog" aria-modal="true" aria-label={step.title}>
-      <span className="tour-hole" style={box} aria-hidden="true" />
-      <section key={step.target} className="tour-card" style={cardPlacement(box)}>
-        {present.length > 1 && <span className="caption">{strings.welcomeStep(index + 1, present.length)}</span>}
-        <strong className="tour-title">{step.title}</strong>
-        <p className="tour-body">{step.body}</p>
-        <span className="tour-actions">
-          {(!last || laterLabel) && <button type="button" className="link-button" onClick={() => onFinish(false)}>{last ? laterLabel : strings.welcomeSkip}</button>}
-          <Button size="small" onClick={next}>{last ? finishLabel : strings.welcomeNext}</Button>
-        </span>
-      </section>
-    </div>,
-    document.body,
-  )
+  return null
 }

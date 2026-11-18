@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin } from 'vite'
 import { AUTH_SCHEME } from '../src/api/auth.ts'
-import type { AnswerCard, AskSuggestions, Debts, ImportPreview, ImportResult, Loan, Settlement, AppHint, Budget, CategoryRule, DigestKind, GroupNoticeLevel, RecurringList, RecurringPayment, VoiceResult, AnalyticsReport, ApiErrorBody, ApiErrorCode, Balance, Category, CategoryReport, ComparisonReport, Currency, Group, Invite, Limits, Me, Member, MembersReport, MonthSummary, Operation, OperationsPage, Reminder, ReminderInput, SubscriptionTier } from '../src/api/types.ts'
+import type { Account, AccountsOverview, Transfer, AnswerCard, AskSuggestions, Debts, ImportPreview, ImportResult, Loan, Settlement, AppHint, AppTheme, Budget, CategoryRule, DigestKind, GroupNoticeLevel, RecurringList, RecurringPayment, VoiceResult, AnalyticsReport, ApiErrorBody, ApiErrorCode, Balance, Category, CategoryReport, ComparisonReport, Currency, Group, Invite, Limits, Me, Member, MembersReport, MonthSummary, Operation, OperationsPage, Reminder, ReminderInput, SubscriptionTier } from '../src/api/types.ts'
 
 const API_PREFIX = '/api/v1'
 const SCENARIO_PARAM = 'mock'
@@ -17,7 +17,7 @@ const NO_CONTENT_STATUS = 204
 const QUESTION_SCENARIO = 'question'
 const CATEGORY_ORDER = 'order'
 const UNKNOWN_QUESTION = /погод|weather|ауа райы/i
-const GROUP_ROUTE = /^\/groups\/([0-9a-f]{24})(?:\/(balance|summary|operations|activate|categories|category-rules|notices|tags|recurring|export|budgets|members|invite|initial-balance|voice|ask|debts|loans|imports|reports\/[a-z]+))?(?:\/([^/]+))?(?:\/(limit|repayments|columns))?(?:\/([^/]+))?$/
+const GROUP_ROUTE = /^\/groups\/([0-9a-f]{24})(?:\/(balance|summary|operations|activate|categories|category-rules|notices|tags|recurring|export|budgets|members|invite|accounts|initial-balance|voice|ask|debts|loans|imports|reports\/[a-z]+))?(?:\/([^/]+))?(?:\/(limit|repayments|columns|account|reconcile))?(?:\/([^/]+))?$/
 const REMINDER_ROUTE = /^\/notifications(?:\/([^/]+))?$/
 const GROUP_ID_PREFIX = '6650a1b2c3d4e5f6a7b8'
 const GROUP_ID_DIGITS = 4
@@ -32,7 +32,7 @@ const FREE_HISTORY_DAYS = 30
 const DEFAULT_PAGE_SIZE = 20
 const FILLER_OPERATIONS = 26
 
-type Body = { count: number } | string[] | AnswerCard | AskSuggestions | Debts | Settlement | Loan | ImportPreview | ImportResult | RecurringList | RecurringPayment | Budget[] | CategoryRule[] | Me | Group | Group[] | Balance | MonthSummary | Operation | OperationsPage | Category | Category[] | AnalyticsReport | ComparisonReport | MembersReport | CategoryReport | Member[] | Invite | Reminder | Reminder[] | VoiceResult | ApiErrorBody | null
+type Body = AccountsOverview | Transfer | { count: number } | string[] | AnswerCard | AskSuggestions | Debts | Settlement | Loan | ImportPreview | ImportResult | RecurringList | RecurringPayment | Budget[] | CategoryRule[] | Me | Group | Group[] | Balance | MonthSummary | Operation | OperationsPage | Category | Category[] | AnalyticsReport | ComparisonReport | MembersReport | CategoryReport | Member[] | Invite | Reminder | Reminder[] | VoiceResult | ApiErrorBody | null
 export type MockResponse = { status: number; body: Body; delayMs?: number }
 
 const ok = (body: Body, delayMs?: number): MockResponse => ({ status: 200, body, delayMs })
@@ -40,7 +40,7 @@ const ok = (body: Body, delayMs?: number): MockResponse => ({ status: 200, body,
 const FREE_LIMITS: Limits = { aiRequestsPerDay: 10, categoriesPerType: 10, ownedSharedGroups: 3, activeNotifications: 3, historyDaysBack: FREE_HISTORY_DAYS, budgets: 3, recurringPayments: 3, imports: 3 }
 const PAID_LIMITS: Limits = { aiRequestsPerDay: 100, categoriesPerType: 1000, ownedSharedGroups: null, activeNotifications: null, historyDaysBack: null, budgets: null, recurringPayments: null, imports: null }
 
-const profile = { language: 'ru', timezone: null as string | null, seenHints: [] as AppHint[], mutedDigests: [] as DigestKind[], recurringHeadsUp: true }
+const profile = { language: 'ru', timezone: null as string | null, timezoneAuto: true, theme: 'SYSTEM' as AppTheme, seenHints: [] as AppHint[], mutedDigests: [] as DigestKind[], recurringHeadsUp: true }
 
 const me = (activeGroupId: string | null, tier: SubscriptionTier): Me => ({
   userId: 1,
@@ -48,6 +48,8 @@ const me = (activeGroupId: string | null, tier: SubscriptionTier): Me => ({
   username: 'dev',
   language: profile.language,
   timezone: profile.timezone,
+  timezoneAuto: profile.timezoneAuto,
+  theme: profile.theme,
   activeGroupId,
   seenHints: profile.seenHints,
   mutedDigests: profile.mutedDigests,
@@ -82,7 +84,7 @@ const premiumRequired: MockResponse = {
 }
 
 let groups: Group[] = [
-  { id: PERSONAL_GROUP_ID, name: 'Личное', type: 'PERSONAL', currency: 'KZT', isOwner: true, isActive: true, memberCount: 1, initialBalance: '50000', monthStartDay: 1, noticeLevel: 'ALL', splitExpenses: false, splitDefault: 'MINE' },
+  { id: PERSONAL_GROUP_ID, name: 'Личное', type: 'PERSONAL', currency: 'KZT', isOwner: true, isActive: true, memberCount: 1, initialBalance: '2000000', monthStartDay: 1, noticeLevel: 'ALL', splitExpenses: false, splitDefault: 'MINE' },
   { id: FAMILY_GROUP_ID, name: 'Семья', type: 'SHARED', currency: 'USD', isOwner: false, isActive: false, memberCount: 3, initialBalance: '0', monthStartDay: 1, noticeLevel: 'ALL', splitExpenses: true, splitDefault: 'MINE' },
 ]
 
@@ -107,19 +109,19 @@ const operation = (id: string, type: Operation['type'], amount: string, icon: st
 
 const operations: Record<string, Operation[]> = {
   [PERSONAL_GROUP_ID]: [
-    operation('p1', 'EXPENSE', '3500', '🛒', 'Продукты', 0, 'Магнум #отпуск'),
-    operation('p2', 'EXPENSE', '1200', '🚕', 'Такси', 1, null),
-    operation('p3', 'INCOME', '450000', '💰', 'Зарплата', 3, null),
+    { ...operation('p1', 'EXPENSE', '3500', '🛒', 'Продукты', 0, 'Магнум #отпуск'), accountId: 'acc-gold' },
+    { ...operation('p2', 'EXPENSE', '1200', '🚕', 'Такси', 1, null), accountId: 'acc-halyk' },
+    { ...operation('p3', 'INCOME', '450000', '💰', 'Зарплата', 3, null), accountId: 'acc-gold' },
     operation('p4', 'EXPENSE', '18750.5', '🎬', 'Развлечения', 4, 'Концерт с очень длинным описанием, которое не должно ломать вёрстку'),
-    operation('p5', 'EXPENSE', '8000', '🛒', 'Продукты', 6, null),
+    { ...operation('p5', 'EXPENSE', '8000', '🛒', 'Продукты', 6, null), accountId: 'acc-cash' },
     ...Array.from({ length: FILLER_OPERATIONS }, (_, index) =>
       operation(`p-old-${index}`, 'EXPENSE', String(500 + index * 100), '☕', 'Кофе', 7 + index, null)),
   ],
   [FAMILY_GROUP_ID]: [
     { ...operation('f1', 'EXPENSE', '2500', '🏠', 'Аренда', 2, null), payerId: 7, participantIds: [1, 7, 8] },
     operation('f2', 'INCOME', '3200', '💰', 'Зарплата', 5, null),
-    { ...operation('f3', 'EXPENSE', '90', '🍔', 'Кафе', 1, 'Ужин'), payerId: 1, participantIds: [1, 7, 8] },
-    { ...operation('f4', 'EXPENSE', '30', '🚕', 'Такси', 0, null), payerId: 8, participantIds: [1, 8] },
+    { ...operation('f3', 'EXPENSE', '90', '🍔', 'Кафе', 1, 'Ужин'), payerId: 1, participantIds: [1, 7, 8], accountId: 'acc-f-halyk' },
+    { ...operation('f4', 'EXPENSE', '30', '🚕', 'Такси', 0, null), payerId: 8, participantIds: [1, 8], creatorId: 8, creatorName: 'Данияр', accountId: 'acc-f-halyk' },
   ],
 }
 
@@ -129,8 +131,8 @@ const balanceOf = (groupId: string): Balance => {
   return { currency: currencyOf(groupId), initial: String(initial), income: String(sum('INCOME')), expense: String(sum('EXPENSE')), total: String(initial + sum('INCOME') - sum('EXPENSE')) }
 }
 
-const summaryOf = (groupId: string): MonthSummary => {
-  const groupOperations = operations[groupId]
+const summaryOf = (groupId: string, accountIds: string[] = []): MonthSummary => {
+  const groupOperations = operations[groupId].filter((op) => inAccounts(op, accountIds))
   const sum = (type: Operation['type']) => groupOperations.filter((op) => op.type === type).reduce((total, op) => total + Number(op.amount), 0)
   const totals = new Map<string, { icon: string; total: number }>()
   groupOperations.filter((op) => op.type === 'EXPENSE').forEach((op) => {
@@ -271,7 +273,8 @@ function operationsResponse(groupId: string, query: URLSearchParams, scenario: s
     (query.get('type') === null || op.type === query.get('type')) &&
     (query.get('categoryId') === null || op.categoryId === query.get('categoryId')) &&
     (query.get('creatorId') === null || String(op.creatorId) === query.get('creatorId')) &&
-    matchesSearch(op, query.get('q')))
+    matchesSearch(op, query.get('q')) &&
+    inAccounts(op, query.getAll('accountIds')))
   const narrowed = query.get('q') !== null || query.get('creatorId') !== null
   const totals = narrowed ? { income: String(sumOf(matching, 'INCOME')), expense: String(sumOf(matching, 'EXPENSE')), count: matching.length } : null
   return ok({ items: matching.slice(page * size, (page + 1) * size), page, size, totalItems: matching.length, totals })
@@ -408,6 +411,95 @@ function mutateOperation(groupId: string, method: string, operationId: string | 
   const replaced = toOperation(groupId, groupOperations[index].id, JSON.parse(body) as OperationInput)
   operations[groupId] = groupOperations.map((op) => (op.id === operationId ? replaced : op))
   return ok(replaced)
+}
+
+const inAccounts = (op: Operation, accountIds: string[]): boolean => accountIds.length === 0 || accountIds.includes(op.accountId ?? '')
+
+type StoredAccount = Omit<Account, 'balance'>
+
+const account = (id: string, name: string, bank: string, kind: Account['kind'], color: Account['color'], initialBalance: string, creditLimit: string | null = null, ownerId: number | null = null): StoredAccount =>
+  ({ id, name, bank, kind, color, ownerId, initialBalance, creditLimit })
+
+const accounts: Record<string, StoredAccount[]> = {
+  [PERSONAL_GROUP_ID]: [
+    account('acc-gold', 'Kaspi Gold', 'Kaspi', 'CARD', 'RED', '41000'),
+    account('acc-cushion', 'Подушка', 'Kaspi', 'DEPOSIT', 'VIOLET', '1200000'),
+    account('acc-trip', 'Отпуск', 'Kaspi', 'DEPOSIT', 'TEAL', '300000'),
+    account('acc-red', 'Kaspi Red', 'Kaspi', 'CREDIT', 'RED', '-45000', '300000'),
+    account('acc-halyk', 'Halyk Карта', 'Halyk', 'CARD', 'GREEN', '150000'),
+    account('acc-cash', 'Кошелёк', 'Наличные', 'CARD', 'ORANGE', '61000'),
+  ],
+  [FAMILY_GROUP_ID]: [
+    account('acc-f-gold', 'Kaspi Gold', 'Kaspi', 'CARD', 'RED', '900', null, 1),
+    account('acc-f-halyk', 'Halyk Карта', 'Halyk', 'CARD', 'GREEN', '2600', null, 8),
+    account('acc-f-repair', 'На ремонт', 'Halyk', 'DEPOSIT', 'ORANGE', '400', null, 8),
+    account('acc-f-wallet', 'Кошелёк', 'Наличные', 'CARD', 'ORANGE', '500'),
+  ],
+}
+const transfers: Record<string, Transfer[]> = {}
+let createdAccounts = 0
+
+const accountBalance = (groupId: string, stored: StoredAccount): string => {
+  const ops = operations[groupId].filter((op) => op.accountId === stored.id)
+  const moved = (transfers[groupId] ?? []).reduce((sum, transfer) =>
+    sum + (transfer.toAccountId === stored.id ? Number(transfer.amount) : 0) - (transfer.fromAccountId === stored.id ? Number(transfer.amount) : 0), 0)
+  return String(Number(stored.initialBalance) + sumOf(ops, 'INCOME') - sumOf(ops, 'EXPENSE') + moved)
+}
+
+function accountsOverview(groupId: string): AccountsOverview {
+  const list = (accounts[groupId] ?? []).map((stored) => ({ ...stored, balance: accountBalance(groupId, stored) }))
+  const total = Number(balanceOf(groupId).total)
+  const assigned = list.reduce((sum, item) => sum + Number(item.balance), 0)
+  const lastUsed = operations[groupId].find((op) => op.accountId)?.accountId ?? null
+  return { accounts: list, total: String(total), unassigned: String(total - assigned), lastUsedAccountId: lastUsed }
+}
+
+function accountsRoute(groupId: string, method: string, itemId: string | undefined, body: string): MockResponse {
+  const list = accounts[groupId] ?? []
+  if (itemId === 'transfers' && method === 'POST') {
+    const input = JSON.parse(body) as Omit<Transfer, 'id' | 'creatorId'>
+    const created: Transfer = { ...input, id: `tr-${(transfers[groupId] ?? []).length + 1}`, creatorId: 1 }
+    transfers[groupId] = [...(transfers[groupId] ?? []), created]
+    return { status: CREATED_STATUS, body: created }
+  }
+  if (method === 'DELETE') {
+    accounts[groupId] = list.filter((stored) => stored.id !== itemId)
+    operations[groupId] = operations[groupId].map((op) => (op.accountId === itemId ? { ...op, accountId: null } : op))
+    return { status: NO_CONTENT_STATUS, body: null }
+  }
+  if (method === 'POST') {
+    createdAccounts += 1
+    accounts[groupId] = [...list, { ...(JSON.parse(body) as StoredAccount), id: `acc-new-${createdAccounts}` }]
+    return { status: CREATED_STATUS, body: accountsOverview(groupId) }
+  }
+  if (method === 'PUT' && itemId === 'order') {
+    const order = (JSON.parse(body) as { accountIds: string[] }).accountIds
+    accounts[groupId] = [...list].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+    return ok(accountsOverview(groupId))
+  }
+  if (method === 'PUT' && itemId) {
+    accounts[groupId] = list.map((stored) => (stored.id === itemId ? { ...(JSON.parse(body) as StoredAccount), id: itemId } : stored))
+  }
+  return ok(accountsOverview(groupId))
+}
+
+function reconcileRoute(groupId: string, accountId: string | undefined, body: string): MockResponse {
+  const stored = (accounts[groupId] ?? []).find((candidate) => candidate.id === accountId)
+  if (!stored) return { status: 404, body: { code: 'NOT_FOUND', message: 'Счёт не найден.', details: {} } }
+  const difference = Number((JSON.parse(body) as { actualBalance: string }).actualBalance) - Number(accountBalance(groupId, stored))
+  if (difference !== 0) {
+    createdOperations += 1
+    const type = difference < 0 ? 'EXPENSE' : 'INCOME'
+    const created = { ...operation(`new-${createdOperations}`, type, String(Math.abs(difference)), '❔', 'Неучтённое', 0, null), accountId: stored.id }
+    operations[groupId] = [created, ...operations[groupId]]
+  }
+  return ok(accountsOverview(groupId))
+}
+
+function moveOperation(groupId: string, operationId: string | undefined, body: string): MockResponse {
+  const { accountId } = JSON.parse(body) as { accountId: string | null }
+  operations[groupId] = operations[groupId].map((op) => (op.id === operationId ? { ...op, accountId } : op))
+  return ok(operations[groupId].find((op) => op.id === operationId) ?? null)
 }
 
 const MEMBERS: Member[] = [
@@ -613,6 +705,10 @@ function groupRoute(path: string, query: URLSearchParams, scenario: string, meth
   if (resource === 'imports') return importsRoute(method, itemId, action, body, scenario)
   if (resource === 'tags') return ok(['отпуск', 'ремонт', 'подарки'])
   if (resource === 'notices') return ok(replaceGroup(groupId, { noticeLevel: (JSON.parse(body) as { level: GroupNoticeLevel }).level }))
+  if (resource === 'voice' && itemId === 'amount') return ok({ amount: '475000' }, VOICE_DELAY_MS)
+  if (resource === 'accounts' && action === 'reconcile') return reconcileRoute(groupId, itemId, body)
+  if (resource === 'accounts') return accountsRoute(groupId, method, itemId, body)
+  if (resource === 'operations' && action === 'account') return moveOperation(groupId, itemId, body)
   if (resource === 'operations' && method !== 'GET') return mutateOperation(groupId, method, itemId, body)
   if (resource === 'categories' && method !== 'GET') return mutateCategory(groupId, method, itemId && decodeURIComponent(itemId), body, scenario)
   const empty = scenario === EMPTY_SCENARIO
@@ -624,7 +720,7 @@ function groupRoute(path: string, query: URLSearchParams, scenario: string, meth
     case 'balance':
       return ok(empty ? { ...balanceOf(groupId), income: '0', expense: '0', total: groupOf(groupId).initialBalance } : balanceOf(groupId))
     case 'summary':
-      return ok(empty ? emptySummary(groupId) : summaryOf(groupId))
+      return ok(empty ? emptySummary(groupId) : summaryOf(groupId, query.getAll('accountIds')))
     case 'categories':
       return ok(categoriesOf(groupId))
     case 'members':

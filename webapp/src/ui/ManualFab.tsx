@@ -4,7 +4,10 @@ import { holdImpact } from '../telegram/haptics'
 import { tourTarget } from '../onboarding/tourTarget'
 import { strings } from '../strings'
 import { clampFabPoint, type FabArea, type FabPoint, fabPoint, loadFabPosition, saveFabPosition, snapFabPosition, type FabSide } from './fabPosition'
+import { bankAtPoint, markBankOver } from './dropTargets'
+import { GlassIcon } from './GlassIcon'
 import { PlusIcon } from './icons'
+import { INSET_BOTTOM_VAR, INSET_TOP_VAR } from '../telegram/telegramEnv'
 
 const TAP_DISTANCE = 6
 const FALLBACK_SIZE = 56
@@ -25,7 +28,7 @@ interface DragStart {
   held: boolean
 }
 
-export function ManualFab({ quickCategories = [], onOpen }: { quickCategories?: Category[]; onOpen: (category?: Category) => void }) {
+export function ManualFab({ quickCategories = [], onOpen, onDropOnBank }: { quickCategories?: Category[]; onOpen: (category?: Category) => void; onDropOnBank?: (bank: string) => void }) {
   const button = useRef<HTMLButtonElement>(null)
   const start = useRef<DragStart | null>(null)
   const [position, setPosition] = useState(loadFabPosition)
@@ -67,9 +70,10 @@ export function ManualFab({ quickCategories = [], onOpen }: { quickCategories?: 
     current.moved = true
     clearTimeout(hold.current)
     setDrag(clampFabPoint({ x: event.clientX - current.offsetX, y: event.clientY - current.offsetY }, area, size))
+    if (onDropOnBank) markBankOver(event.clientX, event.clientY, strings.accountRecordFrom)
   }
 
-  const release = () => {
+  const release = (event: PointerEvent<HTMLButtonElement>) => {
     const current = start.current
     start.current = null
     clearTimeout(hold.current)
@@ -79,13 +83,19 @@ export function ManualFab({ quickCategories = [], onOpen }: { quickCategories?: 
       onOpen()
       return
     }
+    const bank = onDropOnBank ? bankAtPoint(event.clientX, event.clientY) : null
+    if (bank && onDropOnBank) {
+      setDrag(null)
+      onDropOnBank(bank)
+      return
+    }
     const next = snapFabPosition(drag, area, size)
     saveFabPosition(next)
     setPosition(next)
     setDrag(null)
   }
 
-  const classes = ['manual-fab', position.side, drag ? 'dragging' : '', hidden ? 'hidden' : ''].filter(Boolean).join(' ')
+  const classes = ['manual-fab', position.side, drag ? 'dragging' : '', hidden ? 'concealed' : ''].filter(Boolean).join(' ')
   return (
     <div className={classes} style={{ left: point.x, top: point.y }}>
       {fanOpen && <button type="button" className="fab-fan-scrim" aria-label={strings.cancel} onClick={() => setFanOpen(false)} />}
@@ -98,7 +108,7 @@ export function ManualFab({ quickCategories = [], onOpen }: { quickCategories?: 
           style={fanStyle(index, quickCategories.length, position.side)}
           onClick={() => pick(category)}
         >
-          {category.icon}
+          <GlassIcon emoji={category.icon} size="round" />
         </button>
       ))}
       <button
@@ -137,7 +147,11 @@ function useFabArea(): FabArea {
 
 function measureArea(): FabArea {
   const width = Math.min(window.innerWidth, COLUMN_WIDTH)
-  return { left: (window.innerWidth - width) / 2, width, top: SAFE_TOP, bottom: window.innerHeight - DOCK_CLEARANCE }
+  return { left: (window.innerWidth - width) / 2, width, top: SAFE_TOP + insetOf(INSET_TOP_VAR), bottom: window.innerHeight - DOCK_CLEARANCE - insetOf(INSET_BOTTOM_VAR) }
+}
+
+function insetOf(name: string): number {
+  return Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0
 }
 
 function useHiddenOnScrollDown(): boolean {

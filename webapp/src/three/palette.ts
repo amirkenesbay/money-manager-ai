@@ -28,12 +28,12 @@ export function readPalette(): Palette {
     accent: color('--accent'),
     soft: color('--accent-soft'),
     surface: color('--bg'),
-    shadow: color('--shadow-dark'),
+    shadow: color('--glass-shade'),
     line: color('--line'),
     glow: color('--chart-4'),
     muted: color('--muted'),
     charts: CHART_VARIABLES.map(color),
     surfaceCss: css('--bg'),
-    monoFont: css('--font-mono'),
+    monoFont: css('--font-num'),
   }
 }

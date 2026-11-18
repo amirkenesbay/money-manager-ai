@@ -1,36 +1,42 @@
-import { useEffect } from 'react'
+import { Toaster } from 'sonner'
 import { tapImpact } from '../telegram/haptics'
 import { Moment } from '../three/Moment'
 
 export interface ToastMessage {
-  id: number
   title: string
   detail?: string
   celebrate?: boolean
   action?: { label: string; onClick: () => void }
 }
 
-const TOAST_DURATION_MS = 5000
+export const TOAST_DURATION_MS = 5000
+const TOAST_GAP_PX = 8
+const TOAST_OFFSET = { top: 'calc(var(--inset-top, 0px) + 10px)' }
+const SWIPE_AWAY: ('top' | 'left' | 'right')[] = ['top', 'left', 'right']
 const COIN_INPUT = { onLanded: tapImpact }
 
-export function Toast({ toast, onDone }: { toast: ToastMessage; onDone: () => void }) {
-  useEffect(() => {
-    const timer = setTimeout(onDone, TOAST_DURATION_MS)
-    return () => clearTimeout(timer)
-  }, [toast.id, onDone])
+const SLOT = 'toast-slot flex w-full justify-center'
+const ISLAND = 'toast relative mx-auto flex min-h-13 w-[min(100%,var(--column))] items-center gap-3 overflow-hidden rounded-[1.75rem] bg-island py-1.5 pr-1.5 pl-3.5 text-on-island shadow-[0_10px_24px_rgba(0,0,0,0.28)]'
+const CHECK = 'icon-circle bg-transparent text-(--island-accent) shadow-none'
+const DETAIL = 'caption overflow-hidden font-num text-ellipsis whitespace-nowrap text-[rgba(245,245,244,0.7)]'
+const ACTION = 'pressable min-h-touch shrink-0 rounded-pill border-0 bg-[rgba(255,255,255,0.1)] px-3.5 text-sm font-action text-(--island-accent)'
 
-  const check = <span className="icon-circle toast-check" aria-hidden="true">✓</span>
+export function IslandToast({ toast }: { toast: ToastMessage }) {
+  const check = <span className={CHECK} aria-hidden="true">✓</span>
   return (
-    <div key={toast.id} className="toast" role="status">
-      {toast.celebrate ? <Moment kind="coin" input={COIN_INPUT} className="toast-coin" fallback={check} /> : check}
-      <span className="toast-text">
-        <span className="row-title">{toast.title}</span>
-        {toast.detail && <span className="caption">{toast.detail}</span>}
+    <div className={ISLAND} role="status">
+      {toast.celebrate ? <Moment kind="coin" input={COIN_INPUT} className="size-12 shrink-0" fallback={check} /> : check}
+      <span className="flex min-w-0 grow flex-col">
+        <span className="row-title text-inherit">{toast.title}</span>
+        {toast.detail && <span className={DETAIL}>{toast.detail}</span>}
       </span>
       {toast.action && (
-        <button type="button" className="toast-action pressable" onClick={toast.action.onClick}>{toast.action.label}</button>
+        <button type="button" className={ACTION} onClick={toast.action.onClick}>{toast.action.label}</button>
       )}
-      <span className="toast-progress" style={{ animationDuration: `${TOAST_DURATION_MS}ms` }} aria-hidden="true" />
     </div>
   )
+}
+
+export function IslandToaster() {
+  return <Toaster position="top-center" offset={TOAST_OFFSET} mobileOffset={TOAST_OFFSET} gap={TOAST_GAP_PX} visibleToasts={3} swipeDirections={SWIPE_AWAY} toastOptions={{ unstyled: true, className: SLOT }} />
 }

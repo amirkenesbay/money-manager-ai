@@ -1,10 +1,12 @@
+import confetti from 'canvas-confetti'
 import { notifyOutcome } from '../telegram/haptics'
 import { prefersLessMotion } from './motion'
 
 const PIECES = 90
-const DURATION_MS = 2200
-const GRAVITY = 0.35
-const COLORS = ['#006666', '#4fa3a3', '#f2b31d', '#e5484d', '#6d28d9']
+const SPREAD_DEG = 75
+const START_VELOCITY = 38
+const CONFETTI_ORIGIN = { x: 0.5, y: 0.6 }
+const COLORS = ['#16a35c', '#5fb4f2', '#f3b448', '#e5484d', '#7a6cf0']
 const COIN_COUNT = 6
 const COIN_STAGGER_MS = 90
 const COIN_FLIGHT_MS = 700
@@ -12,41 +14,7 @@ const COIN_FLIGHT_MS = 700
 export function burstConfetti(): void {
   notifyOutcome('success')
   if (prefersLessMotion()) return
-  const canvas = document.createElement('canvas')
-  canvas.className = 'confetti'
-  document.body.appendChild(canvas)
-  const width = (canvas.width = window.innerWidth)
-  const height = (canvas.height = window.innerHeight)
-  const context = canvas.getContext('2d')
-  if (!context) return canvas.remove()
-  const pieces = Array.from({ length: PIECES }, () => ({
-    x: width / 2,
-    y: height * 0.6,
-    vx: (Math.random() - 0.5) * 10,
-    vy: -Math.random() * 12 - 4,
-    size: Math.random() * 6 + 4,
-    color: COLORS[Math.floor(Math.random() * COLORS.length)],
-    spin: Math.random() * Math.PI,
-  }))
-  const started = performance.now()
-  const frame = (now: number) => {
-    context.clearRect(0, 0, width, height)
-    pieces.forEach((piece) => {
-      piece.vy += GRAVITY
-      piece.x += piece.vx
-      piece.y += piece.vy
-      piece.spin += 0.1
-      context.save()
-      context.translate(piece.x, piece.y)
-      context.rotate(piece.spin)
-      context.fillStyle = piece.color
-      context.fillRect(-piece.size / 2, -piece.size / 4, piece.size, piece.size / 2)
-      context.restore()
-    })
-    if (now - started < DURATION_MS) requestAnimationFrame(frame)
-    else canvas.remove()
-  }
-  requestAnimationFrame(frame)
+  void confetti({ particleCount: PIECES, spread: SPREAD_DEG, startVelocity: START_VELOCITY, origin: CONFETTI_ORIGIN, colors: COLORS, disableForReducedMotion: true })
 }
 
 export function flyCoins(from: Element, to: Element): void {

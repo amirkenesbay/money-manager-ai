@@ -4,20 +4,26 @@ import { strings } from './strings'
 
 const FRACTION_DIGITS = 2
 const POSITIVE_SIGN = '+'
-const NEGATIVE_SIGN = '−'
-const NO_BREAK_SPACE = '\u00A0'
+export const NEGATIVE_SIGN = '−'
+export const NO_BREAK_SPACE = '\u00A0'
 const ISO_MONTH_LENGTH = 7
+const META_SEPARATOR = ', '
 
 export const currencySymbol = (currency: Currency): string => CURRENCY_CATALOG[currency].symbol
 
-export function formatMoney(amount: string, currency: Currency, language: string): string {
+export const fractionDigitsOf = (value: number): number => (Number.isInteger(value) ? 0 : FRACTION_DIGITS)
+
+export function formatNumber(amount: string, language: string): string {
   const value = Math.abs(Number(amount))
-  const fractionDigits = Number.isInteger(value) ? 0 : FRACTION_DIGITS
-  const number = new Intl.NumberFormat(language, {
+  const fractionDigits = fractionDigitsOf(value)
+  return new Intl.NumberFormat(language, {
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
   }).format(value)
-  const formatted = `${number}${NO_BREAK_SPACE}${currencySymbol(currency)}`
+}
+
+export function formatMoney(amount: string, currency: Currency, language: string): string {
+  const formatted = `${formatNumber(amount, language)}${NO_BREAK_SPACE}${currencySymbol(currency)}`
   return Number(amount) < 0 ? `${NEGATIVE_SIGN}${formatted}` : formatted
 }
 
@@ -90,3 +96,5 @@ export function formatDate(isoDateTime: string, language: string): string {
 }
 
 export const initialOf = (name: string): string => name.charAt(0)
+
+export const joinMeta = (parts: (string | null | undefined | false)[]): string => parts.filter(Boolean).join(META_SEPARATOR)

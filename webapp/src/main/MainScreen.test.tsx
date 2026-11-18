@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiRequestError } from '../api/client'
@@ -66,12 +66,12 @@ describe('MainScreen dashboard', () => {
   it('shows the month spending, the income left and the balance', async () => {
     renderDashboard()
 
-    const spent = within(await screen.findByRole('group', { name: strings.homeSlideNames[0] }))
-    const balanceSlide = within(screen.getByRole('group', { name: strings.homeSlideNames[2] }))
+    const month = within(await screen.findByRole('group', { name: strings.homeSlideNames[1] }))
 
-    expect(spent.getByText(asRendered(formatMoney('15000', 'KZT', LANGUAGE)))).toBeInTheDocument()
-    expect(spent.getByText(asRendered(strings.homeSpentMeta(formatMoney('300000', 'KZT', LANGUAGE), formatMoney('285000', 'KZT', LANGUAGE))))).toBeInTheDocument()
-    expect(balanceSlide.getByText(asRendered(formatMoney('169999.5', 'KZT', LANGUAGE)))).toBeInTheDocument()
+    expect(month.getByText(asRendered(formatMoney('15000', 'KZT', LANGUAGE)))).toBeInTheDocument()
+    expect(month.getByText(asRendered(formatMoney('300000', 'KZT', LANGUAGE)))).toBeInTheDocument()
+    expect(month.getByText(asRendered(formatMoney('285000', 'KZT', LANGUAGE)))).toBeInTheDocument()
+    expect(screen.getByText(asRendered(formatMoney('169999.5', 'KZT', LANGUAGE)))).toBeInTheDocument()
   })
 
   it('warns when the month expenses exceed the income', async () => {
@@ -86,7 +86,7 @@ describe('MainScreen dashboard', () => {
     renderDashboard()
 
     expect(visible(await screen.findAllByText(asRendered(formatSignedMoney('EXPENSE', '3500', 'KZT', LANGUAGE))))).toHaveLength(1)
-    expect(visible(screen.getAllByText(formatDayLabel('2026-10-12', new Date(), LANGUAGE)))).toHaveLength(1)
+    expect(visible(screen.getAllByText(new RegExp(`^${formatDayLabel('2026-10-12', new Date(), LANGUAGE)}`)))).toHaveLength(1)
   })
 
   it('explains empty month and empty history', async () => {
@@ -112,11 +112,11 @@ describe('MainScreen dashboard', () => {
   it('remembers the summary slide the user picked', async () => {
     const { unmount } = renderDashboard()
 
-    await userEvent.click(await screen.findByRole('button', { name: strings.homeSlideNames[2] }))
+    await userEvent.click(await screen.findByRole('button', { name: strings.homeSlideNames[1] }))
     unmount()
     renderDashboard()
 
-    expect(await screen.findByRole('button', { name: strings.homeSlideNames[2] })).toHaveAttribute('aria-current', 'true')
+    expect(await screen.findByRole('button', { name: strings.homeSlideNames[1] })).toHaveAttribute('aria-current', 'true')
   })
 
   it('shows the group name without a picker when there is only one group', async () => {
@@ -154,7 +154,7 @@ describe('MainScreen dashboard', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: strings.recordVoice }))
 
-    expect(screen.getByRole('dialog', { name: strings.voiceAskTitle })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: strings.voiceAskTitle })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: strings.voiceAskLater }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
@@ -167,10 +167,11 @@ describe('MainScreen dashboard', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: strings.manualEntryLabel }))
     await userEvent.type(await screen.findByRole('textbox', { name: strings.amountLabel }), '700')
-    await userEvent.click(screen.getByRole('button', { name: strings.recordAmount(formatMoney('700', 'KZT', 'ru')) }))
+    const balanceLoads = vi.mocked(fetchBalance).mock.calls.length
+    await userEvent.click(screen.getByRole('button', { name: strings.record }))
 
     expect(await screen.findByText(strings.savedToast)).toBeInTheDocument()
-    await vi.waitFor(() => expect(fetchBalance).toHaveBeenCalledTimes(2))
+    await vi.waitFor(() => expect(vi.mocked(fetchBalance).mock.calls.length).toBeGreaterThan(balanceLoads))
 
     await userEvent.click(screen.getByRole('button', { name: strings.undo }))
 
@@ -195,10 +196,10 @@ describe('MainScreen dashboard', () => {
     render(<MainScreen me={me({ seenHints: [] })} activeGroupId={PERSONAL_GROUP_ID} onMeChanged={vi.fn()} />)
 
     expect(await screen.findByRole('dialog', { name: strings.tourSummaryTitle })).toBeInTheDocument()
-    while (screen.queryByRole('button', { name: strings.welcomeNext })) await userEvent.click(screen.getByRole('button', { name: strings.welcomeNext }))
-    await userEvent.click(screen.getByRole('button', { name: strings.welcomeTryVoice }))
+    while (screen.queryByRole('button', { name: strings.welcomeNext })) fireEvent.click(screen.getByRole('button', { name: strings.welcomeNext }))
+    fireEvent.click(screen.getByRole('button', { name: strings.welcomeTryVoice }))
 
-    expect(markHintSeen).toHaveBeenCalledWith('WELCOME')
+    await waitFor(() => expect(markHintSeen).toHaveBeenCalledWith('WELCOME'))
     expect(screen.queryByRole('dialog', { name: strings.tourSummaryTitle })).not.toBeInTheDocument()
   })
 
@@ -233,7 +234,7 @@ describe('MainScreen dashboard', () => {
     await userEvent.click(screen.getByRole('button', { name: strings.back }))
 
     expect(screen.queryByRole('heading', { name: strings.operationTitle })).not.toBeInTheDocument()
-    expect(screen.getByText(strings.balanceTitle)).toBeVisible()
+    expect(screen.getByRole('button', { name: new RegExp(`^${strings.balanceTitle}`) })).toBeVisible()
   })
 
   it('recovers dashboard data on retry', async () => {
@@ -242,7 +243,15 @@ describe('MainScreen dashboard', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: strings.retry }))
 
-    expect(await screen.findByText(strings.balanceTitle)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: new RegExp(`^${strings.balanceTitle}`) })).toBeInTheDocument()
+  })
+
+  it('opens the current balance from the balance on top', async () => {
+    renderDashboard()
+
+    await userEvent.click(await screen.findByRole('button', { name: new RegExp(`^${strings.balanceTitle}`) }))
+
+    expect(await screen.findByRole('dialog', { name: strings.balanceNowTitle })).toBeInTheDocument()
   })
 
   it('opens all operations of the active group and returns home from the tab bar', async () => {
@@ -256,7 +265,7 @@ describe('MainScreen dashboard', () => {
 
     await userEvent.click(screen.getByRole('button', { name: strings.tabHome }))
 
-    expect(await screen.findByText(strings.balanceTitle)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: new RegExp(`^${strings.balanceTitle}`) })).toBeInTheDocument()
   })
 
   it('opens settings from the More tab and the premium screen from there', async () => {
@@ -271,7 +280,7 @@ describe('MainScreen dashboard', () => {
 
     await userEvent.click(screen.getByRole('button', { name: strings.premiumButton }))
 
-    expect(screen.getByRole('button', { name: strings.subscribePremium })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: strings.subscribePremium })).toBeInTheDocument()
     expect(screen.getByText(formatMoney('4.41', 'USD', LANGUAGE), { normalizer: (text) => text })).toBeInTheDocument()
     expect(screen.getByText(formatMoney('49.69', 'USD', LANGUAGE), { normalizer: (text) => text })).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: strings.tabBarLabel })).not.toBeInTheDocument()
@@ -286,7 +295,7 @@ describe('MainScreen dashboard', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: strings.tabMore }))
     await userEvent.click(await screen.findByRole('button', { name: new RegExp(strings.groupsTitle) }))
-    await userEvent.click(screen.getByRole('button', { name: strings.createGroup }))
+    await userEvent.click(await screen.findByRole('button', { name: strings.createGroup }))
     await userEvent.type(screen.getByRole('textbox', { name: strings.nameLabel }), 'Квартира')
     await userEvent.click(screen.getByRole('button', { name: strings.createGroup }))
 

@@ -1,9 +1,14 @@
 import { backButton, closingBehavior, init, isTMA, miniApp, openTelegramLink, retrieveLaunchParams, retrieveRawInitData, swipeBehavior, themeParams, viewport } from '@tma.js/sdk-react'
-import { applyTheme } from '../theme/theme'
+import { applyTheme, followThemePreference, resolveTheme, systemTheme, watchSystemTheme } from '../theme/theme'
 
 const APP_HEIGHT_VAR = '--app-height'
 const INIT_DATA_USER = 'user'
 const LANGUAGE_CODE_LENGTH = 2
+export const INSET_TOP_VAR = '--inset-top'
+export const INSET_BOTTOM_VAR = '--inset-bottom'
+export const ANDROID_PLATFORM = 'android'
+const IOS_PLATFORM = 'ios'
+const FULLSCREEN_PLATFORMS = new Set([IOS_PLATFORM, ANDROID_PLATFORM])
 
 export function initTelegram(): boolean {
   if (!isTMA()) return false
@@ -20,17 +25,19 @@ export function initTelegram(): boolean {
     void mountViewport()
   } catch (error) {
     console.warn('Telegram SDK initialization failed, continuing with default styling', error)
+    followThemePreference(() => applyTheme(resolveTheme(systemTheme())))
   }
   return true
 }
 
 function followColorScheme(): void {
-  paintTelegram(miniApp.isDark())
+  followThemePreference(paintTelegram)
   miniApp.isDark.sub(paintTelegram)
+  watchSystemTheme(paintTelegram)
 }
 
-function paintTelegram(isDark: boolean): void {
-  const background = applyTheme(isDark ? 'dark' : 'light')
+function paintTelegram(): void {
+  const background = applyTheme(resolveTheme(systemTheme(miniApp.isDark() ? 'dark' : 'light')))
   miniApp.setHeaderColor.ifAvailable(background)
   miniApp.setBgColor.ifAvailable(background)
   miniApp.setBottomBarColor.ifAvailable(background)
@@ -43,10 +50,36 @@ async function mountViewport(): Promise<void> {
   viewport.expand.ifAvailable()
   setAppHeight(viewport.stableHeight())
   viewport.stableHeight.sub(setAppHeight)
+  followInsets()
+  if (FULLSCREEN_PLATFORMS.has(telegramPlatform() ?? '')) requestFullscreen()
+}
+
+function requestFullscreen(): void {
+  const request = viewport.requestFullscreen.ifAvailable()
+  if (request.ok) request.data.catch(() => undefined)
+}
+
+function followInsets(): void {
+  const sync = () => {
+    const fullscreen = viewport.isFullscreen()
+    setPixels(INSET_TOP_VAR, fullscreen ? viewport.safeAreaInsetTop() + viewport.contentSafeAreaInsetTop() : 0)
+    setPixels(INSET_BOTTOM_VAR, fullscreen ? viewport.safeAreaInsetBottom() : 0)
+  }
+  sync()
+  viewport.isFullscreen.sub(sync)
+  viewport.safeAreaInsetTop.sub(sync)
+  viewport.contentSafeAreaInsetTop.sub(sync)
+  viewport.safeAreaInsetBottom.sub(sync)
+  viewport.contentSafeAreaInsetBottom.sub(sync)
+  viewport.height.sub(sync)
 }
 
 function setAppHeight(height: number): void {
-  if (height > 0) document.documentElement.style.setProperty(APP_HEIGHT_VAR, `${height}px`)
+  if (height > 0) setPixels(APP_HEIGHT_VAR, height)
+}
+
+function setPixels(name: string, value: number): void {
+  document.documentElement.style.setProperty(name, `${value}px`)
 }
 
 export function rawInitData(): string | undefined {
