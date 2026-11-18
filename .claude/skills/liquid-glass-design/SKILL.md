@@ -43,6 +43,21 @@ Anti-AI-slop floor: https://github.com/nutlope/hallmark (`skills/hallmark/SKILL.
 
 UI/UX checks: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill (`.claude/skills/ui-ux-pro-max/SKILL.md`, `references/quick-reference.md`, `references/pro-rules.md`, `data/products.csv` row "Personal Finance Tracker").
 
+Design-quality skills (owner's list, 2026-11-18). References: open the one that fits the task, take the rule, restyle it in our Liquid Glass tokens and Tailwind. Do not install them into the repo or copy their look without the owner's say-so; where they disagree with this skill or `CLAUDE.md`, ours wins.
+
+| Source | Open it when | Take |
+|---|---|---|
+| Anti UI Slop — https://uizze.com | judging whether a screen looks generic | good-vs-slop web and mobile references |
+| Impeccable — https://impeccable.style | polishing or auditing a finished screen | its `polish` / `audit` / `typeset` / `distill` checklists and AI-slop patterns |
+| Taste Skill — https://github.com/Leonxlnx/taste-skill | choosing type pairing or palette for a new surface | taste principles only; its landing-page rules (photos, one section per screen, shaders) do not apply to the Mini App |
+| Emil Kowalski — https://github.com/emilkowalski/skills (`emil-design-eng`, `animate`, `gestures`, `mobile-native`, `review-animations`, `animation-performance`) | any animation, gesture, drag or sheet | easing per enter/exit, interruptible springs, gesture thresholds, shadows over hard borders, motion performance |
+| Vercel Web Interface Guidelines — https://github.com/vercel-labs/agent-skills (`web-design-guidelines`) | forms, focus, keyboard, loading and empty states | interaction and accessibility rules |
+| Anthropic Frontend Design — https://github.com/anthropics/skills (`frontend-design`) | starting a new screen from scratch | intentional aesthetic direction, avoiding default-looking UI |
+| Hallmark — https://github.com/nutlope/hallmark | every change (floor below) | gates, microinteractions |
+| Make Interfaces Feel Better — https://github.com/jakubkrehel/make-interfaces-feel-better | final pass before reporting | optical alignment, concentric radii, hit areas, icon and type details, hover/press states |
+| UI UX Pro Max — https://github.com/nextlevelbuilder/ui-ux-pro-max-skill | UX checks (floor below) | quick reference, pro rules, finance product row |
+| Stageshow (Benji Taylor) — https://github.com/benjitaylor/skills (`stageshow`) | building canvas mockups or a feature demo | composition and motion for product stills, cursor demos, self-review by recording |
+
 Fetch raw files with `curl -sL https://raw.githubusercontent.com/<owner>/<repo>/main/<path>` into the scratchpad when a rule needs checking. Reference mockups: https://claude.ai/artifact/JdsZtRZNubyP3FDpcQwCqd (approved home, More, entry screen 4, all screens, light and dark).
 
 ## The material (what the owner approved)
