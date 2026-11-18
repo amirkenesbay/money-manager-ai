@@ -36,6 +36,8 @@ import type { Navigation, Overlay, SecondaryTab, Workspace } from './mainTypes'
 import { type OverlayRoutes, OverlayScreens } from './OverlayScreens'
 import { TabContent, TabPanel } from './TabContent'
 import { useGroupList } from './useGroupList'
+import { AccountPickerSheet } from '../accounts/AccountPickerSheet'
+import { useAccounts } from '../accounts/useAccounts'
 import { useOperationMutations } from './useOperationMutations'
 import { SCREEN, WITH_TAB_BAR } from '../ui/styles'
 
@@ -82,8 +84,11 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
   const [operationsSearch, setOperationsSearch] = useState<string | null>(null)
   const [importToken, setImportToken] = useState<string | null>(launchImportToken)
   const [menuFor, setMenuFor] = useState<Operation | null>(null)
+  const [movingFor, setMovingFor] = useState<Operation | null>(null)
   const [balanceOpen, setBalanceOpen] = useState(false)
   const quickCategories = useQuickCategories(groupId)
+  const accounts = useAccounts(groupId)
+  const accountList = accounts.state.status === 'ready' ? accounts.state.data.accounts : []
   const hints = useHints()
   const [welcomeOpen, setWelcomeOpen] = useState(() => !hints.isSeen('WELCOME') && launchScreen() === null)
   const toast = useToast()
@@ -227,6 +232,8 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
               refreshPulse={homePulse}
               onTransfer={(fromAccountId, toAccountId) => open({ kind: 'transfer', fromAccountId, toAccountId, amount: '', back: null })}
               onMoveOperation={(operation, account) => void mutations.moveToAccount(operation, account)}
+              onPickAccount={setMovingFor}
+              onOperationMenu={setMenuFor}
               onDeleteOperation={operationActions.remove}
             />
           </TabPanel>
@@ -250,9 +257,24 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
           language={me.language}
           onRepeat={() => void mutations.repeatToday(menuFor)}
           onRecurring={() => void startRepeating(groupId, menuFor, MONTHLY).then((note) => toast.show({ title: note }))}
+          onMoveToAccount={accountList.length > 0 ? () => setMovingFor(menuFor) : undefined}
           onCopy={() => void mutations.copy(menuFor)}
           onDelete={() => void mutations.remove(menuFor)}
           onClose={() => setMenuFor(null)}
+        />
+      )}
+      {movingFor && group && (
+        <AccountPickerSheet
+          title={strings.moveToAccount}
+          accounts={accountList}
+          selectedId={movingFor.accountId ?? null}
+          currency={group.currency}
+          language={me.language}
+          onPick={(account) => {
+            setMovingFor(null)
+            if (account.id !== movingFor.accountId) void mutations.moveToAccount(movingFor, account)
+          }}
+          onClose={() => setMovingFor(null)}
         />
       )}
       {balanceOpen && group && (

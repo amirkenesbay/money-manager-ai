@@ -306,3 +306,12 @@
   40% { transform: translate(90px, -110px) scale(1.2); }
   75% { transform: translate(-80px, -30px) scale(0.9); }
 }
+
+@keyframes dock-in {
+  from { opacity: 0; transform: translateY(1.5rem) scale(0.6, 0.4); }
+}
+
+@keyframes bubble-pop {
+  0% { transform: scale(0.3); opacity: 0; }
+  60% { transform: scale(1.12, 0.9); opacity: 1; }
+}

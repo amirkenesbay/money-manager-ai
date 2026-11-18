@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { useDraggable } from '@dnd-kit/core'
 import { type SwipeAction, SwipeReveal } from '../ui/SwipeReveal'
@@ -116,7 +116,7 @@ export function HomeRecent({ operations, accountNames = {}, currency, language, 
   )
 }
 
-export function OperationRowBody({ operation, subtitle, currency, language }: { operation: Operation; subtitle: string; currency: Currency; language: string }) {
+export function OperationRowBody({ operation, subtitle, currency, language, trailing }: { operation: Operation; subtitle: string; currency: Currency; language: string; trailing?: ReactNode }) {
   return (
     <>
       <GlassIcon emoji={operation.categoryIcon} />
@@ -124,9 +124,11 @@ export function OperationRowBody({ operation, subtitle, currency, language }: { 
         <span className="text-[1rem] font-label shorter:text-lg">{operation.categoryName}</span>
         <span className="truncate text-sm text-muted">{subtitle}</span>
       </span>
-      <span className={cn(AMOUNT, operation.type === 'INCOME' && 'text-accent')} data-secret>
-        {formatSignedMoney(operation.type, operation.amount, currency, language)}
-      </span>
+      {trailing ?? (
+        <span className={cn(AMOUNT, operation.type === 'INCOME' && 'text-accent')} data-secret>
+          {formatSignedMoney(operation.type, operation.amount, currency, language)}
+        </span>
+      )}
     </>
   )
 }

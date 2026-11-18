@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import type { Account, Group, Operation } from '../api/types'
+import { restrictToWindowEdges } from '@dnd-kit/modifiers'
 import { DndContext, type DragEndEvent, DragOverlay, type DragStartEvent } from '@dnd-kit/core'
 import { AccountCarousel, CarouselCardGhost } from '../accounts/AccountCarousel'
-import { AccountPickerSheet } from '../accounts/AccountPickerSheet'
+import { AccountDock } from './AccountDock'
 import { bankIds, banksOf, primaryAccountOf } from '../accounts/accountLook'
 import { useAccounts } from '../accounts/useAccounts'
 import { ScreenTour } from '../onboarding/ScreenTour'
@@ -32,8 +33,10 @@ const DRAGGING = '[&>:not(header,[data-pinned])]:opacity-30 [&_[data-drop-bank]:
 const GROUP = 'glass relative m-0 inline-flex h-touch min-w-0 items-center gap-1.5 rounded-pill px-4 text-[1.0625rem] font-label whitespace-nowrap focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent [&_select]:absolute [&_select]:inset-0 [&_select]:w-full [&_select]:cursor-pointer [&_select]:opacity-0 [&_span]:overflow-hidden [&_span]:text-ellipsis [&_svg]:flex-none'
 
 const ASK_HINT_OPERATIONS = 5
+const HOLD_RELEASE_PX = 8
+const OVERLAY_MODIFIERS = [restrictToWindowEdges]
 
-export function Dashboard({ groups, groupId, language, switchError, onSwitchGroup, onOpenOperations, onOpenBudgets, onOpenDebts, onAddIncome, onSelectOperation, onAsk, onEditBalance, onOpenAccounts, onTransfer, onMoveOperation, onDeleteOperation, refreshPulse = 0 }: {
+export function Dashboard({ groups, groupId, language, switchError, onSwitchGroup, onOpenOperations, onOpenBudgets, onOpenDebts, onAddIncome, onSelectOperation, onAsk, onEditBalance, onOpenAccounts, onTransfer, onMoveOperation, onPickAccount, onOperationMenu, onDeleteOperation, refreshPulse = 0 }: {
   groups: Group[]
   groupId: string
   language: string
@@ -49,6 +52,8 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
   onOpenAccounts: (bank: string | null) => void
   onTransfer: (fromAccountId: string, toAccountId: string) => void
   onMoveOperation: (operation: Operation, account: Account) => void
+  onPickAccount: (operation: Operation) => void
+  onOperationMenu: (operation: Operation) => void
   onDeleteOperation: (operation: Operation) => void
   refreshPulse?: number
 }) {
@@ -60,8 +65,8 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
   const overview = accounts.state.status === 'ready' ? accounts.state.data : null
   const banks = overview ? banksOf(overview.accounts) : []
   const [activeSlide, setActiveSlide] = useState(0)
-  const [pickingFor, setPickingFor] = useState<Operation | null>(null)
   const [dragging, setDragging] = useState<HomeDrag | null>(null)
+  const [overBank, setOverBank] = useState<string | null>(null)
   const sensors = useHoldSensors()
   const activeBank = activeSlide > 0 ? banks[activeSlide - 1] ?? null : null
   const view = useBankView(groupId, activeBank ? bankIds(activeBank) : null)
@@ -80,10 +85,19 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
     if (account && account.id !== operation.accountId) onMoveOperation(operation, account)
   }
 
-  const dropped = ({ active, over }: DragEndEvent) => {
+  const endDrag = () => {
     setDragging(null)
+    setOverBank(null)
+  }
+
+  const dropped = ({ active, over, delta }: DragEndEvent) => {
+    endDrag()
     const drag = active.data.current as HomeDrag | undefined
     const target = (over?.data.current as BankDrop | undefined)?.bank
+    if (drag?.kind === 'operation' && !target && Math.hypot(delta.x, delta.y) < HOLD_RELEASE_PX) {
+      onOperationMenu(drag.operation)
+      return
+    }
     if (!drag || !target) return
     if (drag.kind === 'operation') moveTo(drag.operation, target)
     else if (drag.bank !== target) transferBetween(drag.bank, target)
@@ -93,11 +107,11 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
     const drag = active.data.current as HomeDrag | undefined
     liftFeedback()
     setDragging(drag ?? null)
-    if (drag?.kind === 'operation') scrollToTop()
+    if (drag?.kind === 'bank') scrollToTop()
   }
 
   return (
-    <DndContext sensors={sensors} measuring={DND_MEASURING} onDragStart={lifted} onDragEnd={dropped} onDragCancel={() => setDragging(null)}>
+    <DndContext sensors={sensors} measuring={DND_MEASURING} onDragStart={lifted} onDragOver={({ over }) => setOverBank((over?.data.current as BankDrop | undefined)?.bank ?? null)} onDragEnd={dropped} onDragCancel={endDrag}>
     <div className={cn(HOME, amounts.hidden && HIDDEN_AMOUNTS, dragging && DRAGGING)}>
       {refreshPulse > 0 && <span key={refreshPulse} className="glass pointer-events-none top-[calc(var(--inset-top,0px)+0.75rem)] left-1/2 z-30 -ml-5 grid size-10 animate-[home-refresh_1s_ease-out_both] place-items-center rounded-full text-accent motion-reduce:[animation-name:home-refresh-fade] [&_svg]:animate-[home-refresh-spin_0.8s_linear_1] motion-reduce:[&_svg]:animate-none" role="status" aria-label={strings.refreshing}><RefreshIcon /></span>}
       <header className="flex items-center gap-2">
@@ -140,22 +154,16 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
           {ready.summary.operationCount >= ASK_HINT_OPERATIONS && <ScreenTour hint="ASK" />}
           <HomeBudgets groupId={groupId} language={language} onOpenAll={onOpenBudgets} onAsk={onAsk} />
           <HomeRecent operations={(view?.operations ?? ready.operations).items} accountNames={accountNames} currency={ready.balance.currency} language={language} onOpenOperations={onOpenOperations} onSelectOperation={onSelectOperation} draggable={banks.length > 0}
-            onPickAccount={banks.length > 0 ? setPickingFor : undefined} onDelete={onDeleteOperation} />
+            onPickAccount={banks.length > 0 ? onPickAccount : undefined} onDelete={onDeleteOperation} />
         </>
       )}
-      {pickingFor && overview && ready && (
-        <AccountPickerSheet title={strings.accountPickTitle} accounts={overview.accounts} selectedId={pickingFor.accountId ?? null} currency={ready.balance.currency} language={language}
-          onPick={(account) => {
-            setPickingFor(null)
-            if (account.id !== pickingFor.accountId) onMoveOperation(pickingFor, account)
-          }}
-          onClose={() => setPickingFor(null)} />
-      )}
+      {dragging?.kind === 'operation' && ready && banks.length > 0 && <AccountDock banks={banks} operation={dragging.operation} currency={ready.balance.currency} language={language} />}
     </div>
-    <DragOverlay dropAnimation={DROP_ANIMATION}>
+    <DragOverlay dropAnimation={DROP_ANIMATION} modifiers={OVERLAY_MODIFIERS}>
       {dragging?.kind === 'operation' && ready && (
-        <div className={cn('glass', ROW_LAYOUT, 'cursor-grabbing rounded-[1.25rem] px-3.5 shadow-[inset_0_1px_0_var(--glass-rim),0_22px_48px_var(--glass-shade)] [transform:scale(1.03)_rotate(-1.5deg)]')}>
-          <OperationRowBody operation={dragging.operation} subtitle={dragging.subtitle} currency={ready.balance.currency} language={language} />
+        <div className={cn('glass', ROW_LAYOUT, 'w-full cursor-grabbing rounded-[1.25rem] px-3.5 shadow-[inset_0_1px_0_var(--glass-rim),0_22px_48px_var(--glass-shade)] [transform:scale(1.03)_rotate(-1.5deg)] [transition:width_0.35s_var(--liquid-settle)]', overBank && 'ml-auto w-64 [&_[data-slot=glass-icon]~span_span:last-child]:hidden')}>
+          <OperationRowBody operation={dragging.operation} subtitle={dragging.subtitle} currency={ready.balance.currency} language={language}
+            trailing={overBank && <span className="text-sm font-action whitespace-nowrap text-accent">{strings.moveTarget(overBank)}</span>} />
         </div>
       )}
       {dragging?.kind === 'bank' && ready && <CarouselCardGhost name={dragging.bank} tint={dragging.tint} balance={dragging.balance} currency={ready.balance.currency} language={language} />}

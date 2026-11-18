@@ -11,3 +11,5 @@ export interface BankDrop {
 export const operationDragId = (operationId: string) => `op:${operationId}`
 
 export const bankDragId = (bank: string) => `bank:${bank}`
+
+export const dockDropId = (bank: string) => `dock:${bank}`
