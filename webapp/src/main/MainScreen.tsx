@@ -1,13 +1,11 @@
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { GROUPS_CACHE_KEY } from '../api/cacheKeys'
-import { serverMessage } from '../api/client'
 import { RefreshEpoch } from '../api/refreshEpoch'
 import type { AnswerLink, AppHint, Group, Me, Operation } from '../api/types'
 import { useAsync } from '../api/useAsync'
 import { AskTopicsSheet } from '../ask/AskTopicsSheet'
 import { Dashboard } from '../dashboard/Dashboard'
-import { activateGroup, fetchGroups } from '../groups/groupsApi'
-import type { GroupActions } from '../groups/GroupsScreen'
+import { fetchGroups } from '../groups/groupsApi'
 import { useDeviceTimezone } from '../me/useDeviceTimezone'
 import { BalanceSheet } from '../more/BalanceSheet'
 import { HintsProvider } from '../onboarding/Hint'
@@ -22,7 +20,6 @@ import type { OperationActions } from '../operations/operationActions'
 import { startRepeating } from '../recurring/repeatOperation'
 import { strings } from '../strings'
 import { cn } from '../ui/cn'
-import { lazyNamed } from '../ui/lazyNamed'
 import { LoadError } from '../ui/LoadError'
 import { ManualFab } from '../ui/ManualFab'
 import { scrollToTop, withMotion } from '../ui/motion'
@@ -36,9 +33,9 @@ import { launchImportToken, launchMonth, launchScreen } from './launchScreen'
 import { reportLaunchSource } from './launchSourceReport'
 import { launchOverlay, launchTab } from './launchState'
 import type { Navigation, Overlay, SecondaryTab, Workspace } from './mainTypes'
-import { OperationOverlay } from './OperationOverlay'
-import { SectionScreen } from './SectionScreen'
+import { type OverlayRoutes, OverlayScreens } from './OverlayScreens'
 import { TabContent, TabPanel } from './TabContent'
+import { useGroupList } from './useGroupList'
 import { useOperationMutations } from './useOperationMutations'
 import { SCREEN, WITH_TAB_BAR } from '../ui/styles'
 
@@ -51,10 +48,6 @@ const WELCOME_COVERS: AppHint[] = ['WELCOME', 'ASK']
 const OVERLAY_SKELETON_ROWS = 3
 
 const MONTHLY = { unit: 'MONTH', interval: 1 } as const
-
-const AccountsScreen = lazyNamed(() => import('../accounts/AccountsScreen'), 'AccountsScreen')
-const TransferScreen = lazyNamed(() => import('../accounts/TransferScreen'), 'TransferScreen')
-const VoiceFlow = lazyNamed(() => import('../voice/VoiceFlow'), 'VoiceFlow')
 
 export function MainScreen({ me, activeGroupId, onMeChanged }: { me: Me; activeGroupId: string; onMeChanged: (me: Me) => void }) {
   const groups = useAsync(fetchGroups, GROUPS_CACHE_KEY)
@@ -77,12 +70,11 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
   initialGroupId: string
   onMeChanged: (me: Me) => void
 }) {
-  const [groups, setGroups] = useState(initialGroups)
-  const [groupId, setGroupId] = useState(initialGroupId)
-  const [switchError, setSwitchError] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>(launchTab)
   const [overlay, setOverlay] = useState<Overlay | null>(launchOverlay)
   const [version, setVersion] = useState(0)
+  const refresh = () => setVersion((value) => value + 1)
+  const { groups, groupId, group, switchError, actions, switchTo } = useGroupList(initialGroups, initialGroupId, refresh)
   const [epoch, setEpoch] = useState(0)
   const [homePulse, setHomePulse] = useState(0)
   const [questionsOpen, setQuestionsOpen] = useState(() => launchScreen() === 'ask')
@@ -96,8 +88,6 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
   const [welcomeOpen, setWelcomeOpen] = useState(() => !hints.isSeen('WELCOME') && launchScreen() === null)
   const toast = useToast()
   useEffect(() => reportLaunchSource(), [])
-  const group = groups.find((candidate) => candidate.id === groupId)
-  const refresh = () => setVersion((value) => value + 1)
   const summary = (operation: Operation) => group ? operationSummary(operation, group.currency, me.language) : undefined
   const open = (next: Overlay) => withMotion('forward', () => setOverlay(next))
   const goBack = (next: Overlay | null, after?: () => void) => withMotion('back', () => {
@@ -114,39 +104,6 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
       return
     }
     withMotion('fade', () => setTab(next))
-  }
-
-  const activate = async (target: Group): Promise<boolean> => {
-    setSwitchError(null)
-    try {
-      await activateGroup(target.id)
-      setGroupId(target.id)
-      setGroups((list) => list.map((candidate) => ({ ...candidate, isActive: candidate.id === target.id })))
-      return true
-    } catch (error) {
-      setSwitchError(serverMessage(error) ?? strings.groupSwitchFailed)
-      return false
-    }
-  }
-
-  const actions: GroupActions = {
-    created: (created) => {
-      setGroups((list) => [...list.map((candidate) => ({ ...candidate, isActive: false })), { ...created, isActive: true }])
-      setGroupId(created.id)
-      refresh()
-    },
-    updated: (updated) => {
-      setGroups((list) => list.map((candidate) => (candidate.id === updated.id ? { ...updated, isActive: candidate.isActive } : candidate)))
-      refresh()
-    },
-    deleted: (deleted) => {
-      const remaining = groups.filter((candidate) => candidate.id !== deleted.id)
-      setGroups(remaining)
-      const fallback = remaining.find((candidate) => candidate.type === 'PERSONAL') ?? remaining[0]
-      if (deleted.id === groupId && fallback) void activate(fallback)
-      refresh()
-    },
-    activate,
   }
 
   const navigation: Navigation = {
@@ -228,89 +185,27 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
     toast.show({ title: strings.balanceSavedToast, detail: next.name })
   }
 
+  const closeImport = (showOperations: boolean) => {
+    setImportToken(null)
+    if (!showOperations) {
+      closeSection()
+      return
+    }
+    goBack(null, () => {
+      refresh()
+      setTab('operations')
+    })
+  }
+
+  const routes: OverlayRoutes = { open, goBack, close: closeSection, refresh, notify: toast.show, recorded, saved, deleted, balanceChanged, openLink, closeImport }
+
   const workspace: Workspace | null = group ? { me, group, groups, actions, notify: toast.show, onMeChanged } : null
 
   return (
     <RefreshEpoch.Provider value={epoch}>
       <main className={cn(SCREEN, ENTRY_SCREEN, !overlay && WITH_TAB_BAR)} data-screen>
         <Suspense fallback={<SkeletonRows count={OVERLAY_SKELETON_ROWS} />}>
-        {overlay?.kind === 'section' && workspace && (
-          <SectionScreen
-            key={overlay.section}
-            section={overlay.section}
-            workspace={workspace}
-            importToken={importToken}
-            onBack={() => {
-              setImportToken(null)
-              closeSection()
-            }}
-            onRecord={(currency, amount) => open({ kind: 'form', operation: null, currency, amount })}
-            onOpenOperations={() => goBack(null, () => {
-              setImportToken(null)
-              refresh()
-              setTab('operations')
-            })}
-          />
-        )}
-        {overlay?.kind === 'voice' && group && (
-          <VoiceFlow
-            me={me}
-            group={group}
-            onClose={closeSection}
-            onManual={() => navigation.addOperation()}
-            onSaved={recorded}
-            onLoanSaved={(title, detail) => {
-              goBack(null, refresh)
-              toast.show({ title, detail })
-            }}
-            onTransfer={(transfer) => open({ kind: 'transfer', fromAccountId: transfer.fromAccountId, toAccountId: transfer.toAccountId, amount: transfer.amount ?? '', back: null })}
-            onOpenLink={openLink}
-          />
-        )}
-        {overlay?.kind === 'accounts' && group && (
-          <AccountsScreen
-            group={group}
-            userId={me.userId}
-            language={me.language}
-            initialBank={overlay.bank}
-            navigation={{
-              onBack: closeSection,
-              onTransfer: (fromAccountId, toAccountId) => open({ kind: 'transfer', fromAccountId, toAccountId, amount: '', back: overlay }),
-              onChanged: (title) => toast.show({ title }),
-              onRecord: ({ accountId, amount, type }) => open({ kind: 'form', operation: null, type, amount, accountId }),
-            }}
-          />
-        )}
-        {overlay?.kind === 'transfer' && group && (
-          <TransferScreen
-            group={group}
-            userId={me.userId}
-            language={me.language}
-            initialFromId={overlay.fromAccountId}
-            initialToId={overlay.toAccountId ?? null}
-            initialAmount={overlay.amount}
-            onBack={() => goBack(overlay.back)}
-            onExit={() => goBack({ kind: 'form', operation: null, amount: overlay.amount })}
-            onDone={(detail) => {
-              goBack(overlay.back, refresh)
-              toast.show({ title: strings.accountTransferDone, detail })
-            }}
-          />
-        )}
-        {overlay && (overlay.kind === 'form' || overlay.kind === 'detail') && group && (
-          <OperationOverlay
-            overlay={overlay}
-            group={group}
-            me={me}
-            onClose={() => goBack(null)}
-            onEdit={(operation) => open({ kind: 'form', operation })}
-            onBackToDetail={(operation) => goBack({ kind: 'detail', operation })}
-            onSaved={saved}
-            onDeleted={deleted}
-            onBalanceChanged={balanceChanged}
-            onTransfer={(fromAccountId, amount) => open({ kind: 'transfer', fromAccountId, amount, back: null })}
-          />
-        )}
+          {overlay && workspace && <OverlayScreens overlay={overlay} me={me} group={workspace.group} workspace={workspace} importToken={importToken} routes={routes} />}
         </Suspense>
         <div className="contents" style={overlay ? { display: 'none' } : undefined}>
           <TabPanel active={tab === 'home' || !workspace} hintsVisible={!overlay && !welcomeOpen}>
@@ -320,10 +215,7 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
               groupId={groupId}
               language={me.language}
               switchError={switchError}
-              onSwitchGroup={(nextGroupId) => {
-                const target = groups.find((candidate) => candidate.id === nextGroupId)
-                if (target) void activate(target)
-              }}
+              onSwitchGroup={switchTo}
               onOpenOperations={() => switchTab('operations')}
               onOpenBudgets={() => navigation.openSection('categories')}
               onOpenDebts={() => navigation.openSection('debts')}

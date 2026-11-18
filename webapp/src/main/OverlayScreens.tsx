@@ -1,0 +1,114 @@
+import type { AnswerLink, Group, Me, Operation } from '../api/types'
+import type { SaveResult } from '../operation/OperationForm'
+import { strings } from '../strings'
+import { lazyNamed } from '../ui/lazyNamed'
+import type { Notify } from '../ui/useToast'
+import type { Overlay, Workspace } from './mainTypes'
+import { OperationOverlay } from './OperationOverlay'
+import { SectionScreen } from './SectionScreen'
+
+const AccountsScreen = lazyNamed(() => import('../accounts/AccountsScreen'), 'AccountsScreen')
+const TransferScreen = lazyNamed(() => import('../accounts/TransferScreen'), 'TransferScreen')
+const VoiceFlow = lazyNamed(() => import('../voice/VoiceFlow'), 'VoiceFlow')
+
+export interface OverlayRoutes {
+  open: (next: Overlay) => void
+  goBack: (next: Overlay | null, after?: () => void) => void
+  close: () => void
+  refresh: () => void
+  notify: Notify
+  recorded: (operations: Operation[], note?: string) => void
+  saved: (result: SaveResult) => void
+  deleted: (operation: Operation) => void
+  balanceChanged: (group: Group) => void
+  openLink: (link: AnswerLink) => void
+  closeImport: (showOperations: boolean) => void
+}
+
+export function OverlayScreens({ overlay, me, group, workspace, importToken, routes }: {
+  overlay: Overlay
+  me: Me
+  group: Group
+  workspace: Workspace
+  importToken: string | null
+  routes: OverlayRoutes
+}) {
+  const { open, goBack, close, refresh, notify } = routes
+  switch (overlay.kind) {
+    case 'section':
+      return (
+        <SectionScreen
+          key={overlay.section}
+          section={overlay.section}
+          workspace={workspace}
+          importToken={importToken}
+          onBack={() => routes.closeImport(false)}
+          onRecord={(currency, amount) => open({ kind: 'form', operation: null, currency, amount })}
+          onOpenOperations={() => routes.closeImport(true)}
+        />
+      )
+    case 'voice':
+      return (
+        <VoiceFlow
+          me={me}
+          group={group}
+          onClose={close}
+          onManual={() => open({ kind: 'form', operation: null })}
+          onSaved={routes.recorded}
+          onLoanSaved={(title, detail) => {
+            goBack(null, refresh)
+            notify({ title, detail })
+          }}
+          onTransfer={(transfer) => open({ kind: 'transfer', fromAccountId: transfer.fromAccountId, toAccountId: transfer.toAccountId, amount: transfer.amount ?? '', back: null })}
+          onOpenLink={routes.openLink}
+        />
+      )
+    case 'accounts':
+      return (
+        <AccountsScreen
+          group={group}
+          userId={me.userId}
+          language={me.language}
+          initialBank={overlay.bank}
+          navigation={{
+            onBack: close,
+            onTransfer: (fromAccountId, toAccountId) => open({ kind: 'transfer', fromAccountId, toAccountId, amount: '', back: overlay }),
+            onChanged: (title) => notify({ title }),
+            onRecord: ({ accountId, amount, type }) => open({ kind: 'form', operation: null, type, amount, accountId }),
+          }}
+        />
+      )
+    case 'transfer':
+      return (
+        <TransferScreen
+          group={group}
+          userId={me.userId}
+          language={me.language}
+          initialFromId={overlay.fromAccountId}
+          initialToId={overlay.toAccountId ?? null}
+          initialAmount={overlay.amount}
+          onBack={() => goBack(overlay.back)}
+          onExit={() => goBack({ kind: 'form', operation: null, amount: overlay.amount })}
+          onDone={(detail) => {
+            goBack(overlay.back, refresh)
+            notify({ title: strings.accountTransferDone, detail })
+          }}
+        />
+      )
+    default:
+      return (
+        <OperationOverlay
+          overlay={overlay}
+          group={group}
+          me={me}
+          onClose={() => goBack(null)}
+          onEdit={(operation) => open({ kind: 'form', operation })}
+          onBackToDetail={(operation) => goBack({ kind: 'detail', operation })}
+          onSaved={routes.saved}
+          onDeleted={routes.deleted}
+          onBalanceChanged={routes.balanceChanged}
+          onTransfer={(fromAccountId, amount) => open({ kind: 'transfer', fromAccountId, amount, back: null })}
+        />
+      )
+  }
+}

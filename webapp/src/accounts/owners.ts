@@ -58,3 +58,7 @@ export function ownerName(owners: Owners, ownerId: OwnerId): string {
 export function ownerOrder(owners: Owners): OwnerId[] {
   return [owners.userId, ...others(owners).map((member) => member.userId), null]
 }
+
+export const ALL_OWNERS = 'all'
+
+export type OwnerFilter = OwnerId | typeof ALL_OWNERS

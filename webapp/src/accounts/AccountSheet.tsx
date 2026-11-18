@@ -1,11 +1,11 @@
 import { type CSSProperties, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { motion } from 'motion/react'
 import type { Account, AccountColor, AccountKind, AccountsOverview, Currency } from '../api/types'
 import { formatMoney } from '../format'
 import { LIQUID_SPRING, useLiquidKick } from '../ui/liquid'
 import { strings } from '../strings'
 import { Button } from '../ui/Button'
-import { CheckIcon, ChevronRightIcon, PlusIcon } from '../ui/icons'
+import { PlusIcon } from '../ui/icons'
 import { NameField } from '../ui/NameField'
 import { Sheet } from '../ui/Sheet'
 import { useSubmit } from '../ui/useSubmit'
@@ -13,21 +13,15 @@ import { AccountIcon } from './AccountIcon'
 import { ACCOUNT_KINDS, type Bank, isCashBank, kindShape, PALETTE, type PresetBank, tintOf } from './accountLook'
 import { type AccountInput, createAccount, deleteAccount, updateAccount } from './accountsApi'
 import { AmountScreen } from './AmountScreen'
-import { OwnerAvatars } from './OwnerAvatars'
-import { type OwnerId, ownerName, ownerOrder, type Owners } from './owners'
+import { type OwnerId, type Owners } from './owners'
 import { cn } from '../ui/cn'
-import { AccountGlows } from './AccountGlows'
-import { CARD_TEXT_SHADOW, RING } from './accountStyles'
+import { BANK_ADD, RING } from './accountStyles'
 import { FIELD_LABEL, TEXT_FIELD } from '../ui/fieldStyles'
-import { AMOUNT, CAPTION, ERROR_TEXT, SHEET_TITLE } from '../ui/textStyles'
-
-const BANK_SHAPE = 'relative flex h-[84px] min-w-0 flex-[1_0_84px] flex-col justify-end gap-px overflow-hidden rounded-[20px] px-3 py-2.5 text-left'
-const BANK_PRESET = cn(BANK_SHAPE, 'border-0 bg-transparent bg-[linear-gradient(150deg,color-mix(in_srgb,var(--t)_70%,transparent),color-mix(in_srgb,var(--t)_38%,transparent))] text-(--acc-card-text) shadow-[inset_0_1px_0_rgba(255,255,255,0.7),inset_0_-1px_1px_rgba(255,255,255,0.2),0_10px_24px_var(--glass-shade)] [-webkit-backdrop-filter:blur(20px)_saturate(1.6)] [backdrop-filter:blur(20px)_saturate(1.6)]')
-const BANK_ADD = cn(BANK_SHAPE, 'flex-[0_0_64px] items-center justify-center gap-1 border-[1.5px] border-dashed border-[color-mix(in_srgb,var(--muted)_60%,transparent)] bg-transparent text-xs font-semibold text-muted')
+import { CAPTION, ERROR_TEXT, SHEET_TITLE } from '../ui/textStyles'
+import { BankChoice, AmountRow, OwnerChoice } from './AccountSheetParts'
 
 const MAX_NAME_LENGTH = 30
 const DEFAULT_COLOR: AccountColor = 'GREEN'
-const TICK_SPRING = { type: 'spring', stiffness: 600, damping: 22 } as const
 
 type AmountField = 'balance' | 'limit'
 
@@ -165,46 +159,3 @@ export function AccountSheet({ groupId, banks, owners, account, initialBank, cur
   )
 }
 
-function BankChoice({ preset, count, selected, onPick }: { preset: PresetBank; count: number; selected: boolean; onPick: () => void }) {
-  const cash = isCashBank(preset.bank)
-  return (
-    <button type="button" className={cn(BANK_PRESET, selected && 'shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_0_0_2px_var(--bg),0_0_0_4px_var(--accent),0_10px_22px_var(--glass-accent-glow)]')} aria-pressed={selected} style={{ '--t': tintOf(preset.color) } as CSSProperties} onClick={onPick}>
-      <AccountGlows place="bank" />
-      <AccountIcon shape={cash ? 'cash' : 'card'} tint={tintOf(preset.color)} size="mini" onCard />
-      <AnimatePresence>
-        {selected && (
-          <motion.span key="tick" className="absolute top-2 right-2 grid size-5 place-items-center rounded-[10px] bg-white text-accent" aria-hidden="true" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={TICK_SPRING}><CheckIcon /></motion.span>
-        )}
-      </AnimatePresence>
-      <b className={cn('relative truncate text-md font-semibold', CARD_TEXT_SHADOW)}>{preset.bank}</b>
-      <small className="relative text-[0.6875rem] opacity-88">{count > 0 ? strings.accountsCount(count) : cash ? strings.accountCashNote : strings.accountKind('CARD')}</small>
-    </button>
-  )
-}
-
-function AmountRow({ label, value, onClick }: { label: string; value: string; onClick: () => void }) {
-  return (
-    <button type="button" className="glass pressable flex min-h-[52px] items-center justify-between rounded-[18px] px-4 text-lg text-muted" onClick={onClick}>
-      <span>{label}</span>
-      <b className={cn(AMOUNT, 'flex items-center gap-1.5 text-[1.1875rem] text-text')}>{value}<ChevronRightIcon /></b>
-    </button>
-  )
-}
-
-function OwnerChoice({ owners, value, onChange }: { owners: Owners; value: OwnerId; onChange: (ownerId: OwnerId) => void }) {
-  const kick = useLiquidKick(value)
-  return (
-    <>
-      <span className={FIELD_LABEL}>{strings.accountOwnerLabel}</span>
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={strings.accountOwnerLabel}>
-        {ownerOrder(owners).map((ownerId) => (
-          <button key={String(ownerId)} type="button" role="radio" aria-checked={value === ownerId} className={cn('glass pressable relative flex min-h-touch flex-none items-center gap-2 rounded-[22px] py-0 pr-4 pl-2 text-lg font-semibold text-muted', value === ownerId && 'text-text')} onClick={() => onChange(ownerId)}>
-            {value === ownerId && <motion.span layoutId="acc-owner-ring" className={cn(RING, kick)} transition={LIQUID_SPRING} />}
-            <OwnerAvatars owners={owners} ownerIds={[ownerId]} />
-            {ownerId === owners.userId ? strings.accountOwnerMine : ownerId === null ? strings.accountOwnerShared : ownerName(owners, ownerId)}
-          </button>
-        ))}
-      </div>
-    </>
-  )
-}

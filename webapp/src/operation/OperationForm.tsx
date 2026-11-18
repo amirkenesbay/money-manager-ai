@@ -1,23 +1,18 @@
 import { type CSSProperties, useState } from 'react'
 import { tourTarget } from '../onboarding/tourTarget'
 import { ScreenTour } from '../onboarding/ScreenTour'
-import { serverMessage } from '../api/client'
 import type { Category, CategoryType, Currency, Group, Operation, RecurrenceUnit } from '../api/types'
 import { useCategories } from '../categories/useCategories'
 import { formatMoney, toIsoDate } from '../format'
-import { createOperation, type OperationInput, replaceOperation } from '../operations/operationsApi'
+import { type OperationInput } from '../operations/operationsApi'
 import { strings } from '../strings'
-import { notifyOutcome } from '../telegram/haptics'
 import { BottomBar } from '../ui/BottomBar'
 import { Button } from '../ui/Button'
 import { LoadError } from '../ui/LoadError'
 import { ScreenHeader } from '../ui/ScreenHeader'
-import { Segmented } from '../ui/Segmented'
 import { useConfirmClosing } from '../ui/useConfirmClosing'
-import { useShake } from '../ui/useShake'
 import { HoldButton } from '../ui/HoldButton'
 import { SkeletonRows } from '../ui/Skeleton'
-import { PencilIcon, SwapIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
 import { HUGE_AMOUNT } from './amount'
 import { AmountPad } from './AmountPad'
@@ -27,32 +22,30 @@ import { BalanceSheet } from '../more/BalanceSheet'
 import { CategoryStrip } from './CategoryStrip'
 import { hasOperator } from './calc'
 import { CalendarSheet } from './CalendarSheet'
-import { dateChipLabel, quickDateOptions } from './dateChip'
+import { quickDateOptions } from './dateChip'
 import { CategorySheet, DateSheet, DetailsSheet } from './FormSheets'
 import { DeleteSheet } from './DeleteSheet'
 import { CurrencyChoices } from '../groups/CurrencyChoices'
 import { rememberCurrency, rememberedRate } from './foreign'
 import { RateSheet } from './RateSheet'
-import { startRepeating } from '../recurring/repeatOperation'
 import { tagsOf, withoutTags, withTags } from '../operations/tags'
 import { ExpenseSplit } from '../debts/ExpenseSplit'
-import { AccountIcon } from '../accounts/AccountIcon'
-import { shapeOf, tintOf } from '../accounts/accountLook'
 import { AccountPickerSheet } from '../accounts/AccountPickerSheet'
 import { type Share, shareOf } from '../debts/share'
-import { Chip } from '../ui/Chip'
-import { BAR_CHIP, ICON_CHIP, ICON_CHIP_ON } from '../ui/chipStyles'
+import { BAR_CHIP } from '../ui/chipStyles'
 import { cn } from '../ui/cn'
-import { BAR_AFTER_ENTRY, ENTRY, ENTRY_BAR, FORM_KEYPAD } from './operationStyles'
+import { BAR_AFTER_ENTRY, ENTRY, FORM_KEYPAD } from './operationStyles'
 import { ConvertedAmount } from './ConvertedAmount'
 import { accountOf } from './formStart'
 import { useEntryAccount } from './useEntryAccount'
 import { useEntryAmount } from './useEntryAmount'
 import { EntryFigure } from './EntryFigure'
+import { QuickDateChip } from './QuickDateChip'
+import { EntryBar } from './EntryBar'
+import { useOperationSave } from './useOperationSave'
 import { FIELD_MESSAGE } from '../ui/fieldStyles'
 import { ERROR_TEXT, SHEET_TITLE } from '../ui/textStyles'
 
-const OPERATION_TYPES: CategoryType[] = ['EXPENSE', 'INCOME']
 const CATEGORY_SKELETON_ROWS = 2
 const ENTRY_RESERVE_VAR = '--entry-reserve'
 const RESERVE_WITH_ONE = '30rem'
@@ -122,11 +115,8 @@ function FormFields({ group, userId, language, operation, initialType, initialCa
   const [sheet, setSheet] = useState<FormSheet | null>(null)
   const [calendarOpen, setCalendarOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState<string | null>(null)
   const [balanceVersion, setBalanceVersion] = useState(0)
-  const [attempted, setAttempted] = useState(false)
-  const amountShake = useShake()
+  const { saving, saveError, attempted, shakeProps, rejectAmount, submit } = useOperationSave({ groupId: group.id, operation, onSaved })
   const { owners, accountList, hasAccounts, accountId, account, chooseAccount } = useEntryAccount({ group, userId, operation, initialBank, initialAccountId })
 
   const typeCategories = categories.filter((category) => category.type === type)
@@ -159,8 +149,7 @@ function FormFields({ group, userId, language, operation, initialType, initialCa
 
   const save = async () => {
     if (typedAmount === null) {
-      setAttempted(true)
-      amountShake.shake()
+      rejectAmount()
       return
     }
     if (amount === null) {
@@ -171,26 +160,10 @@ function FormFields({ group, userId, language, operation, initialType, initialCa
     const split = splitting && share ? { payerId: share.payerId, participantIds: share.participantIds } : {}
     const original = foreign ? { original: { amount: typedAmount, currency } } : {}
     const input: OperationInput = { type, amount, categoryId: selectedCategory.id, operationDate: date, description: withTags(comment, tags), ...accountOf(hasAccounts ? accountId : operation?.accountId ?? null), ...split, ...original }
-    setSaving(true)
-    setSaveError(null)
-    try {
-      const saved = operation ? await replaceOperation(group.id, operation.id, input) : await createOperation(group.id, input)
-      notifyOutcome('success')
-      rememberCurrency(group.id, currency)
-      const note = repeat === null ? undefined : await startRepeating(group.id, saved, { unit: repeat, interval: 1 })
-      onSaved({ operation: saved, created: operation === null, note })
-    } catch (error) {
-      notifyOutcome('error')
-      setSaveError(serverMessage(error) ?? strings.saveFailed)
-      setSaving(false)
-    }
+    await submit(input, repeat, () => rememberCurrency(group.id, currency))
   }
 
-  const dateChip = (className: string) => (
-    <Chip className={className} {...tourTarget('form-date')} aria-label={`${strings.dateLabel}: ${dateChipLabel(date, quickDates, language)}`} onClick={() => setSheet('date')}>
-      {dateChipLabel(date, quickDates, language)}
-    </Chip>
-  )
+  const dateChip = (className: string) => <QuickDateChip date={date} quickDates={quickDates} language={language} className={className} onClick={() => setSheet('date')} />
 
   const pressKey = (key: PadKey) => setAmountText((current) => applyPadKey(current, key))
   const detailsCount = (comment.trim() ? 1 : 0) + tags.length + (repeat ? 1 : 0)
@@ -210,7 +183,7 @@ function FormFields({ group, userId, language, operation, initialType, initialCa
           income={type === 'INCOME'}
           invalid={amountInvalid}
           warning={huge}
-          shake={amountShake.shakeProps}
+          shake={shakeProps}
           onChange={setAmountText}
         />
         {foreign && (
@@ -233,35 +206,18 @@ function FormFields({ group, userId, language, operation, initialType, initialCa
         {splitting && (
           <ExpenseSplit groupId={group.id} splitDefault={group.splitDefault} userId={userId} amount={amount === null ? null : Number(amount)} currency={group.currency} language={language} share={share} onChange={setShare} />
         )}
-        <div className={ENTRY_BAR}>
-          <div className="flex-none" {...tourTarget('form-type')}>
-            <Segmented label={strings.operationTypeLabel} options={OPERATION_TYPES} value={type} optionKey={(option) => option} optionLabel={strings.operationType} onChange={selectType} />
-          </div>
-          {account
-            ? (
-              <Chip className={cn(BAR_CHIP, 'min-w-0 max-w-[8.25rem] flex-[0_1_auto] gap-[0.3125rem] pr-2.5 pl-[0.3125rem]')} aria-label={strings.accountChip(account.name)} onClick={() => setSheet('account')}>
-                <AccountIcon shape={shapeOf(account)} tint={tintOf(account.color)} size="chip" />
-                <span className="truncate">{account.name}</span>
-              </Chip>
-            )
-            : !hasAccounts && dateChip(BAR_CHIP)}
-          <Chip
-            className={cn(ICON_CHIP, 'ml-auto', foreign && ICON_CHIP_ON)}
-            aria-label={`${strings.currencyFieldLabel}: ${currency}`}
-            title={strings.convertToggle}
-            onClick={() => setSheet('currency')}
-          >
-            <SwapIcon />
-          </Chip>
-          <Chip
-            className={cn(ICON_CHIP, detailsCount > 0 && ICON_CHIP_ON)}
-            {...tourTarget('form-repeat')}
-            aria-label={detailsCount > 0 ? strings.moreDetailsCount(detailsCount) : strings.moreDetails}
-            onClick={() => setSheet('details')}
-          >
-            <PencilIcon />
-          </Chip>
-        </div>
+        <EntryBar
+          type={type}
+          account={account}
+          fallback={!hasAccounts && dateChip(BAR_CHIP)}
+          currency={currency}
+          foreign={foreign}
+          detailsCount={detailsCount}
+          onType={selectType}
+          onAccount={() => setSheet('account')}
+          onCurrency={() => setSheet('currency')}
+          onDetails={() => setSheet('details')}
+        />
         {saveError && <p className={ERROR_TEXT} role="alert">{saveError}</p>}
       </div>
 

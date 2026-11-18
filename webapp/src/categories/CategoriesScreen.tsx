@@ -1,12 +1,12 @@
-import { type ReactNode, useState } from 'react'
+import { useState } from 'react'
 import { tourTarget } from '../onboarding/tourTarget'
 import { ScreenTour } from '../onboarding/ScreenTour'
-import type { Budget, Category, CategoryType, Currency, Group, Me } from '../api/types'
+import type { Category, CategoryType, Group, Me } from '../api/types'
 import { strings } from '../strings'
 import { BottomBar } from '../ui/BottomBar'
 import { Button } from '../ui/Button'
 import { EmptyCard } from '../ui/EmptyCard'
-import { ChevronRightIcon, GridIcon, GripIcon } from '../ui/icons'
+import { ChevronRightIcon, GridIcon } from '../ui/icons'
 import { LimitScreen } from '../ui/LimitScreen'
 import { LoadError } from '../ui/LoadError'
 import { ScreenHeader } from '../ui/ScreenHeader'
@@ -19,25 +19,17 @@ import { CATEGORY_TYPES } from './categoryTypes'
 import { useCategories } from './useCategories'
 import { reorderCategories } from './categoriesApi'
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
-import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
+import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { liftFeedback, useHandleSensors } from '../ui/dnd'
 import { selectionTick } from '../telegram/haptics'
 import { serverMessage } from '../api/client'
 import { useBudgets } from '../budgets/useBudgets'
-import { budgetColor } from '../budgets/budgetTone'
-import { Meter } from '../ui/Meter'
-import { formatMoney } from '../format'
 import { cn } from '../ui/cn'
-import { CAPTION } from '../ui/textStyles'
 import { COUNTER_CHIP, ICON_CIRCLE, ROWS, ROW_BUTTON, ROW_MAIN, ROW_TITLE } from '../ui/rowStyles'
+import { CategoryBudget, SortableCategory } from './SortableCategory'
 
 const SORTABLE_ROW = cn(ROW_BUTTON, 'min-w-0 flex-1 in-data-dragging:shadow-glass in-data-dragging:[transform:scale(1.02)]')
-
-const REORDER_ROW = 'flex items-center gap-1'
-
-const REORDER_HANDLE = 'flex size-touch items-center justify-center border-0 bg-transparent text-muted cursor-grab touch-none'
 
 const SKELETON_ROWS = 5
 
@@ -190,26 +182,3 @@ export function CategoriesScreen({ me, group, notify, onBack }: {
   )
 }
 
-function CategoryBudget({ budget, currency, language }: { budget: Budget; currency: Currency; language: string }) {
-  return (
-    <span className="mt-1.5 flex flex-col gap-1">
-      <Meter percent={budget.percent} color={budgetColor(budget.percent)} />
-      <span className={CAPTION}>{strings.budgetSpentOf(formatMoney(budget.spent, currency, language), formatMoney(budget.limit, currency, language))}</span>
-    </span>
-  )
-}
-
-function SortableCategory({ id, handleLabel, children }: { id: string; handleLabel: string; children: ReactNode }) {
-  const { setNodeRef, setActivatorNodeRef, transform, transition, isDragging, attributes, listeners } = useSortable({ id })
-  const style = { transform: CSS.Transform.toString(transform), transition }
-  return (
-    <li ref={setNodeRef} style={style} data-reorder-id={id} data-dragging={isDragging || undefined}>
-      <span className={REORDER_ROW}>
-        {children}
-        <button type="button" ref={setActivatorNodeRef} className={REORDER_HANDLE} aria-label={handleLabel} {...attributes} {...listeners}>
-          <GripIcon />
-        </button>
-      </span>
-    </li>
-  )
-}
