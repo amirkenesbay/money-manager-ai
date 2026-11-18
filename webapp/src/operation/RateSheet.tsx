@@ -1,14 +1,15 @@
-import { type FocusEvent, useState } from 'react'
+import { useState } from 'react'
 import type { Currency } from '../api/types'
 import { currencySymbol } from '../format'
 import { strings } from '../strings'
 import { Button } from '../ui/Button'
 import { Sheet } from '../ui/Sheet'
 import { Switch } from '../ui/Switch'
+import { SwapIcon } from '../ui/icons'
 import { parseAmount } from './amount'
-import { convertAmount, parseRate, rateInputText } from './foreign'
+import { convertAmount, rateInputText, rateText } from './foreign'
 
-const selectAll = (event: FocusEvent<HTMLInputElement>) => event.target.select()
+const RATE_PENDING = '…'
 
 export function RateSheet({ from, to, amount, rate, custom, remembered, language, onDone, onReset, onClose }: {
   from: Currency
@@ -22,22 +23,11 @@ export function RateSheet({ from, to, amount, rate, custom, remembered, language
   onReset: () => void
   onClose: () => void
 }) {
-  const [rateText, setRateText] = useState(rate === null ? '' : rateInputText(rate, language))
   const [totalText, setTotalText] = useState(rate !== null && amount !== null ? rateInputText(Number(convertAmount(amount, rate)), language) : '')
   const [remember, setRemember] = useState(remembered)
-  const typedRate = parseRate(rateText)
-
-  const changeRate = (text: string) => {
-    setRateText(text)
-    const parsed = parseRate(text)
-    if (parsed !== null && amount !== null) setTotalText(rateInputText(Number(convertAmount(amount, parsed)), language))
-  }
-
-  const changeTotal = (text: string) => {
-    setTotalText(text)
-    const parsed = parseAmount(text)
-    if (parsed !== null && amount !== null) setRateText(rateInputText(Number(parsed) / Number(amount), language))
-  }
+  const total = parseAmount(totalText)
+  const typedRate = total !== null && amount !== null && Number(amount) > 0 ? Number(total) / Number(amount) : null
+  const title = strings.rateTitle(currencySymbol(to))
 
   const done = () => {
     onDone(typedRate, remember)
@@ -45,18 +35,26 @@ export function RateSheet({ from, to, amount, rate, custom, remembered, language
   }
 
   return (
-    <Sheet label={strings.rateTitle} onClose={onClose}>
-      <h2 className="sheet-title">{strings.rateTitle}</h2>
-      <label className="rate-line">
-        <span>{`1 ${currencySymbol(from)} =`}</span>
-        <input className="rate-input" inputMode="decimal" autoComplete="off" aria-label={strings.rateTitle} value={rateText} onFocus={selectAll} onChange={(event) => changeRate(event.target.value)} />
-      </label>
-      <label className="rate-line">
-        <span>{strings.rateTotal(currencySymbol(to))}</span>
-        <input className="rate-input" inputMode="decimal" autoComplete="off" aria-label={strings.rateTotal(currencySymbol(to))} disabled={amount === null} value={totalText} onFocus={selectAll} onChange={(event) => changeTotal(event.target.value)} />
-      </label>
+    <Sheet label={title} onClose={onClose}>
+      <h2 className="sheet-title">{title}</h2>
+      <input
+        className="amount min-h-14 rounded-[1.125rem] border-0 bg-glass px-4 text-[1.75rem] text-text caret-accent shadow-[var(--glass-well),0_0_0_2px_var(--accent)] outline-none placeholder:font-text placeholder:text-[1.0625rem] placeholder:font-body placeholder:text-muted disabled:opacity-50"
+        inputMode="decimal"
+        autoComplete="off"
+        autoFocus
+        aria-label={strings.rateTotal(currencySymbol(to))}
+        placeholder={strings.rateTotal(currencySymbol(to))}
+        disabled={amount === null}
+        value={totalText}
+        onChange={(event) => setTotalText(event.target.value)}
+      />
+      <p className="m-0 flex min-h-13 items-center gap-2.5 rounded-[1.125rem] bg-[color-mix(in_srgb,var(--accent)_16%,var(--glass-fill))] px-4 text-sm text-muted shadow-[inset_0_1px_0_var(--glass-rim),inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_35%,transparent)] [&>svg]:size-[1.125rem] [&>svg]:flex-none [&>svg]:text-accent" role="status">
+        <SwapIcon />
+        <span className="flex-1">{strings.rateResult}</span>
+        <b className="amount text-[1.0625rem] font-action text-accent">{typedRate === null ? `1 ${currencySymbol(from)} = ${RATE_PENDING} ${currencySymbol(to)}` : rateText(typedRate, from, to, language)}</b>
+      </p>
       {custom && <button type="button" className="link-button" onClick={() => { onReset(); onClose() }}>{strings.rateReset}</button>}
-      <div className="rate-remember">
+      <div className="flex items-center justify-between gap-4 py-3">
         <span>{strings.rateRemember(currencySymbol(from))}</span>
         <Switch checked={remember} label={strings.rateRemember(currencySymbol(from))} onChange={setRemember} />
       </div>

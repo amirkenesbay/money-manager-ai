@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { asRendered } from '../test/text'
-import { convertAmount, lastCurrency, parseRate, rateText, rememberCurrency, rememberedRate, rememberRate } from './foreign'
+import { convertAmount, lastCurrency, rateText, rememberCurrency, rememberedRate, rememberRate } from './foreign'
 
 describe('foreign amounts', () => {
   it('converts to cents', () => {
@@ -11,12 +11,6 @@ describe('foreign amounts', () => {
   it('names the rate from the dearer currency', () => {
     expect(rateText(521.6, 'EUR', 'KZT', 'ru')).toBe(asRendered('1 € = 521,6 ₸'))
     expect(rateText(0.038, 'UZS', 'KZT', 'ru')).toBe(asRendered('1 ₸ = 26,32 сўм'))
-  })
-
-  it('reads a typed rate with a comma and many digits', () => {
-    expect(parseRate('0,0381')).toBe(0.0381)
-    expect(parseRate('0')).toBeNull()
-    expect(parseRate('abc')).toBeNull()
   })
 
   it('remembers the currency and rate per group', () => {

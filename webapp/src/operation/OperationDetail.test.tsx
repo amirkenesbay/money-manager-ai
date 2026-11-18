@@ -24,7 +24,7 @@ describe('OperationDetail', () => {
 
     expect(screen.getByText('Магнум')).toBeInTheDocument()
     expect(screen.getByText('Амир')).toBeInTheDocument()
-    expect(screen.getByText(`${strings.operationType('EXPENSE')} · Продукты`)).toBeInTheDocument()
+    expect(screen.getByText('Продукты', { selector: 'section > span' })).toBeInTheDocument()
   })
 
   it('opens editing', async () => {

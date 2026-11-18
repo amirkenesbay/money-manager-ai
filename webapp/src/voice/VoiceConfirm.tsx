@@ -9,6 +9,7 @@ import { originalText } from '../operation/foreign'
 import { parseAmount } from '../operation/amount'
 import { CalendarSheet } from '../operation/CalendarSheet'
 import { strings } from '../strings'
+import { GlassIcon } from '../ui/GlassIcon'
 import { BottomBar } from '../ui/BottomBar'
 import { Button } from '../ui/Button'
 import { ScreenHeader } from '../ui/ScreenHeader'
@@ -19,6 +20,9 @@ import { type Draft, draftReady, repeatedKeys, saveDraft, withCategory, withType
 import { repeatChoiceLabel, REPEAT_CHOICES } from '../recurring/recurrence'
 import { startRepeating } from '../recurring/repeatOperation'
 import { MAX_COMMENT_LENGTH } from '../operation/limits'
+import { cn } from '../ui/cn'
+import { DRAFT_AMOUNT, DRAFT_CARD } from './voiceStyles'
+import { DETAIL_FIELD, DETAIL_FIELDS, TILE, TILE_ICON, TILE_NAME, TILES } from '../operation/operationStyles'
 
 type Field = 'amount' | 'category' | 'date' | 'comment'
 
@@ -65,7 +69,7 @@ export function VoiceConfirm({ group, userId, language, initialDrafts, onSayAgai
   return (
     <>
       <ScreenHeader title={drafts.length > 1 ? strings.confirmManyTitle : strings.confirmOneTitle} onBack={onClose} />
-      <ul className="draft-list">
+      <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
         {drafts.map((draft) => (
           <li key={draft.key}>
             <DraftCard
@@ -141,9 +145,9 @@ function DraftCard({ draft, group, userId, language, removable, repeated, onChan
   const income = draft.type === 'INCOME'
   const category = draft.categoryName ? `${draft.categoryIcon ?? ''} ${draft.categoryName}`.trim() : strings.pickCategory
   return (
-    <section className="card draft-card">
-      <span className="draft-head">
-        <button type="button" className={`amount draft-amount ${income ? 'income' : ''}`} onClick={() => onEdit('amount')}>
+    <section className={DRAFT_CARD}>
+      <span className="flex items-center justify-between gap-3">
+        <button type="button" className={cn(DRAFT_AMOUNT, income && 'text-accent')} onClick={() => onEdit('amount')}>
           {formatSignedMoney(draft.type, draft.amount, group.currency, language)}
           {draft.original && <span className="row-original">{originalText(draft, language)}</span>}
         </button>
@@ -151,7 +155,7 @@ function DraftCard({ draft, group, userId, language, removable, repeated, onChan
       </span>
       {repeated && <p className="field-message warning" role="status">{strings.repeatedDraft}</p>}
       <Segmented label={strings.operationTypeLabel} options={CATEGORY_TYPES} value={draft.type} optionKey={(type) => type} optionLabel={strings.operationType} onChange={(type) => onChange(withType(draft, type))} />
-      <dl className="detail-fields draft-fields">
+      <dl className={DETAIL_FIELDS}>
         <FieldRow label={strings.categoryLabel} value={category} warning={!draftReady(draft) && draft.categoryId === null && !draft.isNewCategory} badge={draft.isNewCategory ? strings.newCategoryBadge : undefined} onClick={() => onEdit('category')} />
         <FieldRow label={strings.dateLabel} value={formatDayLabel(draft.operationDate, new Date(), language)} onClick={() => onEdit('date')} />
         <FieldRow label={strings.commentLabel} value={draft.description ?? strings.noComment} onClick={() => onEdit('comment')} />
@@ -182,10 +186,10 @@ function FieldRow({ label, value, badge, warning = false, onClick }: {
   onClick: () => void
 }) {
   return (
-    <div className="detail-field">
+    <div className={DETAIL_FIELD}>
       <dt className="caption">{label}</dt>
       <dd>
-        <button type="button" className={`field-button ${warning ? 'warning' : ''}`} aria-label={`${label}: ${value}`} onClick={onClick}>
+        <button type="button" className={cn('inline-flex min-h-touch items-center gap-2 border-0 bg-transparent p-0 text-left font-label', warning ? 'warning' : 'text-inherit')} aria-label={`${label}: ${value}`} onClick={onClick}>
           {value}
           {badge && <span className="badge">{badge}</span>}
         </button>
@@ -205,13 +209,13 @@ function CategorySheet({ draft, categories, onPick, onClose }: {
     <Sheet label={strings.categoryLabel} onClose={onClose}>
       <h2 className="sheet-title">{strings.categoryLabel}</h2>
       {ofType.length === 0
-        ? <p className="hint-box caption">{strings.noCategoriesOfType}</p>
+        ? <p className="caption">{strings.noCategoriesOfType}</p>
         : (
-          <div className="category-tiles">
+          <div className={TILES}>
             {ofType.map((category) => (
-              <button key={category.id} type="button" className="category-tile" aria-pressed={category.id === draft.categoryId} onClick={() => onPick(category)}>
-                <span className="category-tile-icon" aria-hidden="true">{category.icon}</span>
-                <span className="category-tile-name">{category.name}</span>
+              <button key={category.id} type="button" className={TILE} aria-pressed={category.id === draft.categoryId} onClick={() => onPick(category)}>
+                <GlassIcon emoji={category.icon} size="sm" className={TILE_ICON} />
+                <span className={TILE_NAME}>{category.name}</span>
               </button>
             ))}
           </div>

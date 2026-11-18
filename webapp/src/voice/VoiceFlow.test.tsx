@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { formatMoney } from '../format'
 import { asRendered } from '../test/text'
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiRequestError } from '../api/client'
@@ -49,13 +49,14 @@ const voiceOperation = (overrides: Partial<VoiceOperation> = {}): VoiceOperation
 const recorderReturning = (recording: ReturnType<Recorder['stop']>): Recorder => ({ stop: () => recording, level: () => 0, cancel: vi.fn() })
 const onOpenLink = vi.fn()
 const onLoanSaved = vi.fn()
+const onTransfer = vi.fn()
 const QUESTION = 'Сколько на такси в этом месяце?'
 const answer = (overrides: Partial<AnswerCard> = {}): AnswerCard => ({
   title: '🚕 Такси · Ноябрь', headline: '12 000 ₸', lines: ['Операций: 4'], bars: [], rows: [],
   followUps: ['А в прошлом месяце?'], link: { screen: 'REPORTS', month: '2026-11', search: null }, understood: true, ...overrides,
 })
 const flow = (start?: Parameters<typeof VoiceFlow>[0]['start']) =>
-  <VoiceFlow me={me()} group={group()} start={start} onClose={vi.fn()} onManual={onManual} onSaved={onSaved} onLoanSaved={onLoanSaved} onOpenLink={onOpenLink} />
+  <VoiceFlow me={me()} group={group()} start={start} onClose={vi.fn()} onManual={onManual} onSaved={onSaved} onLoanSaved={onLoanSaved} onTransfer={onTransfer} onOpenLink={onOpenLink} />
 const renderFlow = (start?: Parameters<typeof VoiceFlow>[0]['start']) => render(flow(start))
 
 async function recordPhrase(strict = false) {
@@ -86,6 +87,15 @@ describe('VoiceFlow', () => {
 
     expect(await screen.findByRole('heading', { name: '🚕 Такси · Октябрь' })).toBeInTheDocument()
     expect(askQuestion).toHaveBeenCalledWith(group().id, 'А в прошлом месяце?', expect.anything())
+  })
+
+  it('hands a spoken transfer to the transfer screen', async () => {
+    const transfer = { fromAccountId: 'acc-gold', toAccountId: 'acc-trip', amount: '50000' }
+    vi.mocked(parseVoice).mockResolvedValue({ operations: [], transfer })
+
+    await recordPhrase()
+
+    await waitFor(() => expect(onTransfer).toHaveBeenCalledWith(transfer))
   })
 
   it('saves a spoken loan with its due date', async () => {

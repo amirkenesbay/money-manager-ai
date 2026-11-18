@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { tourTarget } from '../onboarding/tourTarget'
 import { ScreenTour } from '../onboarding/ScreenTour'
 import { serverMessage } from '../api/client'
 import type { Category, CategoryType, Currency, Group, Operation, RecurrenceUnit } from '../api/types'
 import { useCategories } from '../categories/useCategories'
-import { currencySymbol, formatMoney, toIsoDate } from '../format'
+import { formatMoney, toIsoDate } from '../format'
 import { createOperation, type OperationInput, replaceOperation } from '../operations/operationsApi'
 import { strings } from '../strings'
 import { notifyOutcome } from '../telegram/haptics'
@@ -17,46 +17,64 @@ import { useConfirmClosing } from '../ui/useConfirmClosing'
 import { useShake } from '../ui/useShake'
 import { HoldButton } from '../ui/HoldButton'
 import { SkeletonRows } from '../ui/Skeleton'
-import { PencilIcon } from '../ui/icons'
+import { PencilIcon, SwapIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
 import { HUGE_AMOUNT } from './amount'
-import { AmountPad, BACKSPACE, type PadKey } from './AmountPad'
-import { amountOfExpression, displayExpression, hasOperator, normalizeExpression } from './calc'
+import { AmountPad } from './AmountPad'
+import { applyPadKey, type PadKey } from './padKeys'
+import { EntryHead } from './EntryHead'
+import { BalanceSheet } from '../more/BalanceSheet'
+import { CategoryStrip } from './CategoryStrip'
+import { hasOperator } from './calc'
 import { CalendarSheet } from './CalendarSheet'
-import { dateChipLabel } from './dateChip'
+import { dateChipLabel, quickDateOptions } from './dateChip'
 import { CategorySheet, DateSheet, DetailsSheet } from './FormSheets'
 import { DeleteSheet } from './DeleteSheet'
 import { CurrencyChoices } from '../groups/CurrencyChoices'
-import { APPROXIMATELY, convertAmount, lastCurrency, type RateChoice, rateText, rememberCurrency, rememberedRate, rememberRate } from './foreign'
+import { rememberCurrency, rememberedRate } from './foreign'
 import { RateSheet } from './RateSheet'
-import { useExchangeRate } from './useExchangeRate'
-import './operation.css'
 import { startRepeating } from '../recurring/repeatOperation'
 import { tagsOf, withoutTags, withTags } from '../operations/tags'
 import { ExpenseSplit } from '../debts/ExpenseSplit'
+import { AccountIcon } from '../accounts/AccountIcon'
+import { shapeOf, tintOf } from '../accounts/accountLook'
+import { AccountPickerSheet } from '../accounts/AccountPickerSheet'
 import { type Share, shareOf } from '../debts/share'
+import { Chip } from '../ui/Chip'
+import { BAR_CHIP, ICON_CHIP, ICON_CHIP_ON } from '../ui/chipStyles'
+import { cn } from '../ui/cn'
+import { BAR_AFTER_ENTRY, ENTRY, ENTRY_BAR, FORM_KEYPAD } from './operationStyles'
+import { ConvertedAmount } from './ConvertedAmount'
+import { accountOf } from './formStart'
+import { useEntryAccount } from './useEntryAccount'
+import { useEntryAmount } from './useEntryAmount'
+import { EntryFigure } from './EntryFigure'
 
 const OPERATION_TYPES: CategoryType[] = ['EXPENSE', 'INCOME']
-const QUICK_DAYS_AGO = [0, 1, 2]
 const CATEGORY_SKELETON_ROWS = 2
-const LONG_AMOUNT = 9
-
-type FormSheet = 'category' | 'date' | 'details' | 'currency' | 'rate'
+const ENTRY_RESERVE_VAR = '--entry-reserve'
+const RESERVE_WITH_ONE = '30rem'
+const RESERVE_WITH_BOTH = '34rem'
+type FormSheet = 'category' | 'date' | 'details' | 'currency' | 'rate' | 'balance' | 'account'
 
 export type SaveResult = { operation: Operation; created: boolean; note?: string }
 
-export function OperationForm({ group, userId, language, operation, initialType = 'EXPENSE', initialCategoryId, initialCurrency, initialAmount, onBack, onSaved, onDeleted }: {
+export function OperationForm({ group, userId, language, operation, initialType = 'EXPENSE', initialCategoryId, initialCurrency, initialAmount, initialBank, initialAccountId, onBack, onSaved, onDeleted, onBalanceChanged, onTransfer }: {
   group: Group
   userId: number
   language: string
   operation: Operation | null
   initialType?: CategoryType
   initialCategoryId?: string
+  initialBank?: string
+  initialAccountId?: string
   initialCurrency?: Currency
   initialAmount?: string
   onBack: () => void
   onSaved: (result: SaveResult) => void
   onDeleted: (operation: Operation) => void
+  onBalanceChanged: (group: Group) => void
+  onTransfer: (fromAccountId: string | null, amount: string) => void
 }) {
   const categories = useCategories(group.id)
 
@@ -66,33 +84,35 @@ export function OperationForm({ group, userId, language, operation, initialType 
       {categories.state.status === 'loading' && <SkeletonRows count={CATEGORY_SKELETON_ROWS} />}
       {categories.state.status === 'error' && <LoadError message={categories.state.message} onRetry={categories.reload} />}
       {categories.state.status === 'ready' && (
-        <FormFields group={group} userId={userId} language={language} operation={operation} initialType={initialType} initialCategoryId={initialCategoryId} initialCurrency={initialCurrency} initialAmount={initialAmount} categories={categories.state.data} onCategoryCreated={categories.add} onSaved={onSaved} onDeleted={onDeleted} />
+        <FormFields group={group} userId={userId} language={language} operation={operation} initialType={initialType} initialCategoryId={initialCategoryId} initialCurrency={initialCurrency} initialAmount={initialAmount} initialBank={initialBank} initialAccountId={initialAccountId} categories={categories.state.data} onCategoryCreated={categories.add} onSaved={onSaved} onDeleted={onDeleted} onBalanceChanged={onBalanceChanged} onTransfer={onTransfer} />
       )}
     </>
   )
 }
 
-function FormFields({ group, userId, language, operation, initialType, initialCategoryId, initialCurrency, initialAmount, categories, onCategoryCreated, onSaved, onDeleted }: {
+function FormFields({ group, userId, language, operation, initialType, initialCategoryId, initialCurrency, initialAmount, initialBank, initialAccountId, categories, onCategoryCreated, onSaved, onDeleted, onBalanceChanged, onTransfer }: {
   group: Group
   userId: number
   language: string
   operation: Operation | null
   initialType: CategoryType
   initialCategoryId?: string
+  initialBank?: string
+  initialAccountId?: string
   initialCurrency?: Currency
   initialAmount?: string
   categories: Category[]
   onCategoryCreated: (category: Category) => void
   onSaved: (result: SaveResult) => void
   onDeleted: (operation: Operation) => void
+  onBalanceChanged: (group: Group) => void
+  onTransfer: (fromAccountId: string | null, amount: string) => void
 }) {
   const today = toIsoDate(new Date())
   const [type, setType] = useState<CategoryType>(operation?.type ?? initialType)
-  const [amountText, setAmountText] = useState(operation ? operation.original?.amount ?? operation.amount : initialAmount ?? '')
-  const [currency, setCurrency] = useState<Currency>(() => initialCurrency ?? startingCurrency(group, operation))
-  const [rateChoice, setRateChoice] = useState<RateChoice | null>(() => startingRate(group.id, operation, initialCurrency ?? startingCurrency(group, operation)))
   const [categoryId, setCategoryId] = useState<string | null>(operation?.categoryId ?? initialCategoryId ?? null)
   const [date, setDate] = useState(operation?.operationDate ?? today)
+  const { amountText, setAmountText, currency, rateChoice, typedAmount, foreign, rateLoading, rate, amount, pickCurrency: switchCurrency, chooseRate, dropOfficialRate, resetRate } = useEntryAmount({ group, operation, initialAmount, initialCurrency, date })
   const [comment, setComment] = useState(withoutTags(operation?.description ?? null))
   const [tags, setTags] = useState(tagsOf(operation?.description ?? null))
   const [repeat, setRepeat] = useState<RecurrenceUnit | null>(null)
@@ -102,21 +122,20 @@ function FormFields({ group, userId, language, operation, initialType, initialCa
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [balanceVersion, setBalanceVersion] = useState(0)
   const [attempted, setAttempted] = useState(false)
   const amountShake = useShake()
+  const { owners, accountList, hasAccounts, accountId, account, chooseAccount } = useEntryAccount({ group, userId, operation, initialBank, initialAccountId })
 
   const typeCategories = categories.filter((category) => category.type === type)
   const selectedCategory = typeCategories.find((category) => category.id === categoryId) ?? typeCategories[0] ?? null
-  const typedAmount = amountOfExpression(amountText)
-  const foreign = currency !== group.currency
-  const officialRate = useExchangeRate(currency, group.currency, date, rateChoice === null)
-  const rate = !foreign ? 1 : rateChoice?.value ?? (officialRate.status === 'ready' && officialRate.data ? Number(officialRate.data.rate) : null)
-  const amount = typedAmount === null || rate === null ? null : foreign ? convertAmount(typedAmount, rate) : typedAmount
-  const displayed = displayExpression(amountText)
+  const calculated = hasOperator(amountText) && typedAmount !== null
+  const resultText = calculated && typedAmount !== null ? formatMoney(typedAmount, currency, language) : ''
   const amountInvalid = (attempted || amountText.trim() !== '') && typedAmount === null
   const huge = amount !== null && Number(amount) >= HUGE_AMOUNT
-  const quickDates = QUICK_DAYS_AGO.map((daysAgo) => toIsoDate(daysBefore(daysAgo)))
+  const quickDates = quickDateOptions()
   const splitting = group.splitExpenses && type === 'EXPENSE'
+  const keypadReserve = resultText && foreign ? RESERVE_WITH_BOTH : resultText || foreign ? RESERVE_WITH_ONE : undefined
   const dirty = operation === null ? amountText.trim() !== '' || comment.trim() !== '' || tags.length > 0 : true
 
   useConfirmClosing(dirty)
@@ -128,19 +147,12 @@ function FormFields({ group, userId, language, operation, initialType, initialCa
 
   const pickDate = (picked: string) => {
     setDate(picked)
-    if (rateChoice && !rateChoice.custom) setRateChoice(null)
+    dropOfficialRate()
   }
 
   const pickCurrency = (picked: Currency) => {
-    setCurrency(picked)
-    const remembered = rememberedRate(group.id, picked)
-    setRateChoice(remembered === null ? null : { value: remembered, custom: true })
+    switchCurrency(picked)
     setSheet(null)
-  }
-
-  const chooseRate = (value: number | null, remember: boolean) => {
-    if (value !== null) setRateChoice({ value, custom: true })
-    rememberRate(group.id, currency, remember ? value : null)
   }
 
   const save = async () => {
@@ -156,7 +168,7 @@ function FormFields({ group, userId, language, operation, initialType, initialCa
     if (selectedCategory === null) return
     const split = splitting && share ? { payerId: share.payerId, participantIds: share.participantIds } : {}
     const original = foreign ? { original: { amount: typedAmount, currency } } : {}
-    const input: OperationInput = { type, amount, categoryId: selectedCategory.id, operationDate: date, description: withTags(comment, tags), ...split, ...original }
+    const input: OperationInput = { type, amount, categoryId: selectedCategory.id, operationDate: date, description: withTags(comment, tags), ...accountOf(hasAccounts ? accountId : operation?.accountId ?? null), ...split, ...original }
     setSaving(true)
     setSaveError(null)
     try {
@@ -172,67 +184,87 @@ function FormFields({ group, userId, language, operation, initialType, initialCa
     }
   }
 
-  const pressKey = (key: PadKey) => {
-    setAmountText((current) => (key === BACKSPACE ? current.slice(0, -1) : normalizeExpression(current + key)))
-  }
+  const dateChip = (className: string) => (
+    <Chip className={className} {...tourTarget('form-date')} aria-label={`${strings.dateLabel}: ${dateChipLabel(date, quickDates, language)}`} onClick={() => setSheet('date')}>
+      {dateChipLabel(date, quickDates, language)}
+    </Chip>
+  )
+
+  const pressKey = (key: PadKey) => setAmountText((current) => applyPadKey(current, key))
   const detailsCount = (comment.trim() ? 1 : 0) + tags.length + (repeat ? 1 : 0)
-  const saveLabel = operation ? strings.saveChanges : amount ? strings.recordAmount(formatMoney(amount, group.currency, language)) : strings.save
+  const saveLabel = operation ? strings.saveChanges : strings.record
 
   return (
     <>
-      <div {...tourTarget('form-type')}>
-        <Segmented label={strings.operationTypeLabel} options={OPERATION_TYPES} value={type} optionKey={(option) => option} optionLabel={strings.operationType} onChange={selectType} />
-      </div>
       {!operation && <ScreenTour hint="OPERATION_FORM" />}
-      <label className={`amount-hero ${amountInvalid ? 'field-invalid' : ''} ${huge ? 'field-warning' : ''} ${amountShake.shakeClass}`} onAnimationEnd={amountShake.onAnimationEnd}>
-        <span className="amount-hero-row">
-          <input
-            className={`amount-hero-input amount ${type === 'INCOME' ? 'income' : ''} ${displayed.length > LONG_AMOUNT ? 'long' : ''}`}
-            aria-label={strings.amountLabel}
-            inputMode="none"
-            autoComplete="off"
-            placeholder="0"
-            aria-invalid={amountInvalid}
-            value={displayed}
-            size={Math.max(displayed.length, 1)}
-            onChange={(event) => setAmountText(normalizeExpression(event.target.value))}
-          />
-          <button type="button" className="amount-hero-currency pressable" aria-label={`${strings.currencyFieldLabel}: ${currency}`} onClick={() => setSheet('currency')}>
-            {currencySymbol(currency)}
-          </button>
-        </span>
-        {hasOperator(amountText) && typedAmount !== null && <output className="amount-hero-result">= {formatMoney(typedAmount, currency, language)}</output>}
-      </label>
-      {foreign && (
-        <div className="amount-foreign">
-          {amount !== null && <output className="amount-foreign-sum">{`${APPROXIMATELY} ${formatMoney(amount, group.currency, language)}`}</output>}
-          <button type="button" className={`chip rate-chip pressable ${rateChoice?.custom ? 'custom' : ''}`} onClick={() => setSheet('rate')}>
-            {rateChipLabel(rate, rateChoice, officialRate.status === 'loading', currency, group.currency, language)}
-            <PencilIcon />
-          </button>
-        </div>
-      )}
-      {amountInvalid && <p className="field-message negative amount-hero-message" role="alert">{strings.amountInvalid}</p>}
-      {huge && amount !== null && <p className="field-message warning amount-hero-message" role="status">{strings.amountHuge(formatMoney(amount, group.currency, language))}</p>}
+      <div className={ENTRY} data-entry>
+        <EntryHead groupId={group.id} showBalance={!operation} version={balanceVersion} type={type} amount={amount} currency={group.currency} language={language} onEditBalance={() => setSheet('balance')}>
+          {hasAccounts ? dateChip('ml-auto') : <span className="ml-auto text-sm font-label text-muted">{strings.operationType(type)}</span>}
+        </EntryHead>
+        <EntryFigure
+          amountText={amountText}
+          resultText={resultText}
+          currency={currency}
+          income={type === 'INCOME'}
+          invalid={amountInvalid}
+          warning={huge}
+          shake={amountShake}
+          onChange={setAmountText}
+        />
+        {foreign && (
+          <div className="flex flex-col items-end gap-1.5 border-t border-line pt-2">
+            <ConvertedAmount amount={amount} rateMissing={rate === null && !rateLoading} currency={group.currency} language={language} onEdit={() => setSheet('rate')} />
+          </div>
+        )}
+        {amountInvalid && <p className="field-message negative text-right" role="alert">{strings.amountInvalid}</p>}
+        {huge && amount !== null && <p className="field-message warning text-right" role="status">{strings.amountHuge(formatMoney(amount, group.currency, language))}</p>}
 
-      <div className="form-chips">
-        <button type="button" className="chip pressable" {...tourTarget('form-categories')} aria-label={`${strings.categoryLabel}: ${selectedCategory?.name ?? ''}`} onClick={() => setSheet('category')}>
-          {selectedCategory ? `${selectedCategory.icon ?? ''} ${selectedCategory.name}`.trim() : strings.categoryLabel}
-        </button>
-        <button type="button" className="chip pressable" {...tourTarget('form-date')} aria-label={`${strings.dateLabel}: ${dateChipLabel(date, quickDates, language)}`} onClick={() => setSheet('date')}>
-          {dateChipLabel(date, quickDates, language)}
-        </button>
+        <div {...tourTarget('form-categories')}>
+          <CategoryStrip
+            categories={typeCategories}
+            selectedId={selectedCategory?.id ?? null}
+            moreLabel={`${strings.categoryLabel}: ${selectedCategory?.name ?? ''}`}
+            onSelect={setCategoryId}
+            onMore={() => setSheet('category')}
+          />
+        </div>
         {splitting && (
           <ExpenseSplit groupId={group.id} splitDefault={group.splitDefault} userId={userId} amount={amount === null ? null : Number(amount)} currency={group.currency} language={language} share={share} onChange={setShare} />
         )}
-        <button type="button" className="chip pressable" {...tourTarget('form-repeat')} onClick={() => setSheet('details')}>
-          {detailsCount > 0 ? strings.moreDetailsCount(detailsCount) : strings.moreDetails}
-        </button>
+        <div className={ENTRY_BAR}>
+          <div className="flex-none" {...tourTarget('form-type')}>
+            <Segmented label={strings.operationTypeLabel} options={OPERATION_TYPES} value={type} optionKey={(option) => option} optionLabel={strings.operationType} onChange={selectType} />
+          </div>
+          {account
+            ? (
+              <Chip className={cn(BAR_CHIP, 'min-w-0 max-w-[8.25rem] flex-[0_1_auto] gap-[0.3125rem] pr-2.5 pl-[0.3125rem]')} aria-label={strings.accountChip(account.name)} onClick={() => setSheet('account')}>
+                <AccountIcon shape={shapeOf(account)} tint={tintOf(account.color)} size="chip" />
+                <span className="truncate">{account.name}</span>
+              </Chip>
+            )
+            : !hasAccounts && dateChip(BAR_CHIP)}
+          <Chip
+            className={cn(ICON_CHIP, 'ml-auto', foreign && ICON_CHIP_ON)}
+            aria-label={`${strings.currencyFieldLabel}: ${currency}`}
+            title={strings.convertToggle}
+            onClick={() => setSheet('currency')}
+          >
+            <SwapIcon />
+          </Chip>
+          <Chip
+            className={cn(ICON_CHIP, detailsCount > 0 && ICON_CHIP_ON)}
+            {...tourTarget('form-repeat')}
+            aria-label={detailsCount > 0 ? strings.moreDetailsCount(detailsCount) : strings.moreDetails}
+            onClick={() => setSheet('details')}
+          >
+            <PencilIcon />
+          </Chip>
+        </div>
+        {saveError && <p className="error-text" role="alert">{saveError}</p>}
       </div>
-      {saveError && <p className="error-text" role="alert">{saveError}</p>}
 
-      <BottomBar>
-        <div className="form-keypad">
+      <BottomBar className={BAR_AFTER_ENTRY}>
+        <div className={FORM_KEYPAD} style={{ [ENTRY_RESERVE_VAR]: keypadReserve } as CSSProperties}>
           <AmountPad onPress={pressKey} />
           {huge && !saving
             ? <HoldButton label={strings.holdToSave} disabled={selectedCategory === null} onComplete={() => void save()} />
@@ -292,9 +324,25 @@ function FormFields({ group, userId, language, operation, initialType, initialCa
           remembered={rememberedRate(group.id, currency) !== null}
           language={language}
           onDone={chooseRate}
-          onReset={() => setRateChoice(null)}
+          onReset={resetRate}
           onClose={() => setSheet(null)}
         />
+      )}
+      {sheet === 'account' && (
+        <AccountPickerSheet
+          title={strings.accountPickTitle}
+          accounts={accountList}
+          owners={owners}
+          selectedId={accountId}
+          currency={group.currency}
+          language={language}
+          onPick={(picked) => { chooseAccount(picked.id); setSheet(null) }}
+          onTransfer={operation ? undefined : () => onTransfer(accountId, amountText)}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === 'balance' && (
+        <BalanceSheet group={group} onSaved={(next) => { setSheet(null); setBalanceVersion((value) => value + 1); onBalanceChanged(next) }} onClose={() => setSheet(null)} />
       )}
       {calendarOpen && (
         <CalendarSheet value={date} max={today} language={language} onPick={(picked) => { pickDate(picked); setCalendarOpen(false) }} onClose={() => setCalendarOpen(false)} />
@@ -304,27 +352,4 @@ function FormFields({ group, userId, language, operation, initialType, initialCa
       )}
     </>
   )
-}
-
-function startingCurrency(group: Group, operation: Operation | null): Currency {
-  if (operation) return operation.original?.currency ?? group.currency
-  return lastCurrency(group.id) ?? group.currency
-}
-
-function startingRate(groupId: string, operation: Operation | null, currency: Currency): RateChoice | null {
-  if (operation?.original) return { value: Number(operation.amount) / Number(operation.original.amount), custom: false }
-  if (operation) return null
-  const remembered = rememberedRate(groupId, currency)
-  return remembered === null ? null : { value: remembered, custom: true }
-}
-
-function rateChipLabel(rate: number | null, choice: RateChoice | null, loading: boolean, from: Currency, to: Currency, language: string): string {
-  if (rate === null) return loading ? strings.rateLoading : strings.rateMissing
-  const text = rateText(rate, from, to, language)
-  return choice?.custom ? `${text} · ${strings.rateCustom}` : text
-}
-
-function daysBefore(daysAgo: number): Date {
-  const now = new Date()
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo)
 }

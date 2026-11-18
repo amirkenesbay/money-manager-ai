@@ -12,6 +12,8 @@ import { category, group, me, operation, PERSONAL_GROUP_ID } from '../test/fixtu
 import { asRendered } from '../test/text'
 import { OperationForm } from './OperationForm'
 
+const CALENDAR_LOAD_MS = 3000
+
 vi.mock('../operations/operationsApi', () => ({
   createOperation: vi.fn(),
   replaceOperation: vi.fn(),
@@ -31,9 +33,9 @@ const daysAgo = (days: number) => {
   return toIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - days))
 }
 const renderForm = (editing: ReturnType<typeof operation> | null = null) =>
-  render(<OperationForm group={group()} userId={me().userId} language="ru" operation={editing} onBack={vi.fn()} onSaved={onSaved} onDeleted={vi.fn()} />)
+  render(<OperationForm group={group()} userId={me().userId} language="ru" operation={editing} onBack={vi.fn()} onSaved={onSaved} onDeleted={vi.fn()} onBalanceChanged={vi.fn()} onTransfer={vi.fn()} />)
 const amountInput = () => screen.getByRole('textbox', { name: strings.amountLabel })
-const recordButton = () => screen.getByRole('button', { name: new RegExp(`^(${strings.recordAmount('').trim()}|${strings.save}|${strings.saveChanges})`) })
+const recordButton = () => screen.getByRole('button', { name: new RegExp(`^(${strings.record}|${strings.save}|${strings.saveChanges})`) })
 const typeAmount = async (text: string) => userEvent.type(await screen.findByRole('textbox', { name: strings.amountLabel }), text)
 const pickCategory = async (name: RegExp) => {
   await userEvent.click(screen.getByRole('button', { name: new RegExp(`^${strings.categoryLabel}:`) }))
@@ -83,17 +85,17 @@ describe('OperationForm', () => {
     for (const key of ['1', '1', '2', '0', '+', '3', '5', '0']) await userEvent.click(within(pad).getByRole('button', { name: key }))
 
     expect(amountInput()).toHaveValue('1 120 + 350')
-    expect(screen.getByText(asRendered(`= ${formatMoney('1470', 'KZT', 'ru')}`))).toBeInTheDocument()
+    expect(screen.getByText(asRendered(formatMoney('1470', 'KZT', 'ru')))).toBeInTheDocument()
     await userEvent.click(recordButton())
 
     expect(createOperation).toHaveBeenCalledWith(PERSONAL_GROUP_ID, expect.objectContaining({ amount: '1470' }))
   })
 
-  it('shows the amount on the record button', async () => {
+  it('labels the record button plainly', async () => {
     renderForm()
     await typeAmount('1120')
 
-    expect(recordButton()).toHaveTextContent(asRendered(strings.recordAmount(formatMoney('1120', 'KZT', 'ru'))))
+    expect(recordButton()).toHaveTextContent(strings.record)
   })
 
   it('creates a missing category with a matching icon right from the picker and records into it', async () => {
@@ -117,7 +119,7 @@ describe('OperationForm', () => {
   it('records who paid and for whom in a group that splits expenses', async () => {
     const me = 42
     vi.mocked(fetchMembers).mockResolvedValue([{ userId: me, name: 'Dev', isOwner: true }, { userId: 43, name: 'Аня', isOwner: false }])
-    render(<OperationForm group={group({ id: 'family', type: 'SHARED', splitExpenses: true })} userId={me} language="ru" operation={null} onBack={vi.fn()} onSaved={onSaved} onDeleted={vi.fn()} />)
+    render(<OperationForm group={group({ id: 'family', type: 'SHARED', splitExpenses: true })} userId={me} language="ru" operation={null} onBack={vi.fn()} onSaved={onSaved} onDeleted={vi.fn()} onBalanceChanged={vi.fn()} onTransfer={vi.fn()} />)
     await typeAmount('3000')
     await userEvent.click(await screen.findByRole('button', { name: new RegExp(`${strings.paidForLabel}: ${strings.forMyself}`) }))
     await userEvent.click(screen.getByRole('button', { name: /Аня/, pressed: false }))
@@ -141,7 +143,7 @@ describe('OperationForm', () => {
     await userEvent.click(await screen.findByRole('button', { name: strings.suggestTag('отпуск') }))
     await closeDetails()
 
-    expect(screen.getByRole('button', { name: new RegExp(`^${strings.moreDetails}`) })).toHaveTextContent(strings.moreDetailsCount(3))
+    expect(screen.getByRole('button', { name: strings.moreDetailsCount(3) })).toBeInTheDocument()
     await userEvent.click(recordButton())
 
     expect(createOperation).toHaveBeenCalledWith(PERSONAL_GROUP_ID, expect.objectContaining({ description: 'кофе #новый_год #отпуск' }))
@@ -201,7 +203,7 @@ describe('OperationForm', () => {
 
   it('shakes the amount when saving without one', async () => {
     renderForm()
-    await userEvent.click(await screen.findByRole('button', { name: strings.save }))
+    await userEvent.click(await screen.findByRole('button', { name: strings.record }))
 
     expect(screen.getByRole('alert')).toHaveTextContent(strings.amountInvalid)
     expect(amountInput().closest('label')).toHaveClass('shake')
@@ -239,13 +241,15 @@ describe('OperationForm', () => {
     await userEvent.click(screen.getByRole('button', { name: new RegExp(`^${strings.dateLabel}:`) }))
     await userEvent.click(screen.getByRole('button', { name: strings.pickDate }))
     const calendar = screen.getByRole('dialog', { name: strings.calendarLabel })
+    await within(calendar).findByRole('button', { name: strings.previousMonth }, { timeout: CALENDAR_LOAD_MS })
 
-    const days = within(calendar).getAllByRole('button').filter((button) => /^\d+$/.test(button.textContent ?? ''))
-    const todayButton = days.find((button) => button.getAttribute('aria-current') === 'date')
+    const dayButtons = () => within(calendar).getAllByRole('button').filter((button) => /^\d+$/.test(button.textContent ?? ''))
+    const days = dayButtons()
+    const todayButton = days.find((button) => button.closest('[data-today]') !== null)
     expect(days.slice(days.indexOf(todayButton!) + 1).every((button) => button.hasAttribute('disabled'))).toBe(true)
 
     await userEvent.click(within(calendar).getByRole('button', { name: strings.previousMonth }))
-    await userEvent.click(within(calendar).getByRole('button', { name: '1' }))
+    await userEvent.click(dayButtons().find((button) => button.textContent === '1')!)
     await userEvent.click(within(calendar).getByRole('button', { name: /^Выбрать/ }))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -290,11 +294,11 @@ describe('OperationForm', () => {
       renderForm()
       await pickEuro()
       await typeAmount('100')
-      await userEvent.click(await screen.findByRole('button', { name: /1 € = 521,6/ }))
+      await userEvent.click(await screen.findByRole('button', { name: (name) => asRendered(name) === asRendered(strings.convertedLabel(formatMoney('52160', 'KZT', 'ru'))) }))
       const total = screen.getByRole('textbox', { name: strings.rateTotal('₸') })
       await userEvent.clear(total)
       await userEvent.type(total, '53000')
-      await userEvent.click(within(screen.getByRole('dialog', { name: strings.rateTitle })).getByRole('button', { name: strings.done }))
+      await userEvent.click(within(screen.getByRole('dialog', { name: strings.rateTitle('₸') })).getByRole('button', { name: strings.done }))
 
       await userEvent.click(recordButton())
 
@@ -307,9 +311,9 @@ describe('OperationForm', () => {
       await pickEuro()
       await typeAmount('100')
 
-      await userEvent.click(await screen.findByRole('button', { name: strings.rateMissing }))
+      await userEvent.click(await screen.findByRole('button', { name: strings.rateTitle('₸') }))
 
-      expect(screen.getByRole('dialog', { name: strings.rateTitle })).toBeInTheDocument()
+      expect(screen.getByRole('dialog', { name: strings.rateTitle('₸') })).toBeInTheDocument()
     })
 
     it('opens a foreign expense in the currency it was typed in', async () => {

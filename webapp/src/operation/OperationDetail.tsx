@@ -10,7 +10,8 @@ import { DeleteSheet } from './DeleteSheet'
 import { OPERATION_CARD } from '../ui/sharedElement'
 import { ShareDetail } from '../debts/ShareDetail'
 import { shareOf } from '../debts/share'
-import './operation.css'
+import { cn } from '../ui/cn'
+import { DETAIL_FIELD, DETAIL_FIELDS } from './operationStyles'
 
 export function OperationDetail({ group, userId, language, operation, onBack, onEdit, onDeleted }: {
   group: Group
@@ -33,15 +34,15 @@ export function OperationDetail({ group, userId, language, operation, onBack, on
   return (
     <>
       <ScreenHeader title={strings.operationTitle} onBack={onBack} />
-      <section className="card detail-card" style={{ viewTransitionName: OPERATION_CARD }}>
-        <span className="detail-icon" aria-hidden="true">{operation.categoryIcon}</span>
-        <p className={`amount detail-amount ${income ? 'income' : ''}`}>{formatSignedMoney(operation.type, operation.amount, group.currency, language)}</p>
-        {operation.original && <p className="caption detail-original">{originalText(operation, language)}</p>}
-        <span className={`detail-badge ${income ? 'income' : 'negative'}`}>{`${strings.operationType(operation.type)} · ${operation.categoryName}`}</span>
+      <section className="card items-center" style={{ viewTransitionName: OPERATION_CARD }}>
+        <span className="flex size-16 items-center justify-center rounded-full text-[1.75rem] shadow-glass-well" aria-hidden="true">{operation.categoryIcon}</span>
+        <p className={cn('amount text-center text-[clamp(1.75rem,9vw,2.25rem)] tracking-[-0.02em] [overflow-wrap:anywhere]', income && 'income')}>{formatSignedMoney(operation.type, operation.amount, group.currency, language)}</p>
+        {operation.original && <p className="caption m-0 font-num tabular-nums">{originalText(operation, language)}</p>}
+        <span className={cn('rounded-[0.875rem] px-3 py-1.5 text-xs font-action shadow-glass-well', income ? 'income' : 'negative')}>{operation.categoryName}</span>
       </section>
-      <dl className="detail-fields">
+      <dl className={DETAIL_FIELDS}>
         {fields.map(([label, value]) => (
-          <div key={label} className="detail-field">
+          <div key={label} className={DETAIL_FIELD}>
             <dt className="caption">{label}</dt>
             <dd>{value}</dd>
           </div>
@@ -49,7 +50,7 @@ export function OperationDetail({ group, userId, language, operation, onBack, on
       </dl>
       {share && <ShareDetail groupId={group.id} userId={userId} amount={Number(operation.amount)} share={share} currency={group.currency} language={language} />}
       <BottomBar>
-        <Button variant="secondary" className="button-danger" onClick={() => setDeleteOpen(true)}>{strings.delete}</Button>
+        <Button variant="secondary" className="text-negative" onClick={() => setDeleteOpen(true)}>{strings.delete}</Button>
         <Button onClick={onEdit}>{strings.edit}</Button>
       </BottomBar>
       {deleteOpen && <DeleteSheet group={group} language={language} operation={operation} onDeleted={onDeleted} onClose={() => setDeleteOpen(false)} />}

@@ -1,14 +1,12 @@
 import type { Currency, ForeignAmount } from '../api/types'
 import { CURRENCIES } from '../currencies'
 import { currencySymbol, formatMoney } from '../format'
-import { normalizeNumber } from './amount'
 
 const CENTS = 100
 const RATE_DIGITS = 2
 const RATE_INPUT_DIGITS = 4
 const LAST_CURRENCY_KEY = 'mm.operation.currency.'
 const REMEMBERED_RATE_KEY = 'mm.operation.rate.'
-const RATE_PATTERN = /^\d+(\.\d+)?$/
 
 export const APPROXIMATELY = '≈'
 
@@ -19,12 +17,6 @@ export interface RateChoice {
 
 export function convertAmount(amount: string, rate: number): string {
   return String(Math.round(Number(amount) * rate * CENTS) / CENTS)
-}
-
-export function parseRate(raw: string): number | null {
-  const normalized = normalizeNumber(raw)
-  const rate = Number(normalized)
-  return RATE_PATTERN.test(normalized) && rate > 0 ? rate : null
 }
 
 export function rateText(rate: number, from: Currency, to: Currency, language: string): string {

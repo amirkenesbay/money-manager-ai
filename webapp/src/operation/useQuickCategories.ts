@@ -20,6 +20,6 @@ export function useQuickCategories(groupId: string): Category[] {
       .sort((left, right) => (uses.get(right.id) ?? 0) - (uses.get(left.id) ?? 0))
       .slice(0, QUICK_COUNT)
   }, [groupId])
-  const { state } = useAsync(load)
+  const { state } = useAsync(load, `quick-categories:${groupId}`)
   return state.status === 'ready' ? state.data : []
 }

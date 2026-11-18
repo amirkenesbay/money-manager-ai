@@ -2,8 +2,11 @@ import { useState } from 'react'
 import { selectionTick } from '../telegram/haptics'
 import type { Category, CategoryType } from '../api/types'
 import { strings } from '../strings'
+import { GlassIcon } from '../ui/GlassIcon'
 import { PlusIcon } from '../ui/icons'
 import { NewCategorySheet } from './NewCategorySheet'
+import { cn } from '../ui/cn'
+import { TILE, TILE_ICON, TILE_NAME, TILES } from './operationStyles'
 
 export interface CategoryCreation {
   groupId: string
@@ -18,7 +21,7 @@ export function CategoryTiles({ categories, selectedId, onSelect, creation }: {
   creation?: CategoryCreation
 }) {
   const [creating, setCreating] = useState(false)
-  if (categories.length === 0 && !creation) return <p className="hint-box caption">{strings.noCategoriesOfType}</p>
+  if (categories.length === 0 && !creation) return <p className="caption">{strings.noCategoriesOfType}</p>
 
   const created = (category: Category) => {
     setCreating(false)
@@ -27,17 +30,17 @@ export function CategoryTiles({ categories, selectedId, onSelect, creation }: {
   }
 
   return (
-    <div className="category-tiles">
+    <div className={TILES}>
       {categories.map((category) => (
-        <button key={category.id} type="button" className="category-tile" aria-pressed={category.id === selectedId} onClick={() => { selectionTick(); onSelect(category.id) }}>
-          <span className="category-tile-icon" aria-hidden="true">{category.icon}</span>
-          <span className="category-tile-name">{category.name}</span>
+        <button key={category.id} type="button" className={TILE} aria-pressed={category.id === selectedId} onClick={() => { selectionTick(); onSelect(category.id) }}>
+          <GlassIcon emoji={category.icon} size="sm" className={TILE_ICON} />
+          <span className={TILE_NAME}>{category.name}</span>
         </button>
       ))}
       {creation && (
-        <button type="button" className="category-tile category-tile-add" aria-label={strings.addCategory} onClick={() => setCreating(true)}>
-          <span className="category-tile-icon" aria-hidden="true"><PlusIcon /></span>
-          <span className="category-tile-name">{strings.newCategoryTile}</span>
+        <button type="button" className={cn(TILE, 'text-accent')} aria-label={strings.addCategory} onClick={() => setCreating(true)}>
+          <span className={cn(TILE_ICON, 'flex')} aria-hidden="true"><PlusIcon /></span>
+          <span className={TILE_NAME}>{strings.newCategoryTile}</span>
         </button>
       )}
       {creating && creation && (

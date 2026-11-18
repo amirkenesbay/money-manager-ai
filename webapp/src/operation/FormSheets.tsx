@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import type { Category, CategoryType, Group, Operation, RecurrenceUnit } from '../api/types'
 import { BudgetNote } from '../budgets/BudgetNote'
 import { repeatChoiceLabel, REPEAT_CHOICES } from '../recurring/recurrence'
@@ -10,6 +11,8 @@ import { Sheet } from '../ui/Sheet'
 import { CategoryTiles } from './CategoryTiles'
 import { MAX_COMMENT_LENGTH } from './limits'
 import { TagsField } from './TagsField'
+import { DATE_CHIP, DATE_CHIP_ICON, DATE_CHIPS } from './operationStyles'
+import { loadCalendar } from './calendarLoader'
 
 export function CategorySheet({ group, type, categories, selected, amount, editing, language, onSelect, onCreated, onClose }: {
   group: Group
@@ -46,20 +49,36 @@ export function DateSheet({ value, quickDates, onPick, onOpenCalendar, onClose }
   onOpenCalendar: () => void
   onClose: () => void
 }) {
+  useEffect(() => {
+    void loadCalendar()
+  }, [])
   return (
     <Sheet label={strings.dateLabel} onClose={onClose}>
       <h2 className="sheet-title">{strings.dateLabel}</h2>
-      <div className="date-chips">
+      <div className={DATE_CHIPS}>
         {quickDates.map((quickDate, daysAgo) => (
-          <button key={quickDate} type="button" className="date-chip" aria-pressed={value === quickDate} onClick={() => { onPick(quickDate); onClose() }}>
+          <button key={quickDate} type="button" className={DATE_CHIP} aria-pressed={value === quickDate} onClick={() => { onPick(quickDate); onClose() }}>
             {strings.quickDate(daysAgo)}
           </button>
         ))}
-        <button type="button" className="date-chip date-chip-calendar" aria-label={strings.pickDate} aria-pressed={!quickDates.includes(value)} onClick={onOpenCalendar}>
+        <button type="button" className={DATE_CHIP_ICON} aria-label={strings.pickDate} aria-pressed={!quickDates.includes(value)} onClick={onOpenCalendar}>
           <CalendarIcon />
         </button>
       </div>
     </Sheet>
+  )
+}
+
+export function CommentField({ value, maxLength = MAX_COMMENT_LENGTH, onChange }: { value: string; maxLength?: number; onChange: (value: string) => void }) {
+  return (
+    <input
+      className="text-field"
+      aria-label={strings.commentLabel}
+      placeholder={strings.commentPlaceholder}
+      maxLength={maxLength}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
   )
 }
 
@@ -79,14 +98,7 @@ export function DetailsSheet({ groupId, comment, tags, repeat, canRepeat, canDel
   return (
     <Sheet label={strings.moreDetails} onClose={onClose}>
       <h2 className="sheet-title">{strings.moreDetails}</h2>
-      <input
-        className="text-field"
-        aria-label={strings.commentLabel}
-        placeholder={strings.commentPlaceholder}
-        maxLength={MAX_COMMENT_LENGTH - tagsLength(tags)}
-        value={comment}
-        onChange={(event) => onComment(event.target.value)}
-      />
+      <CommentField value={comment} maxLength={MAX_COMMENT_LENGTH - tagsLength(tags)} onChange={onComment} />
       <TagsField groupId={groupId} tags={tags} onChange={onTags} />
       {canRepeat && (
         <fieldset className="field-group">
