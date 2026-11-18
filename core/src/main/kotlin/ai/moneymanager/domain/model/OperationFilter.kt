@@ -11,6 +11,7 @@ data class OperationFilter(
     val categoryId: ObjectId? = null,
     val creatorId: Long? = null,
     val query: String? = null,
+    val accountIds: Set<ObjectId>? = null,
 ) {
     val isSearch: Boolean
         get() = !query.isNullOrBlank()

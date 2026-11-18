@@ -17,6 +17,10 @@ import org.springframework.stereotype.Service
 import ai.moneymanager.domain.model.BudgetLimitResult
 import java.math.BigDecimal
 
+private const val UNTRACKED_SEED_PREFIX = "UNTRACKED_"
+private const val UNTRACKED_NAME_KEY = "category.untracked.name"
+private const val UNTRACKED_ICON = "❔"
+
 @Service
 class CategoryService(
     private val categoryRepository: CategoryRepository,
@@ -143,6 +147,21 @@ class CategoryService(
         val saved = categoryRepository.saveAll(copiedCategories)
         log.info("Copied ${saved.count()} categories from group $sourceGroupId to $targetGroupId")
         return saved.count()
+    }
+
+    fun untrackedCategory(groupId: ObjectId, type: CategoryType, language: String): Category {
+        val seedKey = UNTRACKED_SEED_PREFIX + type.name
+        val existing = categoryRepository.findByGroupIdAndSeedKey(groupId, seedKey)
+        if (existing != null) return mapToModel(existing)
+        val created = CategoryEntity(
+            name = localizationService.t(UNTRACKED_NAME_KEY, language),
+            icon = UNTRACKED_ICON,
+            type = type,
+            groupId = groupId,
+            position = categoryRepository.findByGroupIdAndType(groupId, type).size,
+            seedKey = seedKey,
+        )
+        return mapToModel(categoryRepository.save(created))
     }
 
     fun createDefaultCategories(groupId: ObjectId, language: String) {

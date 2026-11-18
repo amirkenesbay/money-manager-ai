@@ -50,7 +50,7 @@ class GeminiMetrics(private val registry: MeterRegistry) {
     }
 
     private fun resultOf(command: BotCommand): AiResult = when (command) {
-        is BotCommand.AddExpense, is BotCommand.AddIncome, is BotCommand.AddLoan, is BotCommand.RepayLoan -> AiResult.OPERATION
+        is BotCommand.AddExpense, is BotCommand.AddIncome, is BotCommand.AddLoan, is BotCommand.RepayLoan, is BotCommand.TransferBetweenAccounts -> AiResult.OPERATION
         is BotCommand.AskFinance -> AiResult.QUESTION
         is BotCommand.OutOfContext -> AiResult.NOT_UNDERSTOOD
         is BotCommand.ParseError -> AiResult.INVALID

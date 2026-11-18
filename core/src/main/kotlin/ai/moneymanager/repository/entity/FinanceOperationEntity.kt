@@ -33,6 +33,7 @@ data class FinanceOperationEntity(
     val importId: ObjectId? = null,
     val original: ForeignAmount? = null,
     val recorded: ForeignAmount? = null,
+    val accountId: ObjectId? = null,
     val auditInfo: AuditInfo = AuditInfo()
 ) {
     val share: ExpenseShare?

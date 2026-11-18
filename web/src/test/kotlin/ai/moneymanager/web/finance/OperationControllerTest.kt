@@ -1,15 +1,20 @@
 package ai.moneymanager.web.finance
 
+import ai.moneymanager.web.input.MAX_DESCRIPTION_LENGTH
 import ai.moneymanager.domain.model.Category
 import ai.moneymanager.domain.model.CategoryType
 import ai.moneymanager.domain.model.Currency
 import ai.moneymanager.domain.model.ForeignAmount
 import ai.moneymanager.domain.model.ExpenseShare
 import ai.moneymanager.domain.model.OperationDraft
+import ai.moneymanager.domain.model.account.AccountColor
+import ai.moneymanager.domain.model.account.AccountKind
+import ai.moneymanager.repository.entity.AccountEntity
 import ai.moneymanager.repository.entity.FinanceOperationEntity
 import ai.moneymanager.service.CategoryService
 import ai.moneymanager.service.FinanceOperationService
 import ai.moneymanager.service.GroupService
+import ai.moneymanager.service.account.AccountService
 import ai.moneymanager.service.UserInfoService
 import ai.moneymanager.testing.TEST_USER_ID
 import ai.moneymanager.testing.testGroup
@@ -62,6 +67,9 @@ class OperationControllerTest {
 
     @MockitoBean
     private lateinit var groupService: GroupService
+
+    @MockitoBean
+    private lateinit var accountService: AccountService
 
     @MockitoBean
     private lateinit var categoryService: CategoryService
@@ -245,6 +253,40 @@ class OperationControllerTest {
         verifyNoInteractions(financeOperationService)
     }
 
+    @Test
+    fun `records an operation on an account of the group`() {
+        val accountId = ObjectId()
+        `when`(accountService.account(groupId, accountId)).thenReturn(kaspi(accountId))
+        val draft = OperationDraft(CategoryType.EXPENSE, BigDecimal("5000"), groceries, TODAY, null, accountId = accountId)
+        `when`(financeOperationService.create(groupId, TEST_USER_ID, draft)).thenReturn(saved(draft))
+
+        mockMvc.perform(post("/api/v1/groups/$groupId/operations").withTelegramAuth().json(body(extra = accountJson(accountId))))
+            .andExpect(status().isCreated)
+            .andExpect(jsonPath("$.accountId").value(accountId.toHexString()))
+    }
+
+    @Test
+    fun `rejects an account that is not in the group`() {
+        expectRejected(body(extra = accountJson(ObjectId())), "Такого счёта нет.")
+    }
+
+    @Test
+    fun `moves an operation to another account`() {
+        val accountId = ObjectId()
+        `when`(accountService.account(groupId, accountId)).thenReturn(kaspi(accountId))
+        val moved = saved(OperationDraft(CategoryType.EXPENSE, BigDecimal("5000"), groceries, TODAY, null, accountId = accountId))
+        `when`(financeOperationService.updateAccount(TEST_USER_ID, groupId, operationId, accountId)).thenReturn(moved)
+
+        mockMvc.perform(put("/api/v1/groups/$groupId/operations/$operationId/account").withTelegramAuth().json("{\"accountId\":\"${accountId.toHexString()}\"}"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.accountId").value(accountId.toHexString()))
+    }
+
+    private fun accountJson(accountId: ObjectId) = ",\"accountId\":\"${accountId.toHexString()}\""
+
+    private fun kaspi(accountId: ObjectId) =
+        AccountEntity(id = accountId, groupId = groupId, name = "Kaspi Gold", bank = "Kaspi", kind = AccountKind.CARD, color = AccountColor.RED)
+
     private fun expectRejected(requestBody: String, message: String) {
         mockMvc.perform(post("/api/v1/groups/$groupId/operations").withTelegramAuth().json(requestBody))
             .andExpect(status().isBadRequest)
@@ -281,6 +323,7 @@ class OperationControllerTest {
         operationDate = draft.operationDate,
         description = draft.description,
         original = draft.original,
+        accountId = draft.accountId,
     )
 
     private fun originalJson(amount: String, currency: Currency) = ",\"original\":{\"amount\":$amount,\"currency\":\"$currency\"}"

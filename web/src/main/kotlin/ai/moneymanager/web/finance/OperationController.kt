@@ -34,6 +34,11 @@ data class OperationRequest(
     val payerId: Long? = null,
     val participantIds: Set<Long>? = null,
     val original: ForeignAmount? = null,
+    val accountId: ObjectId? = null,
+)
+
+data class OperationAccountRequest(
+    val accountId: ObjectId?,
 )
 
 @RestController
@@ -62,6 +67,19 @@ class OperationController(
         val group = groupAccessGuard.requireMember(user, groupId)
         val draft = operationDraftFactory.create(user, group, request)
         val updated = financeOperationService.replace(checkNotNull(user.telegramUserId), groupId, operationId, draft) ?: throw operationNotFound()
+        return financeResponseFactory.operation(updated)
+    }
+
+    @PutMapping("/{operationId}/account")
+    fun moveToAccount(
+        user: UserInfo,
+        @PathVariable groupId: ObjectId,
+        @PathVariable operationId: ObjectId,
+        @RequestBody request: OperationAccountRequest,
+    ): OperationResponse {
+        groupAccessGuard.requireMember(user, groupId)
+        val accountId = operationDraftFactory.accountOf(groupId, request.accountId)
+        val updated = financeOperationService.updateAccount(checkNotNull(user.telegramUserId), groupId, operationId, accountId) ?: throw operationNotFound()
         return financeResponseFactory.operation(updated)
     }
 

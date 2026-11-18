@@ -25,4 +25,4 @@ sealed interface OperationChange {
     }
 }
 
-fun FinanceOperationEntity.sameContentAs(other: FinanceOperationEntity): Boolean = copy(auditInfo = other.auditInfo) == other
+fun FinanceOperationEntity.sameContentAs(other: FinanceOperationEntity): Boolean = copy(auditInfo = other.auditInfo, accountId = other.accountId) == other

@@ -9,7 +9,9 @@ import ai.moneymanager.web.error.API_ERROR_KEY_PREFIX
 import ai.moneymanager.web.error.ApiErrorCode
 import ai.moneymanager.web.error.ApiException
 import ai.moneymanager.web.error.badRequest
-import ai.moneymanager.web.finance.MAX_DESCRIPTION_LENGTH
+import ai.moneymanager.web.input.normalizeNote
+import ai.moneymanager.web.input.requireNotFuture
+import ai.moneymanager.web.input.requirePositive
 import ai.moneymanager.web.time.UserCalendar
 import org.bson.types.ObjectId
 import org.springframework.http.HttpStatus
@@ -24,10 +26,7 @@ import org.springframework.web.bind.annotation.RestController
 
 const val MAX_PERSON_LENGTH = 50
 
-private const val INVALID_AMOUNT_KEY = "${API_ERROR_KEY_PREFIX}invalid_amount"
 private const val INVALID_PERSON_KEY = "${API_ERROR_KEY_PREFIX}invalid_person"
-private const val FUTURE_DATE_KEY = "${API_ERROR_KEY_PREFIX}future_date"
-private const val DESCRIPTION_TOO_LONG_KEY = "${API_ERROR_KEY_PREFIX}description_too_long"
 
 @RestController
 @RequestMapping("$API_V1_PREFIX/groups/{groupId}/loans")
@@ -53,7 +52,7 @@ class LoanController(
     @ResponseStatus(HttpStatus.CREATED)
     fun repay(user: UserInfo, @PathVariable groupId: ObjectId, @PathVariable loanId: ObjectId, @RequestBody request: RepaymentRequest): LoanResponse {
         groupAccessGuard.requireMember(user, groupId)
-        if (request.amount != null && request.amount.signum() <= 0) throw badRequest(INVALID_AMOUNT_KEY)
+        request.amount?.let { requirePositive(it) }
         return loanService.repay(groupId, checkNotNull(user.telegramUserId), loanId, request.amount, userCalendar.today(user))?.toResponse() ?: throw notFound()
     }
 
@@ -71,14 +70,12 @@ class LoanController(
     }
 
     private fun draftOf(user: UserInfo, request: LoanRequest): LoanDraft {
-        if (request.amount.signum() <= 0) throw badRequest(INVALID_AMOUNT_KEY)
+        requirePositive(request.amount)
         val person = request.person?.trim()?.takeIf { it.isNotEmpty() && it.length <= MAX_PERSON_LENGTH } ?: throw badRequest(INVALID_PERSON_KEY, MAX_PERSON_LENGTH)
         val today = userCalendar.today(user)
         val date = request.date ?: today
-        if (date.isAfter(today)) throw badRequest(FUTURE_DATE_KEY)
-        val note = request.note?.trim()?.takeIf { it.isNotEmpty() }
-        if (note != null && note.length > MAX_DESCRIPTION_LENGTH) throw badRequest(DESCRIPTION_TOO_LONG_KEY, MAX_DESCRIPTION_LENGTH)
-        return LoanDraft(request.direction, person, request.amount, date, request.dueDate?.takeIf { it.isAfter(date) }, note)
+        requireNotFuture(date, today)
+        return LoanDraft(request.direction, person, request.amount, date, request.dueDate?.takeIf { it.isAfter(date) }, normalizeNote(request.note))
     }
 
     private fun notFound() = ApiException(ApiErrorCode.NOT_FOUND)

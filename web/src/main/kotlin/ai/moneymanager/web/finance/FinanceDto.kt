@@ -31,6 +31,7 @@ data class OperationResponse(
     val payerId: Long? = null,
     val participantIds: Set<Long>? = null,
     val original: ForeignAmount? = null,
+    val accountId: ObjectId? = null,
 )
 
 data class OperationsPageResponse(

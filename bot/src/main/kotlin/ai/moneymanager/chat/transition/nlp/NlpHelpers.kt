@@ -57,7 +57,8 @@ internal val BotCommand.targetState: MoneyManagerState
         is BotCommand.EditLastOperation,
         is BotCommand.AskFinance,
         is BotCommand.AddLoan,
-        is BotCommand.RepayLoan -> MoneyManagerState.NLP_RESPONSE
+        is BotCommand.RepayLoan,
+        is BotCommand.TransferBetweenAccounts -> MoneyManagerState.NLP_RESPONSE
     }
 
 internal fun clearNlpContext(context: MoneyManagerContext) {
@@ -148,7 +149,8 @@ internal fun processNlpCommand(
         is BotCommand.EditLastOperation,
         is BotCommand.AskFinance,
         is BotCommand.AddLoan,
-        is BotCommand.RepayLoan -> {
+        is BotCommand.RepayLoan,
+        is BotCommand.TransferBetweenAccounts -> {
             context.nlpResponse = PARSE_ERROR_MESSAGE
             context.nlpTargetState = MoneyManagerState.NLP_RESPONSE
         }

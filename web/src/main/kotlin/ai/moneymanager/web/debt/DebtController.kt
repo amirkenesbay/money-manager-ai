@@ -17,6 +17,7 @@ import ai.moneymanager.web.error.API_ERROR_KEY_PREFIX
 import ai.moneymanager.web.error.ApiErrorCode
 import ai.moneymanager.web.error.ApiException
 import ai.moneymanager.web.error.badRequest
+import ai.moneymanager.web.input.requirePositive
 import ai.moneymanager.web.time.UserCalendar
 import org.bson.types.ObjectId
 import org.springframework.http.HttpStatus
@@ -29,7 +30,6 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
-private const val INVALID_AMOUNT_KEY = "${API_ERROR_KEY_PREFIX}invalid_amount"
 private const val INVALID_SHARE_KEY = "${API_ERROR_KEY_PREFIX}invalid_share"
 private const val NO_DEBT_KEY = "${API_ERROR_KEY_PREFIX}no_debt"
 
@@ -53,7 +53,7 @@ class DebtController(
     @ResponseStatus(HttpStatus.CREATED)
     fun settle(user: UserInfo, @PathVariable groupId: ObjectId, @RequestBody request: SettlementRequest): SettlementResponse {
         val group = groupAccessGuard.requireMember(user, groupId)
-        if (request.amount.signum() <= 0) throw badRequest(INVALID_AMOUNT_KEY)
+        requirePositive(request.amount)
         val userId = checkNotNull(user.telegramUserId)
         val settlement = debtService.settle(group, userId, request.fromId, request.toId, request.amount, userCalendar.today(user))
             ?: throw badRequest(INVALID_SHARE_KEY)

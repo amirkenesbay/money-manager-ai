@@ -111,6 +111,7 @@ class FinanceOperationService(
             payerId = share?.payerId,
             participantIds = share?.participantIds,
             original = draft.original,
+            accountId = draft.accountId,
         )
 
         val saved = financeOperationRepository.save(entity)
@@ -141,6 +142,7 @@ class FinanceOperationService(
                 participantIds = share?.participantIds,
                 original = draft.original,
                 recorded = null,
+                accountId = draft.accountId,
             )
         }
 
@@ -167,6 +169,9 @@ class FinanceOperationService(
 
     fun updateDate(actorId: Long, groupId: ObjectId, operationId: ObjectId, date: LocalDate): FinanceOperationEntity? =
         updateOperation(actorId, groupId, operationId) { it.copy(operationDate = date) }
+
+    fun updateAccount(actorId: Long, groupId: ObjectId, operationId: ObjectId, accountId: ObjectId?): FinanceOperationEntity? =
+        updateOperation(actorId, groupId, operationId) { it.copy(accountId = accountId) }
 
     fun updateDescription(actorId: Long, groupId: ObjectId, operationId: ObjectId, description: String?): FinanceOperationEntity? =
         updateOperation(actorId, groupId, operationId) { it.copy(description = description) }

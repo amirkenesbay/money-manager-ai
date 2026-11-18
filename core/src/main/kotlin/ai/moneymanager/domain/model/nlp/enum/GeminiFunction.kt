@@ -42,7 +42,8 @@ enum class GeminiFunction(val functionName: String, val inMiniApp: Boolean, priv
     ),
 
     ADD_LOAN("addLoan", true, STRING, STRING, NUMBER, STRING, STRING),
-    REPAY_LOAN("repayLoan", true, STRING, STRING, OPTIONAL_NUMBER);
+    REPAY_LOAN("repayLoan", true, STRING, STRING, OPTIONAL_NUMBER),
+    TRANSFER_BETWEEN_ACCOUNTS("transferBetweenAccounts", true, STRING, STRING, OPTIONAL_NUMBER);
 
     val method: Method get() = BotFunctions::class.java.getMethod(functionName, *parameterTypes)
 

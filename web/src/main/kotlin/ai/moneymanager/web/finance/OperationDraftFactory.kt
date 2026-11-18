@@ -9,34 +9,39 @@ import ai.moneymanager.domain.model.OperationDraft
 import ai.moneymanager.domain.model.Recurrence
 import ai.moneymanager.domain.model.RecurringDraft
 import ai.moneymanager.domain.model.UserInfo
+import ai.moneymanager.service.account.AccountService
 import ai.moneymanager.web.access.GroupCategoryLookup
 import ai.moneymanager.web.error.API_ERROR_KEY_PREFIX
 import ai.moneymanager.web.error.badRequest
+import ai.moneymanager.web.input.normalizeNote
+import ai.moneymanager.web.input.requireNotFuture
+import ai.moneymanager.web.input.requirePositive
 import ai.moneymanager.web.time.UserCalendar
 import org.bson.types.ObjectId
 import org.springframework.stereotype.Component
-import java.math.BigDecimal
 
-const val MAX_DESCRIPTION_LENGTH = 200
-
-private const val INVALID_AMOUNT_KEY = "${API_ERROR_KEY_PREFIX}invalid_amount"
-private const val FUTURE_DATE_KEY = "${API_ERROR_KEY_PREFIX}future_date"
-private const val DESCRIPTION_TOO_LONG_KEY = "${API_ERROR_KEY_PREFIX}description_too_long"
 private const val CATEGORY_TYPE_MISMATCH_KEY = "${API_ERROR_KEY_PREFIX}category_type_mismatch"
 private const val INVALID_INTERVAL_KEY = "${API_ERROR_KEY_PREFIX}invalid_interval"
 private const val END_BEFORE_START_KEY = "${API_ERROR_KEY_PREFIX}end_before_start"
 private const val INVALID_SHARE_KEY = "${API_ERROR_KEY_PREFIX}invalid_share"
+private const val INVALID_ACCOUNT_KEY = "${API_ERROR_KEY_PREFIX}invalid_account"
 
 @Component
 class OperationDraftFactory(
     private val groupCategoryLookup: GroupCategoryLookup,
     private val userCalendar: UserCalendar,
+    private val accountService: AccountService,
 ) {
     fun create(user: UserInfo, group: MoneyGroup, request: OperationRequest): OperationDraft {
         requirePositive(request.amount)
-        if (request.operationDate.isAfter(userCalendar.today(user))) throw badRequest(FUTURE_DATE_KEY)
+        requireNotFuture(request.operationDate, userCalendar.today(user))
         val category = requireCategory(checkNotNull(group.id), request.categoryId, request.type)
-        return OperationDraft(request.type, request.amount, category, request.operationDate, descriptionOf(request.description), shareOf(group, request), originalOf(group, request.original))
+        return OperationDraft(request.type, request.amount, category, request.operationDate, normalizeNote(request.description), shareOf(group, request), originalOf(group, request.original), accountOf(checkNotNull(group.id), request.accountId))
+    }
+
+    fun accountOf(groupId: ObjectId, accountId: ObjectId?): ObjectId? {
+        if (accountId != null && accountService.account(groupId, accountId) == null) throw badRequest(INVALID_ACCOUNT_KEY)
+        return accountId
     }
 
     private fun shareOf(group: MoneyGroup, request: OperationRequest): ExpenseShare? {
@@ -57,17 +62,7 @@ class OperationDraftFactory(
         val recurrence = runCatching { Recurrence(request.unit, request.interval) }.getOrElse { throw badRequest(INVALID_INTERVAL_KEY) }
         if (request.endDate != null && request.endDate.isBefore(request.startDate)) throw badRequest(END_BEFORE_START_KEY)
         val category = requireCategory(groupId, request.categoryId, request.type)
-        return RecurringDraft(request.type, request.amount, category, descriptionOf(request.description), recurrence, request.startDate, request.endDate, request.mode)
-    }
-
-    private fun requirePositive(amount: BigDecimal) {
-        if (amount.signum() <= 0) throw badRequest(INVALID_AMOUNT_KEY)
-    }
-
-    private fun descriptionOf(raw: String?): String? {
-        val description = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        if (description.length > MAX_DESCRIPTION_LENGTH) throw badRequest(DESCRIPTION_TOO_LONG_KEY, MAX_DESCRIPTION_LENGTH)
-        return description
+        return RecurringDraft(request.type, request.amount, category, normalizeNote(request.description), recurrence, request.startDate, request.endDate, request.mode)
     }
 
     private fun requireCategory(groupId: ObjectId, categoryId: ObjectId, type: CategoryType): Category {

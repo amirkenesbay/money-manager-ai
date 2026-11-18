@@ -58,6 +58,14 @@
         "amount": "Returned amount; null means the whole loan."
       }
     },
+    "transferBetweenAccounts": {
+      "description": "Move money between two of the user's own accounts (cards, deposits, cash). Not an expense and not an income.",
+      "parameters": {
+        "fromAccount": "Account or bank the money leaves, as the user said it («каспи», «Kaspi Gold», «наличные»).",
+        "toAccount": "Account or bank the money goes to, as the user said it («депозит», «отпуск», «халык»).",
+        "amount": "Moved amount; null when the user did not say it."
+      }
+    },
     "outOfContext": {
       "description": "The message is not about the user's money, or its intent is unclear. Never use it when the message has an amount next to a spending or income word.",
       "parameters": {

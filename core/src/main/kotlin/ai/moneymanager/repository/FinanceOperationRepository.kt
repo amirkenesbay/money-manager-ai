@@ -27,6 +27,8 @@ interface FinanceOperationRepository : MongoRepository<FinanceOperationEntity, O
 
     fun findByGroupId(groupId: ObjectId): List<FinanceOperationEntity>
 
+    fun findFirstByGroupIdAndCreatorIdAndAccountIdNotNullOrderByAuditInfoCreatedAtDesc(groupId: ObjectId, creatorId: Long): FinanceOperationEntity?
+
     fun findByGroupIdAndIdIn(groupId: ObjectId, ids: List<ObjectId>): List<FinanceOperationEntity>
 
     fun deleteByGroupIdAndImportId(groupId: ObjectId, importId: ObjectId): Long

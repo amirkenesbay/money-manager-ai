@@ -111,4 +111,8 @@ object BotFunctions {
     @JvmStatic
     fun repayLoan(direction: String, person: String, amount: Double?) {
     }
+
+    @JvmStatic
+    fun transferBetweenAccounts(fromAccount: String, toAccount: String, amount: Double?) {
+    }
 }

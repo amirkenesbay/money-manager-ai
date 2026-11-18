@@ -30,9 +30,11 @@ class FinanceHistoryService(
         startDate: LocalDate,
         endDate: LocalDate,
         typeFilter: CategoryType? = null,
-        categoryFilter: String? = null
+        categoryFilter: String? = null,
+        accountIds: Set<ObjectId>? = null,
     ): HistoryReport {
         val operations = findOperations(groupId, startDate, endDate, typeFilter, categoryFilter)
+            .filter { accountIds == null || it.accountId in accountIds }
         val incomes = operations.filter { it.type == CategoryType.INCOME }
         val expenses = operations.filter { it.type == CategoryType.EXPENSE }
 

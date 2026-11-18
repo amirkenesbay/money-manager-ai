@@ -1,0 +1,143 @@
+package ai.moneymanager.web.account
+
+import ai.moneymanager.domain.model.BalanceBreakdown
+import ai.moneymanager.domain.model.account.AccountBalance
+import ai.moneymanager.domain.model.account.AccountColor
+import ai.moneymanager.domain.model.account.AccountDraft
+import ai.moneymanager.domain.model.account.AccountKind
+import ai.moneymanager.domain.model.account.AccountsOverview
+import ai.moneymanager.domain.model.account.ReconcileDraft
+import ai.moneymanager.repository.entity.AccountEntity
+import ai.moneymanager.service.FinanceOperationService
+import ai.moneymanager.service.GroupService
+import ai.moneymanager.service.UserInfoService
+import ai.moneymanager.service.account.AccountService
+import ai.moneymanager.testing.TEST_USER_ID
+import ai.moneymanager.testing.testGroup
+import ai.moneymanager.testing.testUser
+import ai.moneymanager.web.ApiWebLayerSetup
+import ai.moneymanager.web.access.GroupAccessGuard
+import ai.moneymanager.web.json
+import ai.moneymanager.web.security.TestInitData
+import ai.moneymanager.web.time.UserCalendar
+import ai.moneymanager.web.withTelegramAuth
+import org.bson.types.ObjectId
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.mockito.Mockito
+import org.mockito.Mockito.`when`
+import org.mockito.Mockito.verifyNoInteractions
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
+import org.springframework.context.annotation.Import
+import org.springframework.test.context.bean.override.mockito.MockitoBean
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import java.math.BigDecimal
+
+private const val STRANGER_ID = 999L
+
+@WebMvcTest(controllers = [AccountController::class])
+@ApiWebLayerSetup
+@Import(GroupAccessGuard::class, UserCalendar::class)
+class AccountControllerTest {
+    @Autowired
+    private lateinit var mockMvc: MockMvc
+
+    @MockitoBean
+    private lateinit var userInfoService: UserInfoService
+
+    @MockitoBean
+    private lateinit var groupService: GroupService
+
+    @MockitoBean
+    private lateinit var accountService: AccountService
+
+    @MockitoBean
+    private lateinit var financeOperationService: FinanceOperationService
+
+    private val groupId = ObjectId()
+    private val kaspi = AccountEntity(id = ObjectId(), groupId = ObjectId(), name = "Kaspi Gold", bank = "Kaspi", kind = AccountKind.CARD, color = AccountColor.RED)
+    private val total = BigDecimal("120000")
+
+    @BeforeEach
+    fun givenGroup() {
+        `when`(userInfoService.getOrCreate(TestInitData.profile())).thenReturn(testUser())
+        `when`(groupService.getGroup(groupId)).thenReturn(testGroup(groupId))
+        `when`(financeOperationService.calculateBalance(groupId, BigDecimal.ZERO)).thenReturn(BalanceBreakdown(BigDecimal.ZERO, total, BigDecimal.ZERO, total))
+        `when`(accountService.overview(groupId, TEST_USER_ID, total))
+            .thenReturn(AccountsOverview(listOf(AccountBalance(kaspi, BigDecimal("80000"))), total, BigDecimal("40000"), kaspi.id))
+    }
+
+    @Test
+    fun `shows accounts with balances, the total and the last used one`() {
+        mockMvc.perform(get("/api/v1/groups/$groupId/accounts").withTelegramAuth())
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.accounts[0].name").value("Kaspi Gold"))
+            .andExpect(jsonPath("$.accounts[0].balance").value("80000"))
+            .andExpect(jsonPath("$.unassigned").value("40000"))
+            .andExpect(jsonPath("$.lastUsedAccountId").value(checkNotNull(kaspi.id).toHexString()))
+    }
+
+    @Test
+    fun `creates a shared credit account with a limit`() {
+        val draft = AccountDraft("Kaspi Red", "Kaspi", AccountKind.CREDIT, AccountColor.RED, null, BigDecimal("-15000"), BigDecimal("300000"))
+        `when`(accountService.create(groupId, draft)).thenReturn(kaspi)
+
+        mockMvc.perform(post("/api/v1/groups/$groupId/accounts").withTelegramAuth()
+            .json("""{"name":" Kaspi Red ","bank":"Kaspi","kind":"CREDIT","color":"RED","initialBalance":-15000,"creditLimit":300000}"""))
+            .andExpect(status().isCreated)
+            .andExpect(jsonPath("$.total").value("120000"))
+    }
+
+    @Test
+    fun `refuses an owner outside the group`() {
+        mockMvc.perform(post("/api/v1/groups/$groupId/accounts").withTelegramAuth()
+            .json("""{"name":"Kaspi Gold","bank":"Kaspi","kind":"CARD","color":"RED","ownerId":$STRANGER_ID}"""))
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.message").value("Выбери, чей это счёт."))
+    }
+
+    @Test
+    fun `refuses a transfer to the same account`() {
+        val id = checkNotNull(kaspi.id).toHexString()
+
+        mockMvc.perform(post("/api/v1/groups/$groupId/accounts/transfers").withTelegramAuth()
+            .json("""{"fromAccountId":"$id","toAccountId":"$id","amount":5000}"""))
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.message").value("Выбери два разных счёта."))
+    }
+
+    @Test
+    fun `refuses a transfer of nothing`() {
+        mockMvc.perform(post("/api/v1/groups/$groupId/accounts/transfers").withTelegramAuth()
+            .json("""{"fromAccountId":"${ObjectId().toHexString()}","toAccountId":"${ObjectId().toHexString()}","amount":0}"""))
+            .andExpect(status().isBadRequest)
+
+        verifyNoInteractions(accountService)
+    }
+
+    @Test
+    fun `reconciles an account with the balance the bank shows`() {
+        val accountId = checkNotNull(kaspi.id)
+        `when`(accountService.account(groupId, accountId)).thenReturn(kaspi)
+
+        mockMvc.perform(post("/api/v1/groups/$groupId/accounts/$accountId/reconcile").withTelegramAuth().json("""{"actualBalance":"75000"}"""))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.accounts[0].name").value("Kaspi Gold"))
+
+        val draft = Mockito.mockingDetails(accountService).invocations.single { it.method.name == "reconcile" }.arguments[3] as ReconcileDraft
+        assertEquals(BigDecimal("75000"), draft.actualBalance)
+    }
+
+    @Test
+    fun `refuses to reconcile an unknown account`() {
+        mockMvc.perform(post("/api/v1/groups/$groupId/accounts/${ObjectId()}/reconcile").withTelegramAuth().json("""{"actualBalance":"1"}"""))
+            .andExpect(status().isNotFound)
+    }
+}
+

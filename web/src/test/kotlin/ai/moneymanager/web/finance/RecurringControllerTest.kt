@@ -10,6 +10,7 @@ import ai.moneymanager.domain.model.RecurringSaveResult
 import ai.moneymanager.repository.entity.RecurringPaymentEntity
 import ai.moneymanager.service.CategoryService
 import ai.moneymanager.service.GroupService
+import ai.moneymanager.service.account.AccountService
 import ai.moneymanager.service.RecurringPaymentService
 import ai.moneymanager.service.SubscriptionLimitsService
 import ai.moneymanager.service.UserInfoService
@@ -59,6 +60,9 @@ class RecurringControllerTest {
 
     @MockitoBean
     private lateinit var groupService: GroupService
+
+    @MockitoBean
+    private lateinit var accountService: AccountService
 
     @MockitoBean
     private lateinit var categoryService: CategoryService

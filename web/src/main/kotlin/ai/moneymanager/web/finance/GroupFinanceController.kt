@@ -43,10 +43,10 @@ class GroupFinanceController(
     }
 
     @GetMapping("/summary")
-    fun currentMonthSummary(user: UserInfo, @PathVariable groupId: ObjectId): MonthSummaryResponse {
+    fun currentMonthSummary(user: UserInfo, @PathVariable groupId: ObjectId, @RequestParam(required = false) accountIds: Set<ObjectId>?): MonthSummaryResponse {
         val group = groupAccessGuard.requireMember(user, groupId)
         val period = currentMonthPeriod(LocalDate.now(clock), group.monthStartDay)
-        val report = financeHistoryService.buildHistoryReport(groupId, period.start, period.end)
+        val report = financeHistoryService.buildHistoryReport(groupId, period.start, period.end, accountIds = accountIds?.takeIf { it.isNotEmpty() })
         return financeResponseFactory.monthSummary(group, period, report)
     }
 
@@ -60,6 +60,7 @@ class GroupFinanceController(
         @RequestParam(required = false) categoryId: ObjectId?,
         @RequestParam(required = false) creatorId: Long?,
         @RequestParam(required = false) q: String?,
+        @RequestParam(required = false) accountIds: Set<ObjectId>?,
         @RequestParam(required = false) page: Int?,
         @RequestParam(required = false) size: Int?,
     ): OperationsPageResponse {
@@ -67,7 +68,7 @@ class GroupFinanceController(
         val pageNumber = page ?: FIRST_PAGE
         val pageSize = size ?: DEFAULT_PAGE_SIZE
         requireValidRequest(from, to, pageNumber, pageSize)
-        val filter = OperationFilter(groupId, historyStart(user, from), to, type, categoryId, creatorId, q?.takeIf { it.isNotBlank() })
+        val filter = OperationFilter(groupId, historyStart(user, from), to, type, categoryId, creatorId, q?.takeIf { it.isNotBlank() }, accountIds?.takeIf { it.isNotEmpty() })
         val totals = if (filter.isSearch || creatorId != null) financeOperationService.totals(filter) else null
         return financeResponseFactory.operationsPage(financeOperationService.findOperations(filter, pageNumber, pageSize), totals)
     }

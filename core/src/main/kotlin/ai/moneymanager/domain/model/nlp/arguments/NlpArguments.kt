@@ -106,3 +106,9 @@ data class RepayLoanArgs(
     val person: String,
     val amount: Double? = null,
 )
+
+data class TransferArgs(
+    val fromAccount: String,
+    val toAccount: String,
+    val amount: Double? = null,
+)

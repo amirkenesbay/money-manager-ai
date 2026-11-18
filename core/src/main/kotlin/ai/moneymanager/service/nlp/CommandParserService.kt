@@ -11,6 +11,7 @@ import ai.moneymanager.domain.model.nlp.arguments.AddExpenseArgs
 import ai.moneymanager.service.AiPromptService
 import ai.moneymanager.domain.model.nlp.arguments.AddIncomeArgs
 import ai.moneymanager.domain.model.nlp.arguments.AddLoanArgs
+import ai.moneymanager.domain.model.nlp.arguments.TransferArgs
 import ai.moneymanager.domain.model.nlp.arguments.RepayLoanArgs
 import ai.moneymanager.domain.model.nlp.arguments.AskFinanceArgs
 import ai.moneymanager.service.question.financeQuestionOf
@@ -305,6 +306,9 @@ class CommandParserService(
 
                 GeminiFunction.REPAY_LOAN ->
                     repayLoanOf(argsMapper.map<RepayLoanArgs>(args)) ?: BotCommand.OutOfContext(originalMessage)
+
+                GeminiFunction.TRANSFER_BETWEEN_ACCOUNTS ->
+                    transferOf(argsMapper.map<TransferArgs>(args)) ?: BotCommand.OutOfContext(originalMessage)
             }
         } catch (e: Exception) {
             BotCommand.ParseError("Invalid function args for ${functionCall.name().orElse(UNKNOWN_FUNCTION_NAME)}: ${e.message}")

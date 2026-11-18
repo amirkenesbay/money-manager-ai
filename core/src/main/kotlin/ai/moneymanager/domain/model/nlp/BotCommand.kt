@@ -142,5 +142,7 @@ sealed class BotCommand {
 
     data class RepayLoan(val direction: LoanDirection, val person: String, val amount: Double?) : BotCommand()
 
+    data class TransferBetweenAccounts(val fromAccount: String, val toAccount: String, val amount: BigDecimal?) : BotCommand()
+
     data class AskFinance(val question: FinanceQuestion) : BotCommand()
 }
