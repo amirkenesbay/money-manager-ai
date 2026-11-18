@@ -18,5 +18,5 @@ export function useDashboard(groupId: string) {
     ])
     return { balance, summary, operations }
   }, [groupId])
-  return useAsync(load)
+  return useAsync(load, `dashboard:${groupId}`)
 }

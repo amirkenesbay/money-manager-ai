@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { summary } from '../test/fixtures'
-import { dayBars, daysLeft, monthPace, periodDates, safeToSpend } from './homeMath'
+import { dayBars, daysLeft, periodDates, todaySpend } from './homeMath'
 
 const TODAY = new Date(2026, 9, 5)
 
@@ -22,19 +22,15 @@ describe('home math', () => {
     expect(daysLeft(summary(), TODAY)).toBe(27)
   })
 
-  it('splits what is left of the income over the remaining days', () => {
-    expect(safeToSpend(summary({ income: '300000', expense: '30000' }), TODAY)).toEqual({ perDay: 10000, left: 270000, daysLeft: 27 })
+  it('sets the daily norm from the income left before today', () => {
+    expect(todaySpend(summary({ income: '300000', expense: '30000' }), TODAY)).toEqual({ spent: 3000, norm: 10111 })
   })
 
-  it('cannot tell a daily amount without income', () => {
-    expect(safeToSpend(summary({ income: '0' }), TODAY)).toBeNull()
+  it('has no daily norm without income', () => {
+    expect(todaySpend(summary({ income: '0' }), TODAY)).toEqual({ spent: 3000, norm: null })
   })
 
-  it('never suggests spending below zero once the income is gone', () => {
-    expect(safeToSpend(summary({ income: '10000', expense: '12000' }), TODAY)?.perDay).toBe(0)
-  })
-
-  it('compares the share of income spent with the share of the month gone', () => {
-    expect(monthPace(summary({ income: '300000', expense: '150000' }), TODAY)).toEqual({ spentPercent: 50, elapsedPercent: 16 })
+  it('never sets the norm below zero once the income is gone', () => {
+    expect(todaySpend(summary({ income: '10000', expense: '20000' }), TODAY).norm).toBe(0)
   })
 })

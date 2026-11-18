@@ -12,14 +12,14 @@ export function HomeScreenOffer() {
   if (homeScreen.state !== 'available' || postponed) return null
 
   return (
-    <section className="home-screen-offer" aria-label={strings.homeScreenOfferTitle}>
-      <span className="home-screen-offer-icon" aria-hidden="true"><PhoneIcon /></span>
+    <section className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 border-y border-line py-3.5 [&_.row-main>span]:whitespace-normal" aria-label={strings.homeScreenOfferTitle}>
+      <span className="inline-flex size-9 items-center justify-center rounded-xl bg-(--tint) text-accent" aria-hidden="true"><PhoneIcon /></span>
       <span className="row-main">
         <span className="row-title">{strings.homeScreenOfferTitle}</span>
         <span className="caption">{strings.homeScreenOfferBody}</span>
-        <button type="button" className="link-button home-screen-offer-how" onClick={() => setGuideOpen(true)}>{strings.homeScreenHowTo}</button>
+        <button type="button" className="link-button self-start" onClick={() => setGuideOpen(true)}>{strings.homeScreenHowTo}</button>
       </span>
-      <span className="home-screen-offer-actions">
+      <span className="col-start-2 flex items-center gap-3">
         <Button size="small" onClick={homeScreen.add}>{strings.homeScreenAdd}</Button>
         <button type="button" className="link-button" onClick={() => setPostponed(true)}>{strings.homeScreenLater}</button>
       </span>

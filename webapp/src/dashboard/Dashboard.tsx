@@ -1,28 +1,40 @@
-import type { Group, Operation } from '../api/types'
+import { useState } from 'react'
+import type { Account, Group, Operation } from '../api/types'
+import { DndContext, type DragEndEvent, DragOverlay, type DragStartEvent } from '@dnd-kit/core'
+import { AccountCarousel, CarouselCardGhost } from '../accounts/AccountCarousel'
+import { AccountPickerSheet } from '../accounts/AccountPickerSheet'
+import { bankIds, banksOf, primaryAccountOf } from '../accounts/accountLook'
+import { useAccounts } from '../accounts/useAccounts'
 import { ScreenTour } from '../onboarding/ScreenTour'
-import { BudgetsSummary } from '../budgets/BudgetsSummary'
-import { DebtsSummary } from '../debts/DebtsSummary'
-import { formatPeriod } from '../format'
-import { OperationDays } from '../operations/OperationDays'
-import type { OperationActions } from '../operations/operationActions'
-import { strings } from '../strings'
-import { ArrowDownIcon, ChevronDownIcon, EyeIcon, EyeOffIcon } from '../ui/icons'
-import { LoadError } from '../ui/LoadError'
-import { SkeletonCard, SkeletonRows } from '../ui/Skeleton'
-import './Dashboard.css'
-import { HomeHero } from './HomeHero'
 import { tourTarget } from '../onboarding/tourTarget'
+import { formatMoney } from '../format'
+import { strings } from '../strings'
+import { ChevronDownIcon, EyeIcon, EyeOffIcon, RefreshIcon } from '../ui/icons'
+import { GlassIcon } from '../ui/GlassIcon'
+import { LoadError } from '../ui/LoadError'
+import { HomeSkeleton } from '../ui/Skeleton'
+import { HomeHero } from './HomeHero'
 import { HomeScreenOffer } from './HomeScreenOffer'
+import { HomeBudgets, HomeDebt, HomeRecent, OperationRowBody } from './HomeSections'
+import { type BankDrop, type HomeDrag } from './homeDrag'
+import { DND_MEASURING, DROP_ANIMATION, liftFeedback, useHoldSensors } from '../ui/dnd'
+import { scrollToTop } from '../ui/motion'
 import { useDashboard } from './useDashboard'
+import { useBankView } from './useBankView'
 import { useHiddenAmounts } from './useHiddenAmounts'
+import { cn } from '../ui/cn'
+import { ROW_LAYOUT } from './homeStyles'
 
-const RECENT_SKELETON_ROWS = 3
+const HOME = '-mt-1 flex flex-col gap-4 leading-[1.2] *:[transition:opacity_0.25s_ease] short:gap-3 shorter:gap-2.5 motion-reduce:*:transition-none'
+const HIDDEN_AMOUNTS = '[&_:is(.amount,[data-secret])]:[filter:blur(0.45em)] [&_:is(.amount,[data-secret])]:select-none [&_:is(.amount,[data-secret])]:[transition:filter_var(--fade-duration)_ease-out]'
+const DRAGGING = '[&>:not(header,[data-pinned])]:opacity-30 [&_[data-drop-bank]:not([data-drop-over],[data-lifted])]:animate-[home-drop-breathe_1.2s_var(--liquid-settle)_infinite_alternate] [&_[data-drop-bank]:not([data-drop-over],[data-lifted])]:outline-offset-3 [&_[data-drop-bank]:not([data-drop-over],[data-lifted])]:[outline:2px_dashed_color-mix(in_srgb,var(--accent)_70%,transparent)] motion-reduce:[&_[data-drop-bank]]:animate-none'
+const GROUP = 'glass relative m-0 inline-flex h-touch min-w-0 items-center gap-1.5 rounded-pill px-4 text-[1.0625rem] font-label whitespace-nowrap focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent [&_select]:absolute [&_select]:inset-0 [&_select]:w-full [&_select]:cursor-pointer [&_select]:opacity-0 [&_span]:overflow-hidden [&_span]:text-ellipsis [&_svg]:flex-none'
+
 const ASK_HINT_OPERATIONS = 5
 
-export function Dashboard({ groups, groupId, userId, language, switchError, onSwitchGroup, onOpenOperations, onOpenBudgets, onOpenDebts, onAddIncome, onSelectOperation, operationActions, onAsk }: {
+export function Dashboard({ groups, groupId, language, switchError, onSwitchGroup, onOpenOperations, onOpenBudgets, onOpenDebts, onAddIncome, onSelectOperation, onAsk, onEditBalance, onOpenAccounts, onTransfer, onMoveOperation, onDeleteOperation, refreshPulse = 0 }: {
   groups: Group[]
   groupId: string
-  userId: number
   language: string
   switchError: string | null
   onSwitchGroup: (groupId: string) => void
@@ -31,55 +43,123 @@ export function Dashboard({ groups, groupId, userId, language, switchError, onSw
   onOpenDebts: () => void
   onAddIncome: () => void
   onSelectOperation: (operation: Operation) => void
-  operationActions?: OperationActions
   onAsk: (question: string) => void
+  onEditBalance: () => void
+  onOpenAccounts: (bank: string | null) => void
+  onTransfer: (fromAccountId: string, toAccountId: string) => void
+  onMoveOperation: (operation: Operation, account: Account) => void
+  onDeleteOperation: (operation: Operation) => void
+  refreshPulse?: number
 }) {
   const dashboard = useDashboard(groupId)
   const ready = dashboard.state.status === 'ready' ? dashboard.state.data : null
   const group = groups.find((candidate) => candidate.id === groupId)
   const amounts = useHiddenAmounts()
+  const accounts = useAccounts(groupId)
+  const overview = accounts.state.status === 'ready' ? accounts.state.data : null
+  const banks = overview ? banksOf(overview.accounts) : []
+  const [activeSlide, setActiveSlide] = useState(0)
+  const [pickingFor, setPickingFor] = useState<Operation | null>(null)
+  const [dragging, setDragging] = useState<HomeDrag | null>(null)
+  const sensors = useHoldSensors()
+  const activeBank = activeSlide > 0 ? banks[activeSlide - 1] ?? null : null
+  const view = useBankView(groupId, activeBank ? bankIds(activeBank) : null)
+  const accountNames = Object.fromEntries((overview?.accounts ?? []).map((account) => [account.id, account.name]))
+  const primaryOf = (name: string) => {
+    const bank = banks.find((candidate) => candidate.name === name)
+    return bank ? primaryAccountOf(bank) : null
+  }
+  const transferBetween = (fromBank: string, toBank: string) => {
+    const from = primaryOf(fromBank)
+    const to = primaryOf(toBank)
+    if (from && to) onTransfer(from.id, to.id)
+  }
+  const moveTo = (operation: Operation, bankName: string) => {
+    const account = primaryOf(bankName)
+    if (account && account.id !== operation.accountId) onMoveOperation(operation, account)
+  }
+
+  const dropped = ({ active, over }: DragEndEvent) => {
+    setDragging(null)
+    const drag = active.data.current as HomeDrag | undefined
+    const target = (over?.data.current as BankDrop | undefined)?.bank
+    if (!drag || !target) return
+    if (drag.kind === 'operation') moveTo(drag.operation, target)
+    else if (drag.bank !== target) transferBetween(drag.bank, target)
+  }
+
+  const lifted = ({ active }: DragStartEvent) => {
+    const drag = active.data.current as HomeDrag | undefined
+    liftFeedback()
+    setDragging(drag ?? null)
+    if (drag?.kind === 'operation') scrollToTop()
+  }
 
   return (
-    <>
-      <header className="home-header">
+    <DndContext sensors={sensors} measuring={DND_MEASURING} onDragStart={lifted} onDragEnd={dropped} onDragCancel={() => setDragging(null)}>
+    <div className={cn(HOME, amounts.hidden && HIDDEN_AMOUNTS, dragging && DRAGGING)}>
+      {refreshPulse > 0 && <span key={refreshPulse} className="glass pointer-events-none top-[calc(var(--inset-top,0px)+0.75rem)] left-1/2 z-30 -ml-5 grid size-10 animate-[home-refresh_1s_ease-out_both] place-items-center rounded-full text-accent motion-reduce:[animation-name:home-refresh-fade] [&_svg]:animate-[home-refresh-spin_0.8s_linear_1] motion-reduce:[&_svg]:animate-none" role="status" aria-label={strings.refreshing}><RefreshIcon /></span>}
+      <header className="flex items-center gap-2">
         <GroupSwitch groups={groups} activeGroupId={groupId} onSwitch={onSwitchGroup} />
         {ready && (
-          <span className="home-header-side">
-            <span className="caption home-period">{formatPeriod(ready.summary.from, ready.summary.to, language)}</span>
-            <button
-              type="button"
-              className="round-button home-privacy pressable"
-              aria-label={amounts.hidden ? strings.showAmounts : strings.hideAmounts}
-              aria-pressed={amounts.hidden}
-              onClick={amounts.toggle}
-            >
-              {amounts.hidden ? <EyeOffIcon /> : <EyeIcon />}
-            </button>
-          </span>
+          <button
+            type="button"
+            className="glass pressable ml-auto inline-flex h-touch flex-none items-center gap-2 rounded-pill py-0 pr-3.5 pl-1.5"
+            aria-label={strings.changeBalance(formatMoney(ready.balance.total, ready.balance.currency, language))}
+            onClick={onEditBalance}
+          >
+            <GlassIcon kind="wallet" size="sm" className="circle" />
+            <b className="amount text-[1.0625rem] font-label">{formatMoney(ready.balance.total, ready.balance.currency, language)}</b>
+          </button>
+        )}
+        {ready && (
+          <button
+            type="button"
+            className="glass pressable grid size-touch flex-none place-items-center rounded-full p-0 text-text"
+            aria-label={amounts.hidden ? strings.showAmounts : strings.hideAmounts}
+            aria-pressed={amounts.hidden}
+            onClick={amounts.toggle}
+          >
+            {amounts.hidden ? <EyeOffIcon /> : <EyeIcon />}
+          </button>
         )}
       </header>
       {switchError && <p className="error-text" role="alert">{switchError}</p>}
-      {dashboard.state.status === 'loading' && <DashboardSkeleton />}
+      {dashboard.state.status === 'loading' && <HomeSkeleton />}
       {dashboard.state.status === 'error' && <LoadError message={dashboard.state.message} onRetry={dashboard.reload} />}
       {ready && group && (
-        <div className={amounts.hidden ? 'home-content amounts-hidden' : 'home-content'}>
-          <HomeHero balance={ready.balance} summary={ready.summary} language={language} onAddIncome={onAddIncome} />
-          <DebtsSummary groupId={groupId} currency={ready.balance.currency} language={language} showSettled={group.splitExpenses} onOpen={onOpenDebts} />
+        <>
+          {overview && banks.length > 0 && (
+            <AccountCarousel banks={banks} total={Number(overview.total)} active={activeSlide} currency={ready.balance.currency} language={language}
+              onSelect={setActiveSlide} onOpen={(index) => onOpenAccounts(index === 0 ? null : banks[index - 1]?.name ?? null)} />
+          )}
+          <HomeHero key={activeBank?.name ?? ''} summary={view?.summary ?? ready.summary} language={language} onAddIncome={onAddIncome} />
+          <HomeDebt groupId={groupId} currency={ready.balance.currency} language={language} onOpen={onOpenDebts} />
           <HomeScreenOffer />
           {ready.summary.operationCount >= ASK_HINT_OPERATIONS && <ScreenTour hint="ASK" />}
-          <BudgetsSummary groupId={groupId} currency={ready.balance.currency} language={language} onOpenAll={onOpenBudgets} onAsk={onAsk} />
-          <RecentOperations
-            operations={ready.operations.items}
-            group={group}
-            userId={userId}
-            language={language}
-            actions={operationActions}
-            onOpenOperations={onOpenOperations}
-            onSelectOperation={onSelectOperation}
-          />
+          <HomeBudgets groupId={groupId} language={language} onOpenAll={onOpenBudgets} onAsk={onAsk} />
+          <HomeRecent operations={(view?.operations ?? ready.operations).items} accountNames={accountNames} currency={ready.balance.currency} language={language} onOpenOperations={onOpenOperations} onSelectOperation={onSelectOperation} draggable={banks.length > 0}
+            onPickAccount={banks.length > 0 ? setPickingFor : undefined} onDelete={onDeleteOperation} />
+        </>
+      )}
+      {pickingFor && overview && ready && (
+        <AccountPickerSheet title={strings.accountPickTitle} accounts={overview.accounts} selectedId={pickingFor.accountId ?? null} currency={ready.balance.currency} language={language}
+          onPick={(account) => {
+            setPickingFor(null)
+            if (account.id !== pickingFor.accountId) onMoveOperation(pickingFor, account)
+          }}
+          onClose={() => setPickingFor(null)} />
+      )}
+    </div>
+    <DragOverlay dropAnimation={DROP_ANIMATION}>
+      {dragging?.kind === 'operation' && ready && (
+        <div className={cn('glass', ROW_LAYOUT, 'cursor-grabbing rounded-[1.25rem] px-3.5 shadow-[inset_0_1px_0_var(--glass-rim),0_22px_48px_var(--glass-shade)] [transform:scale(1.03)_rotate(-1.5deg)]')}>
+          <OperationRowBody operation={dragging.operation} subtitle={dragging.subtitle} currency={ready.balance.currency} language={language} />
         </div>
       )}
-    </>
+      {dragging?.kind === 'bank' && ready && <CarouselCardGhost name={dragging.bank} tint={dragging.tint} balance={dragging.balance} currency={ready.balance.currency} language={language} />}
+    </DragOverlay>
+    </DndContext>
   )
 }
 
@@ -89,50 +169,14 @@ function GroupSwitch({ groups, activeGroupId, onSwitch }: {
   onSwitch: (groupId: string) => void
 }) {
   const active = groups.find((group) => group.id === activeGroupId)
-  if (groups.length < 2) return <h1 className="home-group">{active?.name}</h1>
+  if (groups.length < 2) return <h1 className={GROUP}>{active?.name}</h1>
   return (
-    <label className="home-group home-group-switch" {...tourTarget('group')}>
+    <label className={GROUP} {...tourTarget('group')}>
       <span>{active?.name}</span>
       <ChevronDownIcon />
       <select aria-label={strings.groupLabel} value={activeGroupId} onChange={(event) => onSwitch(event.target.value)}>
         {groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
       </select>
     </label>
-  )
-}
-
-function DashboardSkeleton() {
-  return (
-    <div className="home-skeleton" aria-busy="true" aria-label={strings.loading}>
-      <SkeletonCard />
-      <SkeletonRows count={RECENT_SKELETON_ROWS} />
-    </div>
-  )
-}
-
-function RecentOperations({ operations, group, userId, language, actions, onOpenOperations, onSelectOperation }: {
-  operations: Operation[]
-  group: Group
-  userId: number
-  language: string
-  actions?: OperationActions
-  onOpenOperations: () => void
-  onSelectOperation: (operation: Operation) => void
-}) {
-  return (
-    <section className="recent">
-      <span className="recent-head">
-        <h2 className="section-title">{strings.recentOperationsTitle}</h2>
-        {operations.length > 0 && <button type="button" className="link-button" onClick={onOpenOperations}>{strings.allOperations}</button>}
-      </span>
-      {operations.length === 0
-        ? (
-          <>
-            <p className="recent-empty caption">{strings.recentOperationsEmpty}</p>
-            <span className="recent-empty-arrow"><ArrowDownIcon /></span>
-          </>
-        )
-        : <OperationDays operations={operations} group={group} language={language} userId={userId} actions={actions} showDayTotal={false} onSelect={onSelectOperation} />}
-    </section>
   )
 }

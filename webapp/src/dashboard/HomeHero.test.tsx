@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { strings } from '../strings'
-import { balance, summary } from '../test/fixtures'
+import { summary } from '../test/fixtures'
 import { HomeHero } from './HomeHero'
 
 const AUTO_ADVANCE_MS = 6000
@@ -20,7 +20,7 @@ describe('HomeHero', () => {
     scrollTo.mockReset()
   })
 
-  const renderHero = () => render(<HomeHero balance={balance()} summary={summary()} language="ru" onAddIncome={vi.fn()} />)
+  const renderHero = () => render(<HomeHero summary={summary()} language="ru" onAddIncome={vi.fn()} />)
 
   it('turns to the next slide on its own', () => {
     renderHero()

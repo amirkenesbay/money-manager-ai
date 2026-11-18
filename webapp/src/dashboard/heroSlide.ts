@@ -1,4 +1,4 @@
-export const HERO_SLIDES = ['spent', 'safe', 'balance'] as const
+export const HERO_SLIDES = ['today', 'month'] as const
 
 export type HeroSlide = (typeof HERO_SLIDES)[number]
 

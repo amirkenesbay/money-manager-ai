@@ -1,6 +1,5 @@
 import type { MonthSummary } from '../api/types'
 import { parseLocalDate, toIsoDate } from '../format'
-import { FULL_PERCENT, percentOf } from '../percent'
 
 export interface DayBar {
   date: string
@@ -9,15 +8,9 @@ export interface DayBar {
   isFuture: boolean
 }
 
-export interface SafeToSpend {
-  perDay: number
-  left: number
-  daysLeft: number
-}
-
-export interface MonthPace {
-  spentPercent: number
-  elapsedPercent: number
+export interface TodaySpend {
+  spent: number
+  norm: number | null
 }
 
 const nextDay = (date: Date): Date => new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1)
@@ -43,18 +36,11 @@ export function daysLeft(summary: MonthSummary, today: Date): number {
   return periodDates(summary.from, summary.to).filter((date) => date >= toIsoDate(today)).length
 }
 
-export function safeToSpend(summary: MonthSummary, today: Date): SafeToSpend | null {
-  if (Number(summary.income) <= 0) return null
-  const left = Number(summary.income) - Number(summary.expense)
+export function todaySpend(summary: MonthSummary, today: Date): TodaySpend {
+  const todayIso = toIsoDate(today)
+  const spent = Number(summary.dailyExpense.find((day) => day.date === todayIso)?.total ?? 0)
+  if (Number(summary.income) <= 0) return { spent, norm: null }
+  const spentBefore = Number(summary.expense) - spent
   const remainingDays = Math.max(1, daysLeft(summary, today))
-  return { perDay: Math.max(0, Math.floor(left / remainingDays)), left, daysLeft: remainingDays }
-}
-
-export function monthPace(summary: MonthSummary, today: Date): MonthPace {
-  const total = periodDates(summary.from, summary.to).length
-  const elapsed = total - daysLeft(summary, today) + 1
-  return {
-    spentPercent: Math.round(percentOf(Number(summary.expense), Number(summary.income))),
-    elapsedPercent: Math.min(FULL_PERCENT, Math.round(percentOf(elapsed, total))),
-  }
+  return { spent, norm: Math.max(0, Math.floor((Number(summary.income) - spentBefore) / remainingDays)) }
 }
