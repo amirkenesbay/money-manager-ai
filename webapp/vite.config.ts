@@ -1,3 +1,4 @@
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 import { mockApi } from './dev/mockApi.ts'
@@ -15,7 +16,7 @@ export default defineConfig(({ mode, command }) => {
   const mocked = mode === MOCK_MODE
   return {
     base: command === 'build' ? PRODUCTION_BASE : DEV_BASE,
-    plugins: mocked ? [react(), mockApi()] : [react()],
+    plugins: mocked ? [tailwindcss(), react(), mockApi()] : [tailwindcss(), react()],
     build: { chunkSizeWarningLimit: LAZY_3D_CHUNK_LIMIT_KB },
     server: {
       allowedHosts: TUNNEL_HOST_SUFFIXES,

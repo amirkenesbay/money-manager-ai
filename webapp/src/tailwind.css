@@ -1,0 +1,216 @@
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'driver.js/dist/driver.css' layer(base);
+@import './styles/tokens.css' layer(base);
+@import './styles/base.css' layer(base);
+
+@custom-variant short (@media (max-height: 760px));
+@custom-variant shorter (@media (max-height: 700px));
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #fff;
+  --color-bg: var(--bg);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-negative: var(--negative);
+  --color-on-negative: var(--on-negative);
+  --color-warning: var(--warning);
+  --color-scrim: var(--scrim);
+  --color-island: var(--island);
+  --color-on-island: var(--on-island);
+  --color-glass: var(--glass-fill);
+  --color-glass-strong: var(--glass-fill-strong);
+  --color-glass-accent: var(--glass-accent);
+  --color-on-glass-accent: var(--on-glass-accent);
+  --color-tone-green: var(--tone-green);
+  --color-tone-amber: var(--tone-amber);
+  --color-tone-blue: var(--tone-blue);
+  --color-tone-red: var(--tone-red);
+  --color-tone-violet: var(--tone-violet);
+  --color-tone-pink: var(--tone-pink);
+  --color-tone-slate: var(--tone-slate);
+  --color-tone-yellow: var(--tone-yellow);
+  --color-tone-teal: var(--tone-teal);
+
+  --font-num: var(--font-num);
+  --font-text: var(--font-text);
+
+  --radius-row: var(--radius-row);
+  --radius-card: var(--radius-card);
+  --radius-pill: var(--radius-pill);
+
+  --text-*: initial;
+  --text-xs: var(--text-xs);
+  --text-sm: var(--text-sm);
+  --text-md: var(--text-md);
+  --text-lg: var(--text-lg);
+  --text-title: var(--title);
+  --text-amount-hero: var(--amount-hero);
+
+  --font-weight-body: var(--weight-body);
+  --font-weight-label: var(--weight-label);
+  --font-weight-action: var(--weight-action);
+  --font-weight-heading: var(--weight-heading);
+  --font-weight-hero: var(--weight-hero);
+
+  --spacing-gutter: var(--gutter);
+  --spacing-touch: var(--touch);
+  --spacing-button: var(--button-height);
+  --container-column: var(--column);
+
+  --shadow-glass: var(--glass-shadow);
+  --shadow-glass-sm: var(--glass-shadow-sm);
+  --shadow-glass-well: var(--glass-well);
+  --shadow-glass-accent: var(--glass-accent-shadow);
+}
+
+@utility backdrop-glass {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+@utility backdrop-none {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@utility backdrop-dock {
+  -webkit-backdrop-filter: var(--dock-blur);
+  backdrop-filter: var(--dock-blur);
+}
+
+@utility backdrop-sheet {
+  -webkit-backdrop-filter: var(--glass-sheet-blur);
+  backdrop-filter: var(--glass-sheet-blur);
+}
+
+@utility mask-fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+
+@utility press-well {
+  &:active:not(:disabled) {
+    box-shadow: var(--glass-well);
+  }
+}
+
+@utility row-divider {
+  position: relative;
+
+  &::before {
+    position: absolute;
+    top: 0;
+    right: 0.75rem;
+    left: var(--divider-inset, 3.625rem);
+    height: 1px;
+    background: var(--line);
+  }
+}
+
+@utility sheen {
+  position: relative;
+  overflow: hidden;
+  background: var(--line);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, var(--glass-sheen) 50%, transparent 70%);
+    transform: translateX(-100%);
+    animation: sheen 1.8s ease-in-out infinite;
+    animation-delay: var(--sheen-delay, 0s);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+    }
+  }
+}
+
+@utility mask-fade-start {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--gutter));
+  mask-image: linear-gradient(to right, transparent, #000 var(--gutter));
+}
+
+@keyframes sheen {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@utility skeleton-appear {
+  animation: fade var(--appear) var(--skeleton-delay) both;
+}
+
+@utility mask-ring {
+  -webkit-mask: radial-gradient(closest-side, transparent 72%, #000 calc(72% + 1px));
+  mask: radial-gradient(closest-side, transparent 72%, #000 calc(72% + 1px));
+}
+
+@keyframes voice-breathe {
+  50% {
+    scale: 1.06;
+  }
+}
+
+@keyframes tile-pick {
+  40% {
+    transform: scale(1.3);
+  }
+}
+
+@keyframes home-refresh {
+  0% { opacity: 0; transform: translateY(-12px) scale(0.8); }
+  20% { opacity: 1; transform: translateY(0) scale(1); }
+  80% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-8px) scale(0.9); }
+}
+
+@keyframes home-refresh-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes home-refresh-fade {
+  0%, 100% { opacity: 0; }
+  20%, 80% { opacity: 1; }
+}
+
+@keyframes home-drop-breathe {
+  from { scale: 1; }
+  to { scale: 1.03 0.98; }
+}
+
+@keyframes acc-orbit {
+  50% { transform: translate(-30px, 24px) scale(1.15); }
+}
+
+@keyframes acc-sweep {
+  to { transform: translateX(60%); }
+}
+
+@keyframes acc-lens {
+  from { transform: scale(0.96); opacity: 0.5; }
+}
+
+@keyframes acc-pop {
+  from { transform: scale(0); }
+}
+
+@keyframes acc-voice-pulse {
+  from { opacity: 0.9; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.35); }
+}

@@ -1,21 +1,31 @@
+import './tailwind.css'
 import '@fontsource/golos-text/400.css'
 import '@fontsource/golos-text/700.css'
-import '@fontsource/ibm-plex-mono/400.css'
-import '@fontsource/ibm-plex-mono/700.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { MotionConfig } from 'motion/react'
 import { App } from './App'
-import './index.css'
+import './styles/patterns.css'
+import './ui/components.css'
+import './ui/liquid.css'
 import { applyLanguage } from './strings'
 import { initTelegram, launchLanguage } from './telegram/telegramEnv'
-import { applyTheme, systemTheme } from './theme/theme'
+import { applyTheme, followThemePreference, resolveTheme, systemTheme, watchSystemTheme } from './theme/theme'
+import { GlassBackdrop } from './ui/GlassBackdrop'
 
 const insideTelegram = initTelegram()
-if (!insideTelegram) applyTheme(systemTheme())
+if (!insideTelegram) {
+  const paintBrowser = () => applyTheme(resolveTheme(systemTheme()))
+  followThemePreference(paintBrowser)
+  watchSystemTheme(paintBrowser)
+}
 applyLanguage(launchLanguage())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App insideTelegram={insideTelegram} />
+    <MotionConfig reducedMotion="user">
+      <GlassBackdrop />
+      <App insideTelegram={insideTelegram} />
+    </MotionConfig>
   </StrictMode>,
 )
