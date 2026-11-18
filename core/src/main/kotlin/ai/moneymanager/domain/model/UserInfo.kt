@@ -16,6 +16,8 @@ data class UserInfo(
     val activeGroupId: ObjectId? = null,
     val groupIds: Set<ObjectId> = emptySet(),
     val timezone: String? = null,
+    val timezoneAuto: Boolean = true,
+    val theme: AppTheme = AppTheme.SYSTEM,
     val onboardingCompleted: Boolean = false,
     val miniAppIntroduced: Boolean = false,
     val seenHints: Set<AppHint> = emptySet(),

@@ -20,6 +20,8 @@ class MeResponseFactory(
         username = user.username,
         language = localizationService.resolveLanguage(user.language, user.languageCode),
         timezone = user.timezone,
+        timezoneAuto = user.timezoneAuto,
+        theme = user.theme,
         activeGroupId = user.activeGroupId,
         seenHints = user.seenHints,
         mutedDigests = user.mutedDigests,

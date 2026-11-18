@@ -39,12 +39,13 @@ class MeController(
     @PatchMapping
     fun update(user: UserInfo, @RequestBody request: UpdateMeRequest): MeResponse {
         val userId = checkNotNull(user.telegramUserId)
-        if (request.language == null && request.timezone == null && request.recurringHeadsUp == null) throw ApiException(ApiErrorCode.BAD_REQUEST)
+        if (request.isEmpty()) throw ApiException(ApiErrorCode.BAD_REQUEST)
         request.language?.let { requireSupported(it) }
         request.timezone?.let { requireZone(it) }
         val withLanguage = request.language?.let { found(onboardingService.selectLanguage(userId, it)) } ?: user
-        val withTimezone = request.timezone?.let { found(userInfoService.updateTimezone(userId, it)) } ?: withLanguage
-        val updated = request.recurringHeadsUp?.let { found(userInfoService.setRecurringHeadsUp(userId, it)) } ?: withTimezone
+        val withTimezone = request.timezone?.let { found(userInfoService.updateTimezone(userId, it, request.timezoneAuto ?: true)) } ?: withLanguage
+        val withTheme = request.theme?.let { found(userInfoService.setTheme(userId, it)) } ?: withTimezone
+        val updated = request.recurringHeadsUp?.let { found(userInfoService.setRecurringHeadsUp(userId, it)) } ?: withTheme
         return meResponseFactory.create(updated)
     }
 

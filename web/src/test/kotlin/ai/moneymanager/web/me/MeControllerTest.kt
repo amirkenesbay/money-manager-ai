@@ -1,5 +1,6 @@
 package ai.moneymanager.web.me
 
+import ai.moneymanager.domain.model.AppTheme
 import org.mockito.Mockito.verifyNoInteractions
 import org.mockito.Mockito.verify
 import ai.moneymanager.metrics.MessageType
@@ -180,6 +181,26 @@ class MeControllerTest {
         mockMvc.perform(patch(ME_PATH).withTelegramAuth().contentType(MediaType.APPLICATION_JSON).content("""{"timezone":"$DEVICE_TIMEZONE"}"""))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.timezone").value(DEVICE_TIMEZONE))
+    }
+
+    @Test
+    fun `keeps a time zone picked by hand`() {
+        givenCurrentUser(testUser())
+        `when`(userInfoService.updateTimezone(TEST_USER_ID, DEVICE_TIMEZONE, false)).thenReturn(testUser().copy(timezone = DEVICE_TIMEZONE, timezoneAuto = false))
+
+        mockMvc.perform(patch(ME_PATH).withTelegramAuth().contentType(MediaType.APPLICATION_JSON).content("""{"timezone":"$DEVICE_TIMEZONE","timezoneAuto":false}"""))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.timezoneAuto").value(false))
+    }
+
+    @Test
+    fun `remembers the chosen theme`() {
+        givenCurrentUser(testUser())
+        `when`(userInfoService.setTheme(TEST_USER_ID, AppTheme.DARK)).thenReturn(testUser().copy(theme = AppTheme.DARK))
+
+        mockMvc.perform(patch(ME_PATH).withTelegramAuth().contentType(MediaType.APPLICATION_JSON).content("""{"theme":"DARK"}"""))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.theme").value("DARK"))
     }
 
     @Test

@@ -1,5 +1,6 @@
 package ai.moneymanager.service
 
+import ai.moneymanager.domain.model.AppTheme
 import ai.moneymanager.domain.event.NewUserRegistered
 import ai.moneymanager.domain.event.SubscriptionUpdated
 import ai.moneymanager.domain.event.TimezoneChanged
@@ -152,6 +153,18 @@ class UserInfoServiceTest {
         service.updateTimezone(FORMER_OWNER_ID, "Europe/Moscow")
 
         assertThat(publishedEvents.filterIsInstance<TimezoneChanged>()).containsExactly(TimezoneChanged(FORMER_OWNER_ID, "Europe/Moscow"))
+    }
+
+    @Test
+    fun `keeps a hand-picked time zone and the chosen theme`() {
+        repository.givenUser(telegramUserId = FORMER_OWNER_ID, username = RECYCLED_USERNAME)
+
+        service.updateTimezone(FORMER_OWNER_ID, "Asia/Tashkent", auto = false)
+        val user = service.setTheme(FORMER_OWNER_ID, AppTheme.LIGHT)
+
+        assertThat(user?.timezone).isEqualTo("Asia/Tashkent")
+        assertThat(user?.timezoneAuto).isFalse()
+        assertThat(user?.theme).isEqualTo(AppTheme.LIGHT)
     }
 
     @Test

@@ -1,6 +1,7 @@
 package ai.moneymanager.repository.entity
 
 import ai.moneymanager.domain.model.AppHint
+import ai.moneymanager.domain.model.AppTheme
 import ai.moneymanager.domain.model.DigestKind
 import ai.moneymanager.domain.model.GroupNoticeLevel
 import ai.moneymanager.domain.model.SubscriptionPeriod
@@ -23,6 +24,8 @@ data class UserInfoEntity(
     val activeGroupId: ObjectId? = null,
     val groupIds: Set<ObjectId> = emptySet(),
     val timezone: String? = null,
+    val timezoneAuto: Boolean = true,
+    val theme: AppTheme = AppTheme.SYSTEM,
     val onboardingCompleted: Boolean = false,
     val miniAppIntroduced: Boolean = false,
     val seenHints: Set<AppHint> = emptySet(),

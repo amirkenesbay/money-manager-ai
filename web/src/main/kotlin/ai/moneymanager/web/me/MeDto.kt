@@ -1,6 +1,7 @@
 package ai.moneymanager.web.me
 
 import ai.moneymanager.domain.model.AppHint
+import ai.moneymanager.domain.model.AppTheme
 import ai.moneymanager.domain.model.Currency
 import ai.moneymanager.domain.model.DigestKind
 import ai.moneymanager.domain.model.SubscriptionPeriod
@@ -15,6 +16,8 @@ data class MeResponse(
     val username: String?,
     val language: String,
     val timezone: String?,
+    val timezoneAuto: Boolean,
+    val theme: AppTheme,
     val activeGroupId: ObjectId?,
     val seenHints: Set<AppHint>,
     val mutedDigests: Set<DigestKind>,
@@ -61,7 +64,11 @@ data class MarkHintRequest(
 data class UpdateMeRequest(
     val language: String? = null,
     val timezone: String? = null,
+    val timezoneAuto: Boolean? = null,
+    val theme: AppTheme? = null,
     val recurringHeadsUp: Boolean? = null,
-)
+) {
+    fun isEmpty(): Boolean = language == null && timezone == null && theme == null && recurringHeadsUp == null
+}
 
 data class OpenedFromRequest(val source: String? = null)

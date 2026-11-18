@@ -7,6 +7,7 @@ import ai.moneymanager.domain.event.TimezoneChanged
 import ai.moneymanager.domain.event.NewUserRegistered
 import ai.moneymanager.domain.event.BotMembershipChanged
 import ai.moneymanager.domain.model.AppHint
+import ai.moneymanager.domain.model.AppTheme
 import ai.moneymanager.domain.model.DigestKind
 import ai.moneymanager.domain.model.GroupNoticeLevel
 import org.bson.types.ObjectId
@@ -48,12 +49,18 @@ class UserInfoService(
     fun displayNames(telegramUserIds: Set<Long>): Map<Long, String> =
         telegramUserIds.associateWith { id -> formatUserDisplayName(getUserInfoByTelegramId(id), id) }
 
-    fun updateTimezone(telegramUserId: Long, timezone: String): UserInfo? {
+    fun updateTimezone(telegramUserId: Long, timezone: String, auto: Boolean = true): UserInfo? {
         val entity = userRepository.findFirstByTelegramUserIdOrderByIdAsc(telegramUserId) ?: return null
-        if (entity.timezone == timezone) return mapEntity(entity)
-        val updated = userRepository.save(entity.copy(timezone = timezone))
-        eventPublisher.publishEvent(TimezoneChanged(telegramUserId, timezone))
+        if (entity.timezone == timezone && entity.timezoneAuto == auto) return mapEntity(entity)
+        val updated = userRepository.save(entity.copy(timezone = timezone, timezoneAuto = auto))
+        if (entity.timezone != timezone) eventPublisher.publishEvent(TimezoneChanged(telegramUserId, timezone))
         return mapEntity(updated)
+    }
+
+    fun setTheme(telegramUserId: Long, theme: AppTheme): UserInfo? {
+        val entity = userRepository.findFirstByTelegramUserIdOrderByIdAsc(telegramUserId) ?: return null
+        if (entity.theme == theme) return mapEntity(entity)
+        return mapEntity(userRepository.save(entity.copy(theme = theme)))
     }
 
     fun updateLanguage(telegramUserId: Long, language: String): UserInfo? {
@@ -176,6 +183,8 @@ class UserInfoService(
             activeGroupId = it.activeGroupId,
             groupIds = it.groupIds,
             timezone = it.timezone,
+            timezoneAuto = it.timezoneAuto,
+            theme = it.theme,
             onboardingCompleted = it.onboardingCompleted,
             miniAppIntroduced = it.miniAppIntroduced,
             seenHints = it.seenHints,
