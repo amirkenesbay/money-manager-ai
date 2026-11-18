@@ -14,6 +14,7 @@ import { GroupForm } from './GroupForm'
 import { groupMeta } from './groupMeta'
 import { cn } from '../ui/cn'
 import { BADGE, CAPTION } from '../ui/textStyles'
+import { COUNTER_CHIP, ICON_CIRCLE, ROWS, ROW_BUTTON, ROW_MAIN, ROW_TITLE } from '../ui/rowStyles'
 
 type Mode = { kind: 'list' } | { kind: 'create' } | { kind: 'detail'; groupId: string } | { kind: 'limit' }
 
@@ -94,16 +95,16 @@ export function GroupsScreen({ me, groups, actions, notify, onBack }: {
       <ScreenHeader
         title={strings.groupsTitle}
         onBack={onBack}
-        action={limit !== null ? <span className="counter-chip">{strings.groupsFreeCounter(ownedShared, limit)}</span> : undefined}
+        action={limit !== null ? <span className={COUNTER_CHIP}>{strings.groupsFreeCounter(ownedShared, limit)}</span> : undefined}
       />
       <ScreenTour hint="GROUPS" />
-      <ul className="rows" {...tourTarget('groups-list')}>
+      <ul className={ROWS} {...tourTarget('groups-list')}>
         {groups.map((group) => (
           <li key={group.id}>
-            <button type="button" className={cn('row row-button pressable', group.isActive && 'shadow-glass-well')} onClick={() => setMode({ kind: 'detail', groupId: group.id })}>
-              <span className="icon-circle" aria-hidden="true">{group.type === 'SHARED' ? <UsersIcon /> : <UserIcon />}</span>
-              <span className="row-main">
-                <span className="row-title">{group.name}</span>
+            <button type="button" className={cn(ROW_BUTTON, group.isActive && 'shadow-glass-well')} onClick={() => setMode({ kind: 'detail', groupId: group.id })}>
+              <span className={ICON_CIRCLE} aria-hidden="true">{group.type === 'SHARED' ? <UsersIcon /> : <UserIcon />}</span>
+              <span className={ROW_MAIN}>
+                <span className={ROW_TITLE}>{group.name}</span>
                 <span className={cn(CAPTION, 'whitespace-normal')}>{groupMeta(group)}</span>
               </span>
               {group.isActive && <span className={BADGE}>{strings.activeBadge}</span>}

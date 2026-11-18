@@ -27,6 +27,7 @@ import { SplitSwitch } from './SplitSwitch'
 import { AVATAR, WELL } from '../ui/styles'
 import { BADGE, CAPTION, HINT, SECTION_TITLE } from '../ui/textStyles'
 import { cn } from '../ui/cn'
+import { ROW_TITLE, SETTINGS_LIST } from '../ui/rowStyles'
 
 const MEMBER_SKELETON_ROWS = 2
 
@@ -57,13 +58,13 @@ export function GroupDetail({ me, group, onBack, onActivate, onUpdated, onDelete
       {!group.isActive && <Button variant="secondary" onClick={() => onActivate(group)}>{strings.makeActive}</Button>}
       {shared && <SharedGroupPanels me={me} group={group} notify={notify} />}
       {shared && (
-        <ul className="settings-list">
+        <ul className={SETTINGS_LIST}>
           <li><SettingsRow icon={<BellIcon />} label={strings.groupNoticesLabel} value={strings.groupNoticeLevels[group.noticeLevel]} onClick={() => setSheet('notices')} /></li>
         </ul>
       )}
       {group.isOwner
         ? (
-          <ul className="settings-list">
+          <ul className={SETTINGS_LIST}>
             <li><SettingsRow icon={<EditIcon />} label={strings.renameGroup} onClick={() => setSheet('rename')} /></li>
             <li><SettingsRow icon={<CoinIcon />} label={strings.currencyLabel} value={currencyBadge(group.currency)} onClick={() => setSheet('currency')} /></li>
             {shared && <li><SplitSwitch group={group} notify={notify} onUpdated={onUpdated} /></li>}
@@ -107,7 +108,7 @@ function SharedGroupPanels({ me, group, notify }: { me: Me; group: Group; notify
             {members.state.data.map((member) => (
               <li key={member.userId} className="flex items-center gap-2.5">
                 <span className={AVATAR} aria-hidden="true">{initialOf(member.name)}</span>
-                <span className="row-title min-w-0 grow truncate">{member.name}</span>
+                <span className={cn(ROW_TITLE, 'min-w-0 grow truncate')}>{member.name}</span>
                 {member.userId === me.userId && <span className={CAPTION}>{strings.youMark}</span>}
                 {member.isOwner && <span className={BADGE}>{strings.ownerMark}</span>}
               </li>

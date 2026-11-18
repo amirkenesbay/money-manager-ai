@@ -7,6 +7,7 @@ import { Segmented } from '../ui/Segmented'
 import { Switch } from '../ui/Switch'
 import type { Notify } from '../ui/useToast'
 import { updateGroup } from './groupsApi'
+import { ROW_TITLE, SWITCH_ROW } from '../ui/rowStyles'
 
 const SPLIT_DEFAULTS: SplitDefault[] = ['MINE', 'EVERYONE']
 
@@ -26,8 +27,8 @@ export function SplitSwitch({ group, notify, onUpdated }: { group: Group; notify
   }
   return (
     <>
-      <div className="switch-row">
-        <span className="row-title">{strings.splitExpenses}</span>
+      <div className={SWITCH_ROW}>
+        <span className={ROW_TITLE}>{strings.splitExpenses}</span>
         <Switch checked={group.splitExpenses} label={strings.splitExpenses} disabled={saving} onChange={(enabled) => void save({ splitExpenses: enabled })} />
       </div>
       {group.splitExpenses && (

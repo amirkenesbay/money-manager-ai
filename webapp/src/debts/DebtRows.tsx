@@ -8,6 +8,7 @@ import { overdueDays } from './loanDates'
 import { cn } from '../ui/cn'
 import { DEBT_ITEM, DEBT_ITEMS, DEBT_ROW, DEBT_ROW_MAIN, MINE, MINE_TONE, OWED, OWED_TONE } from './debtStyles'
 import { AMOUNT, CAPTION } from '../ui/textStyles'
+import { ROW_TITLE } from '../ui/rowStyles'
 
 export interface Repayment {
   fromId: number
@@ -27,7 +28,7 @@ export function LoanRow({ loan, currency, language, onOpen }: { loan: Loan; curr
     <button type="button" className={DEBT_ROW} onClick={onOpen}>
       <MemberFace name={loan.person} size="large" />
       <span className={DEBT_ROW_MAIN}>
-        <span className="row-title">{loan.person}</span>
+        <span className={ROW_TITLE}>{loan.person}</span>
         {loan.open && loan.dueDate
           ? <span className={cn('shrink-0 rounded-pill border border-line px-2 py-0.5 text-xs font-action text-muted', late > 0 && 'border-negative text-negative')}>{late > 0 ? strings.loanOverdue(late) : strings.loanDueOn(formatDayLabel(loan.dueDate, today, language))}</span>
           : <span className={CAPTION}>{loan.note ?? strings.loanLabel}</span>}
@@ -55,7 +56,7 @@ export function PersonDebt({ debt, groupName, userId, currency, language, onRemi
       <button type="button" className={DEBT_ROW} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
         <MemberFace name={debt.name} size="large" />
         <span className={DEBT_ROW_MAIN}>
-          <span className="row-title">{debt.name}</span>
+          <span className={ROW_TITLE}>{debt.name}</span>
           <span className={CAPTION}>{groupName}</span>
         </span>
         <span className={cn(AMOUNT, owed ? OWED : MINE)} data-tone={owed ? OWED_TONE : MINE_TONE}>{signedMoney(owed, String(Math.abs(amount)), currency, language)}</span>

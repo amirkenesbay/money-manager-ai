@@ -7,6 +7,7 @@ import { Sheet } from '../ui/Sheet'
 import { Switch } from '../ui/Switch'
 import { DIGEST_KINDS } from './digestKinds'
 import { CAPTION, SHEET_TITLE } from '../ui/textStyles'
+import { ROW_MAIN, ROW_TITLE } from '../ui/rowStyles'
 
 export function DigestsSheet({ me, onChanged, onFailed, onClose }: {
   me: Me
@@ -33,8 +34,8 @@ export function DigestsSheet({ me, onChanged, onFailed, onClose }: {
       <ul className="m-0 list-none p-0">
         {DIGEST_KINDS.map((kind) => (
           <li key={kind} className="flex min-h-14 items-center gap-3 border-line py-2 not-first:border-t">
-            <span className="row-main">
-              <span className="row-title">{strings.digestLabels[kind]}</span>
+            <span className={ROW_MAIN}>
+              <span className={ROW_TITLE}>{strings.digestLabels[kind]}</span>
               <span className={CAPTION}>{strings.digestSchedules[kind]}</span>
             </span>
             <Switch

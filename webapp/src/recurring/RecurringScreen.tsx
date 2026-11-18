@@ -25,6 +25,7 @@ import { cn } from '../ui/cn'
 import { REMINDER_OPEN, REMINDER_ROW } from '../reminders/reminderStyles'
 import { TOTALS_LINE } from '../ui/styles'
 import { AMOUNT, CAPTION } from '../ui/textStyles'
+import { COUNTER_CHIP, ICON_CIRCLE, ROWS, ROW_MAIN, ROW_MAIN_WRAP, ROW_TITLE, SWITCH_ROW } from '../ui/rowStyles'
 
 const SKELETON_ROWS = 3
 
@@ -111,7 +112,7 @@ export function RecurringScreen({ me, group, onMeChanged, notify, onBack }: {
       <ScreenHeader
         title={strings.recurringTitle}
         onBack={onBack}
-        action={limit !== null && recurring.state.status === 'ready' ? <span className="counter-chip">{strings.limitCounter(activeCount, limit)}</span> : undefined}
+        action={limit !== null && recurring.state.status === 'ready' ? <span className={COUNTER_CHIP}>{strings.limitCounter(activeCount, limit)}</span> : undefined}
       />
       {recurring.state.status === 'loading' && <SkeletonRows count={SKELETON_ROWS} />}
       {recurring.state.status === 'error' && <LoadError message={recurring.state.message} onRetry={recurring.reload} />}
@@ -123,13 +124,13 @@ export function RecurringScreen({ me, group, onMeChanged, notify, onBack }: {
               <span>{strings.recurringPerMonth(money('EXPENSE', recurring.state.data.monthlyExpense))}</span>
               {Number(recurring.state.data.monthlyIncome) > 0 && <span className={cn(AMOUNT, 'text-accent')}>{money('INCOME', recurring.state.data.monthlyIncome)}</span>}
             </p>
-            <ul className="rows">
+            <ul className={ROWS}>
               {items.map((payment) => (
                 <li key={payment.id} className={REMINDER_ROW}>
                   <button type="button" className={REMINDER_OPEN} aria-label={`${strings.editRecurringTitle}: ${paymentName(payment)}`} onClick={() => setMode({ kind: 'form', payment })}>
-                    <span className={cn('icon-circle', !payment.active && 'text-muted')} aria-hidden="true">{payment.categoryIcon}</span>
-                    <span className="row-main">
-                      <span className={cn('row-title', !payment.active && 'text-muted')}>{paymentName(payment)}</span>
+                    <span className={cn(ICON_CIRCLE, !payment.active && 'text-muted')} aria-hidden="true">{payment.categoryIcon}</span>
+                    <span className={ROW_MAIN}>
+                      <span className={cn(ROW_TITLE, !payment.active && 'text-muted')}>{paymentName(payment)}</span>
                       <span className={cn(CAPTION, 'whitespace-normal')}>
                         {joinMeta([describeRepeat(payment), payment.active ? strings.recurringNext(formatDayLabel(payment.nextDate, new Date(), me.language)) : strings.recurringPaused])}
                       </span>
@@ -147,9 +148,9 @@ export function RecurringScreen({ me, group, onMeChanged, notify, onBack }: {
             </ul>
           </>
         ))}
-      <div className="switch-row">
-        <span className="row-main">
-          <span className="row-title">{strings.recurringHeadsUpLabel}</span>
+      <div className={SWITCH_ROW}>
+        <span className={ROW_MAIN_WRAP}>
+          <span className={ROW_TITLE}>{strings.recurringHeadsUpLabel}</span>
         </span>
         <Switch checked={me.recurringHeadsUp} label={strings.recurringHeadsUpLabel} onChange={toggleHeadsUp} />
       </div>

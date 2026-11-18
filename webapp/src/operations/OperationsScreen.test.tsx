@@ -137,7 +137,7 @@ describe('OperationsScreen', () => {
 
     await userEvent.click(screen.getByRole('radio', { name: strings.typeFilter('INCOME') }))
 
-    expect(await screen.findByText('Зарплата', { selector: '.row-title' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /^Зарплата/ })).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByText('Последняя')).not.toBeInTheDocument())
     expect(screen.queryByText('Покупка 0')).not.toBeInTheDocument()
   })

@@ -9,6 +9,7 @@ import { FIELD_MESSAGE, TEXT_FIELD } from '../ui/fieldStyles'
 import { CARD } from '../ui/styles'
 import { CAPTION } from '../ui/textStyles'
 import { cn } from '../ui/cn'
+import { ROW_TITLE } from '../ui/rowStyles'
 
 const ROLES: ColumnRole[] = ['DATE', 'AMOUNT', 'EXPENSE', 'INCOME', 'TYPE', 'CATEGORY', 'COMMENT', 'CURRENCY']
 const NO_ROLE = ''
@@ -45,7 +46,7 @@ export function ImportColumns({ group, preview, onBack, onReady, onFailed }: {
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {preview.columns.map((column, index) => (
           <li key={`${column.header}-${index}`} className={CARD}>
-            <span className="row-title">{column.header}</span>
+            <span className={ROW_TITLE}>{column.header}</span>
             <span className={cn(CAPTION, 'font-num')}>{column.samples.filter(Boolean).join(SAMPLE_SEPARATOR)}</span>
             <select
               className={TEXT_FIELD}

@@ -17,6 +17,7 @@ import { fetchAnalytics, fetchCategoryReport, fetchComparison, fetchMembers } fr
 import { cn } from '../ui/cn'
 import { CARD, REPORT_STACK } from '../ui/styles'
 import { AMOUNT, CAPTION, SECTION_TITLE } from '../ui/textStyles'
+import { ICON_CIRCLE, ROWS, ROW_TITLE } from '../ui/rowStyles'
 
 const SPLIT_ROW = 'flex items-center justify-between gap-3'
 
@@ -81,7 +82,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-0.5">
       <dt className={CAPTION}>{label}</dt>
-      <dd className="row-title m-0">{value}</dd>
+      <dd className={cn(ROW_TITLE, 'm-0')}>{value}</dd>
     </div>
   )
 }
@@ -131,7 +132,7 @@ function ComparisonCard({ title, pair, months, currency, language, lowerIsBetter
     <article className={CARD}>
       <header className={SPLIT_ROW}>
         <h2 className={SECTION_TITLE}>{title}</h2>
-        {change !== null && <span className={cn('row-title', tone)}>{`${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change)}%`}</span>}
+        {change !== null && <span className={cn(ROW_TITLE, tone)}>{`${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change)}%`}</span>}
       </header>
       {[
         { month: months.previous, value: previous, color: 'var(--accent-soft)' },
@@ -170,12 +171,12 @@ export function MembersView({ context }: { context: ReportContext }) {
 function MemberCards({ members, currency, language }: { members: MemberAmount[]; currency: Currency; language: string }) {
   const max = Math.max(...members.map((member) => Number(member.total)))
   return (
-    <ul className="rows">
+    <ul className={ROWS}>
       {members.map((member) => (
         <li key={member.name} className={CARD}>
           <span className={SPLIT_ROW}>
-            <span className="icon-circle font-action text-accent" aria-hidden="true">{initialOf(member.name)}</span>
-            <span className="row-title min-w-0 grow truncate">{member.name}</span>
+            <span className={cn(ICON_CIRCLE, 'font-action text-accent')} aria-hidden="true">{initialOf(member.name)}</span>
+            <span className={cn(ROW_TITLE, 'min-w-0 grow truncate')}>{member.name}</span>
             <span className={AMOUNT}>{formatMoney(member.total, currency, language)}</span>
           </span>
           <Meter percent={percentOf(Number(member.total), max)} />

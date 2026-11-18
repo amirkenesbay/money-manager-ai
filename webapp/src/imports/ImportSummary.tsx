@@ -12,6 +12,7 @@ import { type Choices, choiceLabel, defaultChoices, importedCount, recognisedLab
 import { cn } from '../ui/cn'
 import { CARD, LINK_BUTTON } from '../ui/styles'
 import { AMOUNT, CAPTION, SECTION_TITLE, SHEET_TITLE } from '../ui/textStyles'
+import { ROW_TITLE } from '../ui/rowStyles'
 
 export function ImportSummary({ group, language, importLimit, preview, onBack, onColumns, onDone, onFailed }: {
   group: Group
@@ -62,7 +63,7 @@ export function ImportSummary({ group, language, importLimit, preview, onBack, o
               return (
                 <li key={category.key}>
                   <button type="button" className="pressable flex min-h-touch w-full items-center gap-3 border-0 border-b border-line bg-transparent px-1 py-2 text-left text-text" onClick={() => setEditing(category)}>
-                    <span className="row-title flex-1">{category.name}</span>
+                    <span className={cn(ROW_TITLE, 'flex-1')}>{category.name}</span>
                     <span className={CAPTION}>{category.count}</span>
                     <span className={cn('rounded-pill border border-accent-soft px-2 py-0.5 text-xs font-action text-accent', choice?.action === 'SKIP' && 'border-line text-muted', choice?.action === 'CREATE' && 'border-warning text-warning')}>{choiceLabel(category, choice, known)}</span>
                   </button>

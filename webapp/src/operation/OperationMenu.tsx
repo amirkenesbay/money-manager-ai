@@ -8,6 +8,7 @@ import { Sheet } from '../ui/Sheet'
 import { cn } from '../ui/cn'
 import { GLASS_LIST } from '../ui/styles'
 import { CAPTION } from '../ui/textStyles'
+import { ROW_TITLE } from '../ui/rowStyles'
 
 const MENU_ACTION = "pressable flex min-h-13 items-center gap-3.5 rounded-[1.125rem] border-0 bg-transparent px-3 text-left text-md text-text row-divider [--divider-inset:3.875rem] [&+&]:before:content-['']"
 
@@ -32,7 +33,7 @@ export function OperationMenu({ operation, currency, language, onRepeat, onRecur
       <div className="flex items-center gap-3">
         <GlassIcon emoji={operation.categoryIcon} />
         <span className="flex min-w-0 flex-col">
-          <span className="row-title">{operation.categoryName}</span>
+          <span className={ROW_TITLE}>{operation.categoryName}</span>
           <span className={CAPTION}>{joinMeta([amount, day])}</span>
         </span>
       </div>

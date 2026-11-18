@@ -20,6 +20,7 @@ import { Chip } from '../ui/Chip'
 import { FORM_KEYPAD } from '../operation/operationStyles'
 import { AMOUNT, CAPTION, SHEET_TITLE } from '../ui/textStyles'
 import { cn } from '../ui/cn'
+import { ICON_CIRCLE, ROWS, ROW_BUTTON, ROW_MAIN, ROW_TITLE } from '../ui/rowStyles'
 
 const START_AMOUNT = '100'
 
@@ -71,16 +72,16 @@ export function ConverterScreen({ group, language, onBack, onRecord }: {
           </button>
         </span>
       </div>
-      <ul className="rows">
+      <ul className={ROWS}>
         {targets.map((currency) => {
           const rate = rates?.[currency] ?? null
           const converted = amount !== null && rate !== null ? convertAmount(amount, rate) : null
           return (
             <li key={currency}>
-              <button type="button" className="row row-button pressable" onClick={() => makeBase(currency, converted)}>
-                <span className="icon-circle" aria-hidden="true">{currencySymbol(currency)}</span>
-                <span className="row-main">
-                  <span className="row-title">{strings.currencyName(currency)}</span>
+              <button type="button" className={ROW_BUTTON} onClick={() => makeBase(currency, converted)}>
+                <span className={ICON_CIRCLE} aria-hidden="true">{currencySymbol(currency)}</span>
+                <span className={ROW_MAIN}>
+                  <span className={ROW_TITLE}>{strings.currencyName(currency)}</span>
                   <span className={CAPTION}>{rateCaption(rate, rates === null, base, currency, language)}</span>
                 </span>
                 <span className={cn(AMOUNT, 'text-md')}>{converted === null ? '—' : formatMoney(converted, currency, language)}</span>

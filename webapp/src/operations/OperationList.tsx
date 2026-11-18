@@ -12,6 +12,7 @@ import type { OperationActions } from './operationActions'
 import { originalText } from '../operation/foreign'
 import { cn } from '../ui/cn'
 import { AMOUNT, CAPTION } from '../ui/textStyles'
+import { ROW, ROWS, ROW_MAIN, ROW_ORIGINAL, ROW_TITLE } from '../ui/rowStyles'
 
 export function OperationList({ operations, currency, language, userId, actions, note, onSelect }: {
   operations: Operation[]
@@ -23,28 +24,28 @@ export function OperationList({ operations, currency, language, userId, actions,
   onSelect: (operation: Operation) => void
 }) {
   return (
-    <ul className="rows gap-0 rounded-[1.5rem] bg-glass px-3.5 py-1 shadow-glass backdrop-glass">
+    <ul className={cn(ROWS, 'gap-0 rounded-[1.5rem] bg-glass px-3.5 py-1 shadow-glass backdrop-glass')}>
       <AnimatePresence initial={false}>
       {operations.map((operation) => {
         const row = (
           <button
             type="button"
-            className="row row-button pressable rounded-none bg-transparent px-0 shadow-none backdrop-none"
+            className={cn(ROW, 'pressable w-full rounded-none border-0 bg-transparent px-0 text-left shadow-none backdrop-none')}
             onClick={(event) => {
               shareElement(event.currentTarget, OPERATION_CARD)
               onSelect(operation)
             }}
           >
             <GlassIcon emoji={operation.categoryIcon} />
-            <span className="row-main">
-              <span className="row-title">{operation.categoryName}</span>
+            <span className={ROW_MAIN}>
+              <span className={ROW_TITLE}>{operation.categoryName}</span>
               <span className={CAPTION}><TaggedText text={note(operation)} /></span>
             </span>
             <span>
               <span className={cn(AMOUNT, 'text-md', operation.type === 'INCOME' && 'text-accent')}>
                 {formatSignedMoney(operation.type, operation.amount, currency, language)}
               </span>
-              {operation.original && <span className="row-original">{originalText(operation, language)}</span>}
+              {operation.original && <span className={ROW_ORIGINAL}>{originalText(operation, language)}</span>}
               {userId !== undefined && <ImpactNote operation={operation} userId={userId} currency={currency} language={language} />}
             </span>
           </button>

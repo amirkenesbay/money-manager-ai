@@ -7,6 +7,7 @@ import { HomeScreenGuide } from './HomeScreenGuide'
 import { LINK_BUTTON } from '../ui/styles'
 import { CAPTION } from '../ui/textStyles'
 import { cn } from '../ui/cn'
+import { ROW_MAIN_WRAP, ROW_TITLE } from '../ui/rowStyles'
 
 export function HomeScreenOffer() {
   const homeScreen = useHomeScreen()
@@ -15,10 +16,10 @@ export function HomeScreenOffer() {
   if (homeScreen.state !== 'available' || postponed) return null
 
   return (
-    <section className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 border-y border-line py-3.5 [&_.row-main>span]:whitespace-normal" aria-label={strings.homeScreenOfferTitle}>
+    <section className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 border-y border-line py-3.5" aria-label={strings.homeScreenOfferTitle}>
       <span className="inline-flex size-9 items-center justify-center rounded-xl bg-(--tint) text-accent" aria-hidden="true"><PhoneIcon /></span>
-      <span className="row-main">
-        <span className="row-title">{strings.homeScreenOfferTitle}</span>
+      <span className={ROW_MAIN_WRAP}>
+        <span className={ROW_TITLE}>{strings.homeScreenOfferTitle}</span>
         <span className={CAPTION}>{strings.homeScreenOfferBody}</span>
         <button type="button" className={cn(LINK_BUTTON, 'self-start')} onClick={() => setGuideOpen(true)}>{strings.homeScreenHowTo}</button>
       </span>

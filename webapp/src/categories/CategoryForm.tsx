@@ -21,6 +21,7 @@ import { LimitSlider } from '../ui/LimitSlider'
 import { LINK_BUTTON } from '../ui/styles'
 import { CAPTION, ERROR_TEXT, HINT } from '../ui/textStyles'
 import { cn } from '../ui/cn'
+import { ROW_MAIN_WRAP, ROW_TITLE, SWITCH_ROW } from '../ui/rowStyles'
 
 export function CategoryForm({ group, language, type, category, onBack, onSaved, onDeleted, onLimit, onBudgetLimit }: {
   group: Group
@@ -90,9 +91,9 @@ export function CategoryForm({ group, language, type, category, onBack, onSaved,
           <AmountInput label={strings.budgetLimitLabel} value={limitText} currency={group.currency} invalid={limitInvalid} onChange={setLimitText} />
           <LimitSlider label={strings.budgetLimitLabel} value={limit === null ? null : Number(limit)} currency={group.currency} language={language} onChange={setLimitText} />
           {limit !== null && (
-            <div className="switch-row">
-              <span className="row-main">
-                <span className="row-title">{strings.budgetRolloverLabel}</span>
+            <div className={SWITCH_ROW}>
+              <span className={ROW_MAIN_WRAP}>
+                <span className={ROW_TITLE}>{strings.budgetRolloverLabel}</span>
                 <span className={CAPTION}>{strings.budgetRolloverHint}</span>
               </span>
               <Switch checked={rollover} label={strings.budgetRolloverLabel} onChange={setRollover} />

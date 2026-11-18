@@ -26,6 +26,7 @@ import { DETAIL_FIELD, DETAIL_FIELDS, TILE, TILE_ICON, TILE_NAME, TILES } from '
 import { FIELD_INVALID, FIELD_LABEL, FIELD_MESSAGE, TEXT_FIELD } from '../ui/fieldStyles'
 import { LINK_BUTTON } from '../ui/styles'
 import { BADGE, CAPTION, ERROR_TEXT, SHEET_TITLE } from '../ui/textStyles'
+import { ROW_ORIGINAL } from '../ui/rowStyles'
 
 type Field = 'amount' | 'category' | 'date' | 'comment'
 
@@ -152,7 +153,7 @@ function DraftCard({ draft, group, userId, language, removable, repeated, onChan
       <span className="flex items-center justify-between gap-3">
         <button type="button" className={cn(DRAFT_AMOUNT, income && 'text-accent')} onClick={() => onEdit('amount')}>
           {formatSignedMoney(draft.type, draft.amount, group.currency, language)}
-          {draft.original && <span className="row-original">{originalText(draft, language)}</span>}
+          {draft.original && <span className={ROW_ORIGINAL}>{originalText(draft, language)}</span>}
         </button>
         {removable && <button type="button" className={cn(LINK_BUTTON, 'self-center text-negative')} onClick={onRemove}>{strings.removeOperation}</button>}
       </span>

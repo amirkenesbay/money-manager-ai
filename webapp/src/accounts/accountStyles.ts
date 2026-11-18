@@ -1,5 +1,6 @@
 import { AMOUNT } from '../ui/textStyles'
 import { cn } from '../ui/cn'
+
 export const ACCOUNTS_PAGE = 'flex min-h-[calc(var(--app-height)-2rem)] flex-col gap-3 pb-6'
 
 export const SPACER = 'flex-1'

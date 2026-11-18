@@ -29,7 +29,15 @@ import { useBudgets } from '../budgets/useBudgets'
 import { budgetColor } from '../budgets/budgetTone'
 import { Meter } from '../ui/Meter'
 import { formatMoney } from '../format'
+import { cn } from '../ui/cn'
 import { CAPTION } from '../ui/textStyles'
+import { COUNTER_CHIP, ICON_CIRCLE, ROWS, ROW_BUTTON, ROW_MAIN, ROW_TITLE } from '../ui/rowStyles'
+
+const SORTABLE_ROW = cn(ROW_BUTTON, 'min-w-0 flex-1 in-data-dragging:shadow-glass in-data-dragging:[transform:scale(1.02)]')
+
+const REORDER_ROW = 'flex items-center gap-1'
+
+const REORDER_HANDLE = 'flex size-touch items-center justify-center border-0 bg-transparent text-muted cursor-grab touch-none'
 
 const SKELETON_ROWS = 5
 
@@ -139,7 +147,7 @@ export function CategoriesScreen({ me, group, notify, onBack }: {
       <ScreenHeader
         title={strings.categoriesTitle}
         onBack={onBack}
-        action={free && categories.state.status === 'ready' ? <span className="counter-chip">{strings.limitCounter(ofType.length, limit)}</span> : undefined}
+        action={free && categories.state.status === 'ready' ? <span className={COUNTER_CHIP}>{strings.limitCounter(ofType.length, limit)}</span> : undefined}
       />
       <div {...tourTarget('categories-type')}>
         <Segmented label={strings.categoryTypeTabsLabel} options={CATEGORY_TYPES} value={type} optionKey={(option) => option} optionLabel={strings.typeFilter} onChange={setType} />
@@ -152,15 +160,15 @@ export function CategoriesScreen({ me, group, notify, onBack }: {
         : (
           <DndContext sensors={sensors} collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis]} onDragStart={liftFeedback} onDragEnd={dropped}>
             <SortableContext items={orderedIds} strategy={verticalListSortingStrategy}>
-              <ul className="rows" {...tourTarget('categories-list')}>
+              <ul className={ROWS} {...tourTarget('categories-list')}>
                 {orderedIds.map((id) => ofType.find((category) => category.id === id)).filter((category): category is Category => Boolean(category)).map((category) => {
                   const budget = budgetOf(category.id)
                   return (
                     <SortableCategory key={category.id} id={category.id} handleLabel={strings.moveCategory(category.name)}>
-                      <button type="button" className="row row-button pressable" onClick={() => setMode({ kind: 'form', category })}>
-                        <span className="icon-circle" aria-hidden="true">{category.icon}</span>
-                        <span className="row-main">
-                          <span className="row-title">{category.name}</span>
+                      <button type="button" className={SORTABLE_ROW} onClick={() => setMode({ kind: 'form', category })}>
+                        <span className={ICON_CIRCLE} aria-hidden="true">{category.icon}</span>
+                        <span className={ROW_MAIN}>
+                          <span className={ROW_TITLE}>{category.name}</span>
                           {budget && <CategoryBudget budget={budget} currency={group.currency} language={me.language} />}
                         </span>
                         <ChevronRightIcon />
@@ -195,10 +203,10 @@ function SortableCategory({ id, handleLabel, children }: { id: string; handleLab
   const { setNodeRef, setActivatorNodeRef, transform, transition, isDragging, attributes, listeners } = useSortable({ id })
   const style = { transform: CSS.Transform.toString(transform), transition }
   return (
-    <li ref={setNodeRef} style={style} data-reorder-id={id} className={isDragging ? 'reorder-dragging' : undefined}>
-      <span className="reorder-row">
+    <li ref={setNodeRef} style={style} data-reorder-id={id} data-dragging={isDragging || undefined}>
+      <span className={REORDER_ROW}>
         {children}
-        <button type="button" ref={setActivatorNodeRef} className="reorder-handle" aria-label={handleLabel} {...attributes} {...listeners}>
+        <button type="button" ref={setActivatorNodeRef} className={REORDER_HANDLE} aria-label={handleLabel} {...attributes} {...listeners}>
           <GripIcon />
         </button>
       </span>

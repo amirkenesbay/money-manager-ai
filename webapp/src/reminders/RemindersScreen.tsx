@@ -23,6 +23,7 @@ import { describeSchedule } from './schedule'
 import { cn } from '../ui/cn'
 import { REMINDER_OPEN, REMINDER_ROW } from './reminderStyles'
 import { CAPTION } from '../ui/textStyles'
+import { COUNTER_CHIP, ICON_CIRCLE, ROWS, ROW_MAIN, ROW_TITLE } from '../ui/rowStyles'
 
 const SKELETON_ROWS = 3
 
@@ -102,20 +103,20 @@ export function RemindersScreen({ me, notify, onBack }: {
       <ScreenHeader
         title={strings.remindersTitle}
         onBack={onBack}
-        action={limit !== null && reminders.state.status === 'ready' ? <span className="counter-chip">{strings.limitCounter(activeCount, limit)}</span> : undefined}
+        action={limit !== null && reminders.state.status === 'ready' ? <span className={COUNTER_CHIP}>{strings.limitCounter(activeCount, limit)}</span> : undefined}
       />
       {reminders.state.status === 'loading' && <SkeletonRows count={SKELETON_ROWS} />}
       {reminders.state.status === 'error' && <LoadError message={reminders.state.message} onRetry={reminders.reload} />}
       {reminders.state.status === 'ready' && (list.length === 0
         ? <EmptyCard icon={<BellIcon />} title={strings.remindersEmptyTitle} body={strings.remindersEmptyHint} />
         : (
-          <ul className="rows">
+          <ul className={ROWS}>
             {list.map((reminder) => (
               <li key={reminder.id} className={REMINDER_ROW}>
                 <button type="button" className={REMINDER_OPEN} aria-label={`${strings.editReminder}: ${reminder.name}`} onClick={() => setMode({ kind: 'form', reminder })}>
-                  <span className={cn('icon-circle', !reminder.isActive && 'text-muted')} aria-hidden="true">{reminder.icon}</span>
-                  <span className="row-main">
-                    <span className={cn('row-title', !reminder.isActive && 'text-muted')}>{reminder.name}</span>
+                  <span className={cn(ICON_CIRCLE, !reminder.isActive && 'text-muted')} aria-hidden="true">{reminder.icon}</span>
+                  <span className={ROW_MAIN}>
+                    <span className={cn(ROW_TITLE, !reminder.isActive && 'text-muted')}>{reminder.name}</span>
                     <span className={CAPTION}>{describeSchedule(reminder, me.language)}</span>
                   </span>
                 </button>

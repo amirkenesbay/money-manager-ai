@@ -8,6 +8,7 @@ import { fetchCategoryRules, forgetCategoryRule } from './categoriesApi'
 import { ROUND_BUTTON } from '../ui/styles'
 import { CAPTION, SECTION_TITLE } from '../ui/textStyles'
 import { cn } from '../ui/cn'
+import { ROW_MAIN, ROW_TITLE } from '../ui/rowStyles'
 
 export function RememberedPlaces({ groupId, type, categories, notify }: {
   groupId: string
@@ -37,8 +38,8 @@ export function RememberedPlaces({ groupId, type, categories, notify }: {
       <ul className="m-0 mt-1 list-none p-0">
         {ofType.map((rule) => (
           <li key={rule.id} className="flex min-h-[3.375rem] items-center gap-3 border-line py-1.5 not-first:border-t">
-            <span className="row-main">
-              <span className="row-title">{strings.rememberedPlace(rule.place)}</span>
+            <span className={ROW_MAIN}>
+              <span className={ROW_TITLE}>{strings.rememberedPlace(rule.place)}</span>
               <span className={CAPTION}>{rule.categoryIcon} {rule.categoryName}</span>
             </span>
             <button type="button" className={cn(ROUND_BUTTON, 'pressable press-well text-muted')} aria-label={strings.forgetPlace(rule.place)} onClick={() => void forget(rule.id)}>
