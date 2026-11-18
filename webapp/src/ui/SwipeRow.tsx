@@ -3,6 +3,10 @@ import { animate, motion, type PanInfo, useMotionValue, useMotionValueEvent } fr
 import { holdImpact, selectionTick } from '../telegram/haptics'
 import { LIQUID_SPRING } from './liquid'
 import { pastAction, swipeOutcome } from './swipeOutcome'
+import { SWIPE_FACE } from './styles'
+
+const ROW = 'group/swipe relative max-h-32 rounded-row data-leaving:animate-[row-collapse_0.26s_ease_0.12s_forwards]'
+const UNDER = 'absolute inset-0 flex items-center justify-between rounded-[inherit] px-4.5 text-sm font-action text-on-negative opacity-0 group-data-[side=to-left]/swipe:bg-negative group-data-[side=to-left]/swipe:opacity-100 group-data-[side=to-right]/swipe:bg-accent group-data-[side=to-right]/swipe:text-on-accent group-data-[side=to-right]/swipe:opacity-100'
 
 const HOLD_MS = 450
 const LEAVE_S = 0.22
@@ -71,13 +75,14 @@ export function SwipeRow({ children, leftLabel, rightLabel, onSwipeLeft, onSwipe
   }
 
   return (
-    <div className={`swipe-row ${side} ${leaving ? 'leaving' : ''}`}>
-      <span className="swipe-under" aria-hidden="true">
-        <span className="swipe-right">{rightLabel}</span>
-        <span className="swipe-left">{leftLabel}</span>
+    <div className={ROW} data-side={side || undefined} data-leaving={leaving || undefined}>
+      <span className={UNDER} aria-hidden="true">
+        <span className="group-data-[side=to-left]/swipe:invisible">{rightLabel}</span>
+        <span className="group-data-[side=to-right]/swipe:invisible">{leftLabel}</span>
       </span>
       <motion.div
-        className="swipe-face"
+        className={SWIPE_FACE}
+        data-slot="swipe-face"
         style={{ x }}
         drag="x"
         dragDirectionLock

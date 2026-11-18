@@ -9,6 +9,10 @@ import { GlassIcon } from './GlassIcon'
 import { PlusIcon } from './icons'
 import { INSET_BOTTOM_VAR, INSET_TOP_VAR } from '../telegram/telegramEnv'
 
+const FAB = 'group/fab fixed z-5 [transition:left_320ms_var(--screen-ease),top_320ms_var(--screen-ease),opacity_280ms,translate_280ms_var(--screen-ease)] data-concealed:pointer-events-none data-concealed:translate-y-20 data-concealed:opacity-0 data-dragging:transition-none'
+const FAB_BUTTON = 'grid size-(--fab-size) cursor-grab touch-none place-items-center rounded-full border-0 bg-glass-strong bg-[linear-gradient(180deg,var(--glass-rim-soft),transparent_55%)] text-text shadow-glass backdrop-glass select-none [transition:scale_var(--appear)] group-not-data-dragging/fab:active:scale-95 group-data-dragging/fab:scale-108 group-data-dragging/fab:cursor-grabbing motion-safe:group-not-data-dragging/fab:animate-[levitate_3.2s_ease-in-out_infinite]'
+const FAN_ITEM = 'pressable press-well absolute bottom-1 left-1 grid animate-[fan-out_0.5s_cubic-bezier(0.3,1.3,0.5,1)_both] place-items-center rounded-full border-0 bg-(--glass-sheet) p-0 shadow-glass-sm backdrop-glass [transform:translate(var(--fan-x),var(--fan-y))]'
+
 const TAP_DISTANCE = 6
 const FALLBACK_SIZE = 56
 const SAFE_TOP = 72
@@ -95,15 +99,14 @@ export function ManualFab({ quickCategories = [], onOpen, onDropOnBank }: { quic
     setDrag(null)
   }
 
-  const classes = ['manual-fab', position.side, drag ? 'dragging' : '', hidden ? 'concealed' : ''].filter(Boolean).join(' ')
   return (
-    <div className={classes} style={{ left: point.x, top: point.y }}>
-      {fanOpen && <button type="button" className="fab-fan-scrim" aria-label={strings.cancel} onClick={() => setFanOpen(false)} />}
+    <div className={FAB} data-side={position.side} data-dragging={drag !== null || undefined} data-concealed={hidden || undefined} style={{ left: point.x, top: point.y }}>
+      {fanOpen && <button type="button" className="fixed inset-0 -z-1 border-0 bg-transparent" aria-label={strings.cancel} onClick={() => setFanOpen(false)} />}
       {fanOpen && quickCategories.map((category, index) => (
         <button
           key={category.id}
           type="button"
-          className="fab-fan-item pressable"
+          className={FAN_ITEM}
           aria-label={category.name}
           style={fanStyle(index, quickCategories.length, position.side)}
           onClick={() => pick(category)}
@@ -114,7 +117,7 @@ export function ManualFab({ quickCategories = [], onOpen, onDropOnBank }: { quic
       <button
         ref={button}
         type="button"
-        className="manual-fab-button"
+        className={FAB_BUTTON}
         {...tourTarget('manual')}
         aria-label={strings.manualEntryLabel}
         onPointerDown={press}

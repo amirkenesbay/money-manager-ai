@@ -2,6 +2,8 @@ import confetti from 'canvas-confetti'
 import { notifyOutcome } from '../telegram/haptics'
 import { prefersLessMotion } from './motion'
 
+const COIN = 'pointer-events-none fixed z-20 size-[1.375rem] rounded-full bg-[radial-gradient(circle_at_35%_30%,#ffe08a,#e0a800)] shadow-[0_2px_4px_rgba(0,0,0,0.25)]'
+
 const PIECES = 90
 const SPREAD_DEG = 75
 const START_VELOCITY = 38
@@ -23,7 +25,7 @@ export function flyCoins(from: Element, to: Element): void {
   const end = to.getBoundingClientRect()
   Array.from({ length: COIN_COUNT }).forEach((_, index) => {
     const coin = document.createElement('span')
-    coin.className = 'coin'
+    coin.className = COIN
     coin.style.left = `${start.left + start.width / 2}px`
     coin.style.top = `${start.top + start.height / 2}px`
     document.body.appendChild(coin)

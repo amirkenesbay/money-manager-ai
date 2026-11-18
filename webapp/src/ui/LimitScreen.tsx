@@ -24,8 +24,8 @@ export function LimitScreen({ header, title, body, meterLabel, used, limit, subs
     <>
       <ScreenHeader title={header} onBack={onBack} />
       <StateView icon={LIMIT_ICON} title={title} body={body}>
-        <div className="limit-meter">
-          <span className="limit-meter-head">
+        <div className="flex flex-col gap-2.5 rounded-[1.25rem] px-4.5 py-3.5 text-left shadow-glass-well">
+          <span className="flex justify-between gap-3">
             <span className={CAPTION}>{meterLabel}</span>
             <span className={AMOUNT}>{strings.limitCounter(used, limit)}</span>
           </span>

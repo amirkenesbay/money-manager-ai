@@ -1,4 +1,4 @@
-import type { AnimationEventHandler } from 'react'
+import { SHAKE, type ShakeProps } from '../ui/useShake'
 import type { Currency } from '../api/types'
 import { currencySymbol } from '../format'
 import { strings } from '../strings'
@@ -16,7 +16,7 @@ export function EntryFigure({ amountText, resultText, currency, income, invalid,
   income: boolean
   invalid: boolean
   warning: boolean
-  shake: { shakeClass: string; onAnimationEnd: AnimationEventHandler }
+  shake: ShakeProps
   onChange: (text: string) => void
 }) {
   const displayed = displayExpression(amountText)
@@ -24,7 +24,7 @@ export function EntryFigure({ amountText, resultText, currency, income, invalid,
   const amountRef = useFitText<HTMLInputElement>(displayed)
   const resultRef = useFitText<HTMLOutputElement>(resultText)
   return (
-    <label className={cn(ENTRY_FIGURE, invalid && FIELD_INVALID, warning && FIELD_WARNING, shake.shakeClass)} onAnimationEnd={shake.onAnimationEnd}>
+    <label className={cn(ENTRY_FIGURE, SHAKE, invalid && FIELD_INVALID, warning && FIELD_WARNING)} {...shake}>
       <span className={ENTRY_AMOUNT_ROW}>
         <input
           ref={amountRef}

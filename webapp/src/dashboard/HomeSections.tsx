@@ -68,7 +68,7 @@ export function HomeBudgets({ groupId, language, onOpenAll, onAsk }: {
 
 function BudgetTile({ budget, language, onOpen }: { budget: Budget; language: string; onOpen: () => void }) {
   return (
-    <button type="button" className={cn('glass pressable flex min-w-0 flex-col gap-2 rounded-[1.5rem] p-3 text-left text-text short:gap-1.5 short:p-2.5 short:[&_.glass-icon]:size-8 shorter:gap-1 shorter:rounded-[1.125rem] shorter:px-2.5 shorter:py-2', ICON_SHORTER)} onClick={onOpen}>
+    <button type="button" className={cn('glass pressable flex min-w-0 flex-col gap-2 rounded-[1.5rem] p-3 text-left text-text short:gap-1.5 short:p-2.5 short:[&_[data-slot=glass-icon]]:size-8 shorter:gap-1 shorter:rounded-[1.125rem] shorter:px-2.5 shorter:py-2', ICON_SHORTER)} onClick={onOpen}>
       <GlassIcon emoji={budget.icon} />
       <span className="truncate text-md font-label shorter:text-sm">{budget.name}</span>
       <span className="block h-1.5 overflow-hidden rounded-[0.1875rem] bg-(--tint)" aria-hidden="true">

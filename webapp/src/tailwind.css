@@ -214,3 +214,95 @@
   from { opacity: 0.9; transform: scale(1); }
   to { opacity: 0; transform: scale(1.35); }
 }
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(0.5rem); }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@keyframes drop-in {
+  from { opacity: 0; transform: translate(-50%, -1rem); }
+}
+
+@keyframes screen-in-right {
+  from { opacity: 0; transform: translateX(30%); }
+}
+
+@keyframes screen-out-left {
+  to { opacity: 0; transform: translateX(-15%); }
+}
+
+@keyframes screen-in-left {
+  from { opacity: 0; transform: translateX(-15%); }
+}
+
+@keyframes screen-out-right {
+  to { opacity: 0; transform: translateX(30%); }
+}
+
+@keyframes levitate {
+  50% { translate: 0 -6px; }
+}
+
+@keyframes fan-out {
+  from { opacity: 0; transform: translate(0, 0) scale(0.3); }
+  60% { opacity: 1; transform: translate(var(--fan-x), var(--fan-y)) scale(1.12, 0.9); }
+  80% { transform: translate(var(--fan-x), var(--fan-y)) scale(0.97, 1.04); }
+}
+
+@keyframes island-open {
+  from { width: 7rem; min-height: 2.25rem; border-radius: 1.125rem; }
+}
+
+@keyframes island-content {
+  0%, 40% { opacity: 0; }
+}
+
+@keyframes island-close {
+  25% { width: min(100%, var(--column)); }
+  70% { opacity: 1; }
+  to { width: 7rem; min-height: 2.25rem; border-radius: 1.125rem; opacity: 0; }
+}
+
+@keyframes island-content-out {
+  to { opacity: 0; }
+}
+
+@keyframes meter-fill {
+  from { width: 0; }
+}
+
+@keyframes thinking-orbit {
+  0% { transform: rotate(0deg) translateX(1.4rem) rotate(0deg) scale(0.8); }
+  50% { transform: rotate(180deg) translateX(0.6rem) rotate(-180deg) scale(1.15); }
+  100% { transform: rotate(360deg) translateX(1.4rem) rotate(-360deg) scale(0.8); }
+}
+
+@keyframes shake {
+  20% { transform: translateX(-0.5rem); }
+  40% { transform: translateX(0.45rem); }
+  60% { transform: translateX(-0.3rem); }
+  80% { transform: translateX(0.2rem); }
+}
+
+@keyframes row-collapse {
+  to { max-height: 0; margin: 0; opacity: 0; }
+}
+
+@keyframes glass-float-1 {
+  33% { transform: translate(110px, 60px) scale(1.18); }
+  66% { transform: translate(30px, 140px) scale(0.9); }
+}
+
+@keyframes glass-float-2 {
+  30% { transform: translate(-120px, 80px) scale(1.15); }
+  65% { transform: translate(-40px, -70px) scale(0.92); }
+}
+
+@keyframes glass-float-3 {
+  40% { transform: translate(90px, -110px) scale(1.2); }
+  75% { transform: translate(-80px, -30px) scale(0.9); }
+}

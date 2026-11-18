@@ -119,7 +119,7 @@ function TransferFields({ group, owners, language, overview, initialFromId, init
     <>
       <div className={ENTRY} data-entry>
         <div className={ENTRY_HEAD}>
-          <span className={ENTRY_BALANCE}><GlassIcon kind="wallet" size="sm" className="circle" /><span className={AMOUNT}>{money(overview.total)}</span></span>
+          <span className={ENTRY_BALANCE}><GlassIcon kind="wallet" size="sm" className="rounded-full" /><span className={AMOUNT}>{money(overview.total)}</span></span>
           <Chip className="ml-auto" aria-label={`${strings.dateLabel}: ${dateChipLabel(date, quickDates, language)}`} onClick={() => setSheet('date')}>{dateChipLabel(date, quickDates, language)}</Chip>
         </div>
         <span className={SPACER} />

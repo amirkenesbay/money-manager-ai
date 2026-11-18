@@ -76,7 +76,7 @@ Sources this skill is distilled from:
 
 ## Tailwind v4 conventions (this repo)
 
-- Layers: `src/tailwind.css` imports Tailwind theme, preflight (on), `styles/tokens.css` and `styles/base.css` into `@layer base`; shared pattern classes live in `styles/patterns.css` and `ui/components.css` (`@layer components`); utilities win over both. Preflight resets are re-tuned only in `styles/base.css` (input padding/line-height, inline `svg`).
+- Layers: `src/tailwind.css` imports Tailwind theme, preflight (on), `styles/tokens.css` and `styles/base.css` into `@layer base`; the only component classes left are `glass`/`pressable` in `ui/components.css`, `liquid-kick-*` in `ui/liquid.css`, `moment*` and driver.js overrides in `onboarding/tour.css` (`@layer components`); everything else is utilities. Global rules (reduced-motion kill switch, view transitions, `react-modal-sheet-root`) live in `styles/base.css`, keyframes in `src/tailwind.css`. Preflight resets are re-tuned only in `styles/base.css` (input padding/line-height, inline `svg`).
 - Tokens: CSS variables in `styles/tokens.css` (light + `[data-theme='dark']`) → `@theme inline` in `src/tailwind.css`. Use semantic utilities (`bg-glass`, `text-muted`, `rounded-card`, `p-gutter`, `font-num`, `text-sm`). No raw hex/rgba in JSX when a token exists; default palette is reset on purpose.
 - Utility used by 2+ places → `@utility` in `tailwind.css` (`backdrop-glass`, `press-well` for the pressed shadow next to `pressable`, `row-divider` + `[--divider-inset:…]` for list separators, `sheen`, `mask-ring`…). Shared class strings live in `ui/styles.ts` or a feature `*Styles.ts`.
 - State hooks for selectors are data attributes (`data-entry`, `data-pinned`, `data-lifted`, `data-drag-row`, `data-drop-over`, `data-slot="button"`, `data-tone`), never marker classes. Multi-property primitives screens must override (`glass`, `pressable`) stay component classes in `ui/components.css` (`@layer components`).
@@ -98,7 +98,7 @@ Sources this skill is distilled from:
 
 ## Performance
 
-- No heavy dependency without lazy loading: `three/` engine, rare screens via `lazyNamed` (`ui/lazyNamed.ts`, `main/SectionScreen.tsx`), calendar via `operation/calendarLoader.ts`. Main chunk budget ≈ 520 kB (160 kB gzip); check `vite build` sizes.
+- No heavy dependency without lazy loading: `three/` engine, rare screens via `lazyNamed` (`ui/lazyNamed.ts`, `main/SectionScreen.tsx`), calendar via `operation/calendarLoader.ts`. Main chunk budget ≈ 530 kB (165 kB gzip; raised 2026-11-18 when styles moved from CSS into class strings); check `vite build` sizes.
 - Parallel independent requests, abort stale ones, `useAsync` cache keys.
 - Gestures: read-then-write, `requestAnimationFrame`, passive listeners. Animate only `transform`/`opacity`; never `transition: all`.
 

@@ -206,7 +206,7 @@ describe('OperationForm', () => {
     await userEvent.click(await screen.findByRole('button', { name: strings.record }))
 
     expect(screen.getByRole('alert')).toHaveTextContent(strings.amountInvalid)
-    expect(amountInput().closest('label')).toHaveClass('shake')
+    expect(amountInput().closest('label')).toHaveAttribute('data-shaking')
     expect(createOperation).not.toHaveBeenCalled()
   })
 

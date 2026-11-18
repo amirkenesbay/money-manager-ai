@@ -6,7 +6,7 @@ import { ROW_MAIN, ROW_TITLE } from './rowStyles'
 
 export function PremiumOffer({ historyDaysBack, subscribeUrl }: { historyDaysBack: number | null; subscribeUrl: string }) {
   return (
-    <button type="button" className="premium-offer pressable" onClick={() => openExternalLink(subscribeUrl)}>
+    <button type="button" className="pressable flex w-full items-center gap-3 rounded-[1.25rem] border-0 bg-glass px-4 py-3 text-left shadow-glass-well backdrop-glass" onClick={() => openExternalLink(subscribeUrl)}>
       <span className="text-accent"><LockIcon /></span>
       <span className={ROW_MAIN}>
         <span className={ROW_TITLE}>{strings.premiumHistoryTitle(historyDaysBack)}</span>

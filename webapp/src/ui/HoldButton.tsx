@@ -38,7 +38,7 @@ export function HoldButton({ label, disabled = false, onComplete }: { label: str
 
   return (
     <Button
-      className="hold-button"
+      className="relative touch-none overflow-hidden select-none"
       disabled={disabled}
       onPointerDown={start}
       onPointerUp={stop}
@@ -47,8 +47,8 @@ export function HoldButton({ label, disabled = false, onComplete }: { label: str
       onKeyDown={keyboard}
       onContextMenu={(event) => event.preventDefault()}
     >
-      <span className="hold-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
-      <span className="hold-label">{label}</span>
+      <span className="absolute inset-0 origin-left bg-[rgba(255,255,255,0.25)]" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
+      <span className="relative">{label}</span>
     </Button>
   )
 }

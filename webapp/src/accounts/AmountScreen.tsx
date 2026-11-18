@@ -11,6 +11,7 @@ import { FORM_KEYPAD } from '../operation/operationStyles'
 import { SPACER } from './accountStyles'
 import { AMOUNT, CAPTION } from '../ui/textStyles'
 import { cn } from '../ui/cn'
+import { SCREEN } from '../ui/styles'
 
 export function AmountScreen({ title, initial, currency, language, caption, doneLabel = strings.accountDone, note, tool, children, onDone, onBack }: {
   title: string
@@ -29,7 +30,7 @@ export function AmountScreen({ title, initial, currency, language, caption, done
   const amount = text.trim() === '' ? '0' : amountOfExpression(text)
   const press = (key: PadKey) => setText((current) => applyPadKey(current, key))
   return (
-    <div className="screen fixed inset-0 z-60 bg-bg" role="dialog" aria-modal="true" aria-label={title}>
+    <div className={cn(SCREEN, 'fixed inset-0 z-60 bg-bg')} data-screen role="dialog" aria-modal="true" aria-label={title}>
       <ScreenHeader title={title} onBack={onBack} />
       <div className="flex flex-col items-center gap-1.5 [&_b]:text-[1.1875rem] [&_b]:font-semibold">{children}</div>
       <span className={SPACER} />

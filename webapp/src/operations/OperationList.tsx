@@ -51,7 +51,7 @@ export function OperationList({ operations, currency, language, userId, actions,
           </button>
         )
         return (
-          <motion.li key={operation.id} className="border-line not-first:border-t [&_:is(.to-left,.to-right)_.swipe-face]:rounded-row [&_:is(.to-left,.to-right)_.swipe-face]:bg-(--glass-sheet)" {...ROW_MOTION}>
+          <motion.li key={operation.id} className="border-line not-first:border-t [&_[data-side]_[data-slot=swipe-face]]:rounded-row [&_[data-side]_[data-slot=swipe-face]]:bg-(--glass-sheet)" {...ROW_MOTION}>
             {actions
               ? (
                 <SwipeRow

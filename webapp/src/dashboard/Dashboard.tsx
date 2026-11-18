@@ -109,7 +109,7 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
             aria-label={strings.changeBalance(formatMoney(ready.balance.total, ready.balance.currency, language))}
             onClick={onEditBalance}
           >
-            <GlassIcon kind="wallet" size="sm" className="circle" />
+            <GlassIcon kind="wallet" size="sm" className="rounded-full" />
             <b className={cn(AMOUNT, 'text-[1.0625rem]')} data-secret>{formatMoney(ready.balance.total, ready.balance.currency, language)}</b>
           </button>
         )}

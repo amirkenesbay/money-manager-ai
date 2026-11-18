@@ -210,7 +210,7 @@ function FormFields({ group, userId, language, operation, initialType, initialCa
           income={type === 'INCOME'}
           invalid={amountInvalid}
           warning={huge}
-          shake={amountShake}
+          shake={amountShake.shakeProps}
           onChange={setAmountText}
         />
         {foreign && (

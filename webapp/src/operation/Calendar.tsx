@@ -4,7 +4,7 @@ import { formatMonthTitle, parseLocalDate, toIsoDate, toIsoMonth } from '../form
 import { strings } from '../strings'
 import { cn } from '../ui/cn'
 import { ChevronLeftIcon, ChevronRightIcon } from '../ui/icons'
-import { MONTH_ARROW } from '../ui/styles'
+import { MONTH_ARROW, MONTH_TITLE } from '../ui/styles'
 import { CAPTION } from '../ui/textStyles'
 
 const MONDAY = 1
@@ -17,7 +17,7 @@ const CLASS_NAMES = {
   nav: '',
   button_previous: cn(MONTH_ARROW, 'absolute top-0 left-0'),
   button_next: cn(MONTH_ARROW, 'absolute top-0 right-0'),
-  month_caption: 'month-nav-title flex min-h-touch items-center justify-center px-14',
+  month_caption: cn(MONTH_TITLE, 'flex min-h-touch items-center justify-center px-14'),
   month_grid: '-m-1.5 w-[calc(100%+0.75rem)] border-separate border-spacing-1.5 text-center',
   weekday: cn(CAPTION, 'font-medium'),
   day: 'group p-0',

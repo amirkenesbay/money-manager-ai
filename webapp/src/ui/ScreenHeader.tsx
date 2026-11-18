@@ -6,9 +6,9 @@ import { useScrolled } from './useScrolled'
 import { LINK_BUTTON } from './styles'
 import { TITLE } from './textStyles'
 
-const HEADER = 'sticky top-0 z-3 -mx-gutter flex flex-col items-start bg-transparent px-gutter py-1 [transition:background-color_0.2s_ease,padding_0.2s_ease] in-[.screen:has([data-entry])]:not-has-[[data-slot=back]]:hidden'
+const HEADER = 'sticky top-0 z-3 -mx-gutter flex flex-col items-start bg-transparent px-gutter py-1 [transition:background-color_0.2s_ease,padding_0.2s_ease] in-[[data-screen]:has([data-entry])]:not-has-[[data-slot=back]]:hidden'
 const HEADER_COMPACT = 'bg-(--dock-fill) pt-1.5 pb-4 backdrop-dock mask-fade-bottom'
-const HEADER_TITLE = cn(TITLE, '[transition:font-size_0.2s_ease] in-[.screen:has([data-entry])]:hidden')
+const HEADER_TITLE = cn(TITLE, '[transition:font-size_0.2s_ease] in-[[data-screen]:has([data-entry])]:hidden')
 
 export function ScreenHeader({ title, onBack, action }: { title: string; onBack: () => void; action?: ReactNode }) {
   const telegramBack = useBackButton(onBack)

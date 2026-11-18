@@ -10,7 +10,7 @@ import type { Navigation, SecondaryTab, Workspace } from './mainTypes'
 
 export function TabPanel({ active, hintsVisible, children }: { active: boolean; hintsVisible: boolean; children: ReactNode }) {
   return (
-    <div className="tab-panel" hidden={!active}>
+    <div className="contents" hidden={!active}>
       <HintScope visible={active && hintsVisible}>{children}</HintScope>
     </div>
   )

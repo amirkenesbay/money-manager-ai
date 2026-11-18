@@ -13,7 +13,7 @@ import { CalendarIcon } from '../ui/icons'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { Segmented } from '../ui/Segmented'
 import { useConfirmClosing } from '../ui/useConfirmClosing'
-import { useShake } from '../ui/useShake'
+import { SHAKE, useShake } from '../ui/useShake'
 import { type DueChoice, DUE_CHOICES, latestDueDate, quickDueDate } from './loanDates'
 import { createLoan, fetchLoanPeople } from './loansApi'
 import { DATE_CHIP, DATE_CHIP_ICON, DATE_CHIPS } from '../operation/operationStyles'
@@ -81,7 +81,7 @@ export function LoanForm({ group, language, initialPerson = '', initialDirection
     <>
       <ScreenHeader title={strings.loanNew} onBack={onBack} />
       <Segmented label={strings.loanNew} options={DIRECTIONS} value={direction} optionKey={(option) => option} optionLabel={directionLabel} onChange={setDirection} />
-      <label className={cn(AMOUNT_FIELD, attempted && amount === null && FIELD_INVALID, amountShake.shakeClass)} onAnimationEnd={amountShake.onAnimationEnd}>
+      <label className={cn(AMOUNT_FIELD, SHAKE, attempted && amount === null && FIELD_INVALID)} {...amountShake.shakeProps}>
         <span className={FIELD_LABEL}>{strings.amountLabel}</span>
         <span className={AMOUNT_INPUT_ROW}>
           <input className={cn(AMOUNT, AMOUNT_INPUT)} inputMode="decimal" autoComplete="off" placeholder="0" value={amountText} onChange={(event) => setAmountText(groupAmountInput(event.target.value))} />
@@ -91,8 +91,8 @@ export function LoanForm({ group, language, initialPerson = '', initialDirection
       <fieldset className={FIELD_GROUP}>
         <legend className={FIELD_LABEL}>{direction === 'LENT' ? strings.loanTo : strings.loanFrom}</legend>
         <input
-          className={cn(TEXT_FIELD, attempted && person.trim() === '' && FIELD_INVALID, personShake.shakeClass)}
-          onAnimationEnd={personShake.onAnimationEnd}
+          className={cn(TEXT_FIELD, SHAKE, attempted && person.trim() === '' && FIELD_INVALID)}
+          {...personShake.shakeProps}
           aria-label={direction === 'LENT' ? strings.loanTo : strings.loanFrom}
           maxLength={MAX_PERSON_LENGTH}
           value={person}

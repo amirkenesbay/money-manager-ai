@@ -8,6 +8,14 @@ export const REPORT_STACK = 'flex flex-col gap-3.5'
 
 export const GLASS_LIST = 'glass flex flex-col rounded-[1.375rem] p-1'
 
+export const SCREEN = 'mx-auto flex min-h-(--app-height) max-w-column flex-col gap-3.5 px-gutter pt-[calc(1.25rem+var(--inset-top))] pb-gutter [@media(max-height:680px)]:gap-2.5 [@media(max-height:680px)]:pt-[calc(1rem+var(--inset-top))]'
+
+export const WITH_TAB_BAR = 'pb-[calc(var(--gutter)+7rem)] short:pb-[calc(var(--gutter)+6rem)] shorter:pb-[calc(var(--gutter)+5rem)]'
+
+export const MONTH_TITLE = 'text-center font-num text-lg font-heading'
+
+export const SWIPE_FACE = 'relative touch-pan-y'
+
 export const CARD = 'flex flex-col gap-2 rounded-card bg-glass px-gutter py-4.5 shadow-glass backdrop-glass'
 
 export const WELL = 'flex flex-col gap-2 rounded-card px-gutter py-4.5 shadow-glass-well'

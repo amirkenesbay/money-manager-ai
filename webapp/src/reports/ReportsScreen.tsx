@@ -11,7 +11,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from '../ui/icons'
 import { Segmented } from '../ui/Segmented'
 import { AnalyticsView, CategoryView, ComparisonView, MembersView } from './reportViews'
 import { currentPeriodMonth, isCalendarMonth, monthRange } from '../operations/periods'
-import { MONTH_ARROW } from '../ui/styles'
+import { MONTH_ARROW, MONTH_TITLE } from '../ui/styles'
 import { TITLE } from '../ui/textStyles'
 
 const REPORT_TABS: ReportTab[] = ['analytics', 'comparison', 'members', 'category']
@@ -48,7 +48,7 @@ export function ReportsScreen({ me, group, initialMonth = null, onAddOperation, 
       </div>
       <ScreenTour hint="REPORTS" />
       {tab === 'category'
-        ? <p className="month-nav-title">{strings.categoryPeriod}</p>
+        ? <p className={MONTH_TITLE}>{strings.categoryPeriod}</p>
         : (
           <>
             <MonthNav tab={tab} month={month} currentMonth={currentMonth} startDay={group.monthStartDay} language={me.language} onChange={setMonth} />
@@ -74,11 +74,11 @@ function MonthNav({ tab, month, currentMonth, startDay, language, onChange }: {
     ? strings.comparisonPeriod(formatMonthName(shiftMonth(month, -1), language), formatMonthName(month, language))
     : monthTitle(month, startDay, language)
   return (
-    <div className="month-nav" {...tourTarget('reports-month')}>
+    <div className="flex items-center justify-between gap-2" {...tourTarget('reports-month')}>
       <button type="button" className={MONTH_ARROW} aria-label={strings.previousMonth} onClick={() => onChange(shiftMonth(month, -1))}>
         <ChevronLeftIcon />
       </button>
-      <span className="month-nav-title" aria-live="polite">{title}</span>
+      <span className={MONTH_TITLE} aria-live="polite">{title}</span>
       <button type="button" className={MONTH_ARROW} aria-label={strings.nextMonth} disabled={month >= currentMonth} onClick={() => onChange(shiftMonth(month, 1))}>
         <ChevronRightIcon />
       </button>

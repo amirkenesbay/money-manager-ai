@@ -40,6 +40,9 @@ import { OperationOverlay } from './OperationOverlay'
 import { SectionScreen } from './SectionScreen'
 import { TabContent, TabPanel } from './TabContent'
 import { useOperationMutations } from './useOperationMutations'
+import { SCREEN, WITH_TAB_BAR } from '../ui/styles'
+
+const ENTRY_SCREEN = 'has-data-entry:gap-2 has-data-entry:pt-[calc(0.75rem+var(--inset-top))] [@media(max-height:680px)]:has-data-entry:gap-2 [@media(max-height:680px)]:has-data-entry:pt-[calc(0.75rem+var(--inset-top))]'
 
 const SECONDARY_TABS = TABS.filter((candidate): candidate is SecondaryTab => candidate !== 'home')
 
@@ -59,7 +62,7 @@ export function MainScreen({ me, activeGroupId, onMeChanged }: { me: Me; activeG
 
   if (groups.state.status === 'loading') return <BootSkeleton />
   if (groups.state.status === 'error') {
-    return <main className="screen"><LoadError message={groups.state.message} onRetry={groups.reload} /></main>
+    return <main className={SCREEN} data-screen><LoadError message={groups.state.message} onRetry={groups.reload} /></main>
   }
   return (
     <HintsProvider me={me} onMeChanged={onMeChanged}>
@@ -229,7 +232,7 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
 
   return (
     <RefreshEpoch.Provider value={epoch}>
-      <main className={cn('screen has-data-entry:gap-2 has-data-entry:pt-[calc(0.75rem+var(--inset-top))]', !overlay && 'with-tab-bar')}>
+      <main className={cn(SCREEN, ENTRY_SCREEN, !overlay && WITH_TAB_BAR)} data-screen>
         <Suspense fallback={<SkeletonRows count={OVERLAY_SKELETON_ROWS} />}>
         {overlay?.kind === 'section' && workspace && (
           <SectionScreen
@@ -309,7 +312,7 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
           />
         )}
         </Suspense>
-        <div className="screen-section" style={overlay ? { display: 'none' } : undefined}>
+        <div className="contents" style={overlay ? { display: 'none' } : undefined}>
           <TabPanel active={tab === 'home' || !workspace} hintsVisible={!overlay && !welcomeOpen}>
             <Dashboard
               key={`${groupId}-${version}`}

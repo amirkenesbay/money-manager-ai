@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { strings } from '../strings'
 import { cn } from './cn'
 import { TAB_BAR, TAB_DOCK } from './tabBarStyles'
-import { RING_CARD } from './styles'
+import { RING_CARD, SCREEN } from './styles'
 
 const ROW_TITLE_WIDTHS = ['7rem', '5.25rem', '8rem', '6rem', '7.5rem', '5rem']
 const ROW_NOTE_WIDTHS = ['4rem', '3.25rem', '4.5rem', '3.5rem', '4.25rem', '3rem']
@@ -84,7 +84,7 @@ export function HomeSkeleton() {
 
 export function BootSkeleton() {
   return (
-    <main className="screen" aria-busy="true" aria-label={strings.loading}>
+    <main className={SCREEN} data-screen aria-busy="true" aria-label={strings.loading}>
       <div className="skeleton-appear flex flex-col gap-4">
         <span className="flex gap-2">
           <span className="glass h-touch w-28 rounded-pill" />

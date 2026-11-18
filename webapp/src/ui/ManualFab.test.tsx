@@ -26,7 +26,7 @@ describe('ManualFab', () => {
     fireEvent.pointerUp(button, { clientX: 40, clientY: 200, pointerId: 1 })
 
     expect(onOpen).not.toHaveBeenCalled()
-    expect(button.closest('.manual-fab')).toHaveClass('left')
+    expect(button.closest('[data-side]')).toHaveAttribute('data-side', 'left')
   })
 })
 

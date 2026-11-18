@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { cn } from './cn'
+import { GLASS_ICON, GLASS_ICON_SIZES, type GlassIconSize } from './glassIconStyles'
 
 export type GlassKind =
   | 'food' | 'cafe' | 'car' | 'health' | 'home' | 'fun' | 'pay' | 'gift' | 'other' | 'kids' | 'plane' | 'work' | 'phone' | 'bell'
@@ -12,8 +13,8 @@ interface Shape {
   front: ReactNode
 }
 
-const BK = 'glass-bk'
-const FR = 'glass-fr'
+const BK = 'fill-(--t)'
+const FR = 'fill-(--glass-frost) stroke-(--glass-frost-edge) [stroke-width:0.8]'
 
 const SHAPES: Record<GlassKind, Shape> = {
   food: { tone: 'green', back: <circle className={BK} cx="15.5" cy="6.5" r="4" />, front: <path className={FR} d="M4.5 9.5h15l-1.3 9.6a2.2 2.2 0 0 1-2.2 1.9H8a2.2 2.2 0 0 1-2.2-1.9z" /> },
@@ -65,15 +66,15 @@ const toneOf = (text: string): string => FALLBACK_TONES[[...text].reduce((sum, c
 
 const glassKindOfEmoji = (emoji: string | null | undefined): GlassKind | null => (emoji ? EMOJI_KINDS[emoji.trim()] ?? null : null)
 
-export function GlassIcon({ kind, emoji, size = 'md', className = '' }: { kind?: GlassKind | null; emoji?: string | null; size?: 'sm' | 'md' | 'lg' | 'round'; className?: string }) {
+export function GlassIcon({ kind, emoji, size = 'md', className = '' }: { kind?: GlassKind | null; emoji?: string | null; size?: GlassIconSize; className?: string }) {
   const resolved = kind ?? glassKindOfEmoji(emoji)
   const shape = resolved ? SHAPES[resolved] : null
   const tone = shape?.tone ?? toneOf(emoji ?? '')
   return (
-    <span className={cn('glass-icon', size, className)} style={{ '--t': `var(--tone-${tone})` } as CSSProperties} aria-hidden="true">
+    <span className={cn(GLASS_ICON, GLASS_ICON_SIZES[size], className)} data-slot="glass-icon" style={{ '--t': `var(--tone-${tone})` } as CSSProperties} aria-hidden="true">
       {shape
         ? <svg viewBox="0 0 24 24">{shape.back}{shape.front}</svg>
-        : <span className="glass-icon-emoji">{emoji}</span>}
+        : <span className="text-[1.25rem] leading-none">{emoji}</span>}
     </span>
   )
 }

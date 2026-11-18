@@ -26,7 +26,7 @@ import { DND_MEASURING, DROP_ANIMATION, liftFeedback, useDragClickGuard, useHold
 import { useAccounts } from './useAccounts'
 import { cn } from '../ui/cn'
 import { ACCOUNTS_PAGE, CARD_KIND, SPACER } from './accountStyles'
-import { AMOUNT, CAPTION, HINT } from '../ui/textStyles'
+import { AMOUNT, CAPTION, HINT, STATE_TITLE } from '../ui/textStyles'
 
 const SPLIT = 'glass flex flex-col gap-px rounded-[0.875rem] px-2.5 py-[0.4375rem] text-[0.6875rem] text-muted'
 const SPLIT_VALUE = cn(AMOUNT, 'text-md font-semibold text-text')
@@ -150,7 +150,7 @@ function AccountsList({ group, owners, language, overview, loading, error, onBac
       {overview && overview.accounts.length === 0 && (
         <section className="flex flex-col items-center gap-2 py-8 text-center" role="status">
           <AccountIcon shape="card" tint={tintOf('GREEN')} size="big" />
-          <h2 className="state-title">{strings.accountsEmptyTitle}</h2>
+          <h2 className={STATE_TITLE}>{strings.accountsEmptyTitle}</h2>
           <p className={HINT}>{strings.accountsEmptyHint}</p>
           <Button className="mt-3 self-stretch" onClick={() => setCreating(true)}>{strings.accountsNew}</Button>
         </section>

@@ -18,8 +18,8 @@ const TOAST_OFFSET = { top: 'calc(var(--inset-top, 0px) + 10px)' }
 const SWIPE_AWAY: ('top' | 'left' | 'right')[] = ['top', 'left', 'right']
 const COIN_INPUT = { onLanded: tapImpact }
 
-const SLOT = 'toast-slot flex w-full justify-center'
-const ISLAND = 'toast relative mx-auto flex min-h-13 w-[min(100%,var(--column))] items-center gap-3 overflow-hidden rounded-[1.75rem] bg-island py-1.5 pr-1.5 pl-3.5 text-on-island shadow-[0_10px_24px_rgba(0,0,0,0.28)]'
+const SLOT = 'group/slot flex w-full justify-center data-[removed=true]:data-[swipe-out=false]:opacity-100! data-[removed=true]:data-[swipe-out=false]:[--y:translateY(0)]!'
+const ISLAND = 'relative mx-auto flex min-h-13 w-[min(100%,var(--column))] items-center gap-3 overflow-hidden rounded-[1.75rem] bg-island py-1.5 pr-1.5 pl-3.5 text-on-island shadow-[0_10px_24px_rgba(0,0,0,0.28)] animate-[island-open_0.45s_cubic-bezier(0.2,0.9,0.25,1.15)] *:animate-[island-content_0.45s_ease_both] group-data-[removed=true]/slot:group-data-[swipe-out=false]/slot:animate-[island-close_0.2s_ease-in_forwards] group-data-[removed=true]/slot:group-data-[swipe-out=false]/slot:*:animate-[island-content-out_0.06s_linear_forwards] group-data-[removed=true]/slot:group-data-[swipe-out=false]/slot:*:whitespace-nowrap'
 const CHECK = cn(ICON_CIRCLE, 'bg-transparent text-(--island-accent) shadow-none')
 const DETAIL = cn(CAPTION, 'overflow-hidden font-num text-ellipsis whitespace-nowrap text-[rgba(245,245,244,0.7)]')
 const ACTION = 'pressable min-h-touch shrink-0 rounded-pill border-0 bg-[rgba(255,255,255,0.1)] px-3.5 text-sm font-action text-(--island-accent)'

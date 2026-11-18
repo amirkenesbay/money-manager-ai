@@ -15,6 +15,8 @@ import { updateGroup } from './groupsApi'
 import { AMOUNT, CAPTION, ERROR_TEXT, HINT, SHEET_TITLE } from '../ui/textStyles'
 import { cn } from '../ui/cn'
 
+const PREVIEW = 'flex flex-col items-center gap-2 pt-6 pb-4 text-center'
+
 export type UndoAction = ToastMessage['action']
 
 export function CurrencySheet({ group, language, onSaved, onClose }: {
@@ -72,13 +74,13 @@ function SwitchPreview({ group, to, language }: { group: Group; to: Currency; la
     [group.id, group.currency, to],
   )
   const { state } = useAsync(load)
-  if (state.status !== 'ready') return <p className={cn(CAPTION, 'switch-preview')}>{state.status === 'error' ? state.message ?? strings.rateMissing : strings.rateLoading}</p>
+  if (state.status !== 'ready') return <p className={cn(CAPTION, PREVIEW)}>{state.status === 'error' ? state.message ?? strings.rateMissing : strings.rateLoading}</p>
   const { total, rate } = state.data
   return (
-    <div className="switch-preview">
-      <span className="switch-from">{formatMoney(total, group.currency, language)}</span>
-      <span className="switch-arrow" aria-hidden="true">↓</span>
-      <span className={cn(AMOUNT, 'switch-to')}>{formatMoney(convertAmount(total, rate), to, language)}</span>
+    <div className={PREVIEW}>
+      <span className="font-num text-lg text-muted line-through">{formatMoney(total, group.currency, language)}</span>
+      <span className="text-muted" aria-hidden="true">↓</span>
+      <span className={cn(AMOUNT, 'text-[2.75rem] tracking-[-0.03em]')}>{formatMoney(convertAmount(total, rate), to, language)}</span>
       <span className={CAPTION}>{rateText(rate, group.currency, to, language)}</span>
     </div>
   )

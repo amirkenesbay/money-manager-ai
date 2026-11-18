@@ -36,7 +36,7 @@ export function EntryHead({ groupId, showBalance, version, type, amount, currenc
     <div className={ENTRY_HEAD}>
       {total !== null && (
         <button type="button" className={cn(ENTRY_BALANCE, 'pressable')} aria-label={strings.changeBalance(money(total))} onClick={onEditBalance}>
-          <GlassIcon kind="wallet" size="sm" className="circle" />
+          <GlassIcon kind="wallet" size="sm" className="rounded-full" />
           <span className={AMOUNT}>{money(total)}</span>
         </button>
       )}

@@ -46,15 +46,4 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .toast,
-  .toast > *,
-  .toast-slot .toast {
-    animation-duration: 0.01ms;
-  }
-}
-
-.glass-backdrop.busy span {
-  animation-play-state: paused;
-}
 }

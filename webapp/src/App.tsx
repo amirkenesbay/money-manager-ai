@@ -7,6 +7,7 @@ import { applyLanguage, strings } from './strings'
 import { LoadError } from './ui/LoadError'
 import { BootSkeleton } from './ui/Skeleton'
 import { StateView } from './ui/StateView'
+import { SCREEN } from './ui/styles'
 
 export function App({ insideTelegram }: { insideTelegram: boolean }) {
   if (!insideTelegram) {
@@ -58,5 +59,5 @@ function MeScreen() {
 }
 
 function Screen({ children }: { children: ReactNode }) {
-  return <main className="screen">{children}</main>
+  return <main className={SCREEN} data-screen>{children}</main>
 }
