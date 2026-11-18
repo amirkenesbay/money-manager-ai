@@ -18,6 +18,7 @@ private const val TOOL_DOCS_PATH = "prompts/ai-tools.json"
 private const val VOICE_TRANSCRIPTION_PROMPT_PATH = "prompts/ai-voice-transcription.md"
 private const val OUT_OF_CONTEXT_PROMPT_PATH = "prompts/ai-out-of-context.md"
 private const val IMPORT_COLUMNS_PROMPT_PATH = "prompts/ai-import-columns.md"
+private const val VOICE_AMOUNT_PROMPT_PATH = "prompts/ai-voice-amount.md"
 private const val PLACEHOLDER_TABLE = "{table}"
 
 private const val PLACEHOLDER_USER_MESSAGE = "{userMessage}"
@@ -58,6 +59,8 @@ class AiPromptService {
     val toolDocsJson: String by lazy { loadPrompt(TOOL_DOCS_PATH) }
 
     val voiceTranscriptionPrompt: String by lazy { loadPrompt(VOICE_TRANSCRIPTION_PROMPT_PATH) }
+
+    val voiceAmountPrompt: String by lazy { loadPrompt(VOICE_AMOUNT_PROMPT_PATH) }
 
     private val importColumnsTemplate: String by lazy { loadPrompt(IMPORT_COLUMNS_PROMPT_PATH) }
 

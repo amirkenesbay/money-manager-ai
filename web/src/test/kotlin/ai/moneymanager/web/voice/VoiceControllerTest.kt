@@ -27,6 +27,12 @@ import ai.moneymanager.web.ApiWebLayerSetup
 import ai.moneymanager.web.access.GroupAccessGuard
 import ai.moneymanager.web.ai.AiRequestGuard
 import ai.moneymanager.web.ask.AskAnswers
+import ai.moneymanager.web.account.VoiceTransfers
+import ai.moneymanager.service.account.AccountService
+import ai.moneymanager.service.nlp.VoiceAmountAi
+import ai.moneymanager.repository.entity.AccountEntity
+import ai.moneymanager.domain.model.account.AccountColor
+import ai.moneymanager.domain.model.account.AccountKind
 import ai.moneymanager.web.loan.VoiceLoans
 import ai.moneymanager.service.loan.LoanService
 import ai.moneymanager.domain.model.loan.LoanDirection
@@ -60,7 +66,7 @@ private const val PARSE_VOICE = "parseVoiceCommands"
 
 @WebMvcTest(controllers = [VoiceController::class])
 @ApiWebLayerSetup
-@Import(GroupAccessGuard::class, UserCalendar::class, AiRequestGuard::class, AskAnswers::class, VoiceLoans::class, ForeignCommands::class)
+@Import(GroupAccessGuard::class, UserCalendar::class, AiRequestGuard::class, AskAnswers::class, VoiceLoans::class, VoiceTransfers::class, ForeignCommands::class)
 class VoiceControllerTest {
     @Autowired
     private lateinit var mockMvc: MockMvc
@@ -91,6 +97,12 @@ class VoiceControllerTest {
 
     @MockitoBean
     private lateinit var askService: AskService
+
+    @MockitoBean
+    private lateinit var accountService: AccountService
+
+    @MockitoBean
+    private lateinit var voiceAmountAi: VoiceAmountAi
 
     @MockitoBean
     private lateinit var askSuggestionService: AskSuggestionService
@@ -185,6 +197,28 @@ class VoiceControllerTest {
             .andExpect(jsonPath("$.loan.kind").value("NEW"))
             .andExpect(jsonPath("$.loan.person").value("Ерлан"))
             .andExpect(jsonPath("$.loan.note").value("на ремонт"))
+    }
+
+    @Test
+    fun `turns a spoken transfer into a transfer draft with matched accounts`() {
+        val kaspi = AccountEntity(id = ObjectId(), groupId = groupId, name = "Kaspi Gold", bank = "Kaspi", kind = AccountKind.CARD, color = AccountColor.RED)
+        `when`(commandParserService.parseVoiceCommands(audio, GROUP_CONTEXT, WAV_MIME_TYPE, AiSurface.MINI_APP))
+            .thenReturn(listOf(BotCommand.TransferBetweenAccounts("Каспи", "Депозит", java.math.BigDecimal("50000"))))
+        `when`(accountService.findSpoken(groupId, "Каспи")).thenReturn(kaspi)
+
+        mockMvc.perform(voice(audio))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.transfer.fromAccountId").value(checkNotNull(kaspi.id).toHexString()))
+            .andExpect(jsonPath("$.transfer.amount").value(50000))
+    }
+
+    @Test
+    fun `hears one spoken amount for a reconcile step`() {
+        `when`(voiceAmountAi.amountOf(audio, WAV_MIME_TYPE)).thenReturn(java.math.BigDecimal("487600"))
+
+        mockMvc.perform(post("/api/v1/groups/$groupId/voice/amount").withTelegramAuth().contentType(WAV_MIME_TYPE).content(audio))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.amount").value(487600))
     }
 
     @Test

@@ -4,6 +4,7 @@ import ai.moneymanager.domain.model.CategoryType
 import ai.moneymanager.domain.model.ForeignAmount
 import ai.moneymanager.domain.model.RecurrenceUnit
 import ai.moneymanager.domain.model.question.AnswerCard
+import ai.moneymanager.web.account.VoiceTransferResponse
 import ai.moneymanager.web.loan.VoiceLoanResponse
 import org.bson.types.ObjectId
 import java.math.BigDecimal
@@ -13,6 +14,11 @@ data class VoiceResponse(
     val operations: List<VoiceOperationResponse>,
     val answer: AnswerCard? = null,
     val loan: VoiceLoanResponse? = null,
+    val transfer: VoiceTransferResponse? = null,
+)
+
+data class VoiceAmountResponse(
+    val amount: BigDecimal?,
 )
 
 data class VoiceOperationResponse(

@@ -19,6 +19,8 @@ import ai.moneymanager.web.API_V1_PREFIX
 import ai.moneymanager.web.access.GroupAccessGuard
 import ai.moneymanager.web.ai.AiRequestGuard
 import ai.moneymanager.web.ask.AskAnswers
+import ai.moneymanager.service.nlp.VoiceAmountAi
+import ai.moneymanager.web.account.VoiceTransfers
 import ai.moneymanager.web.loan.VoiceLoans
 import ai.moneymanager.web.error.API_ERROR_KEY_PREFIX
 import ai.moneymanager.web.error.badRequest
@@ -53,8 +55,18 @@ class VoiceController(
     private val aiRequestGuard: AiRequestGuard,
     private val askAnswers: AskAnswers,
     private val voiceLoans: VoiceLoans,
+    private val voiceTransfers: VoiceTransfers,
     private val foreignCommands: ForeignCommands,
+    private val voiceAmountAi: VoiceAmountAi,
 ) {
+    @PostMapping("/amount", consumes = [WAV_MIME_TYPE])
+    fun amount(user: UserInfo, @PathVariable groupId: ObjectId, @RequestBody audio: ByteArray): VoiceAmountResponse {
+        groupAccessGuard.requireMember(user, groupId)
+        requireWav(audio)
+        aiRequestGuard.requireQuota(user)
+        return VoiceAmountResponse(voiceAmountAi.amountOf(audio, WAV_MIME_TYPE))
+    }
+
     @PostMapping(consumes = [WAV_MIME_TYPE])
     fun parse(user: UserInfo, @PathVariable groupId: ObjectId, @RequestBody audio: ByteArray): VoiceResponse {
         val group = groupAccessGuard.requireMember(user, groupId)
@@ -73,7 +85,7 @@ class VoiceController(
                 suggestOperation(command, categories, today, rules)?.toResponse()?.withRepeat(repeatOf(command))?.withShare(expenseShareOf(command, speakerId, members))?.copy(original = originalOf(command))
             }
             .take(MAX_VOICE_OPERATIONS)
-        return VoiceResponse(operations, askAnswers.answerOf(user, group, commands), voiceLoans.loanOf(groupId, speakerId, commands, today))
+        return VoiceResponse(operations, askAnswers.answerOf(user, group, commands), voiceLoans.loanOf(groupId, speakerId, commands, today), voiceTransfers.transferOf(groupId, commands))
     }
 
     private fun requireWav(audio: ByteArray) {
