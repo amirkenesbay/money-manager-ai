@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Account, AccountsOverview, CategoryType, Group } from '../api/types'
-import { formatMoney, formatNumber } from '../format'
+import { formatMoney, formatNumber, POSITIVE_SIGN } from '../format'
 import { SNAPPY_SPRING } from '../ui/motion'
 import { strings } from '../strings'
 import { Button } from '../ui/Button'
@@ -93,7 +93,7 @@ function DifferenceChip({ difference, money }: { difference: number; money: (val
     <AnimatePresence>
       {difference !== 0 && (
         <motion.span key="diff" className={cn('mt-0 rounded-2xl bg-glass-strong px-3 py-[0.3125rem] text-md font-semibold shadow-[inset_0_1px_0_var(--glass-rim)]', difference < 0 ? 'text-negative' : 'text-accent')} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={SNAPPY_SPRING}>
-          {difference > 0 ? '+' : ''}{money(difference)}
+          {difference > 0 ? POSITIVE_SIGN : ''}{money(difference)}
         </motion.span>
       )}
     </AnimatePresence>
@@ -176,7 +176,7 @@ function SummaryRow({ account, index, actual, difference, language, money, busy,
         </span>
         {difference === 0
           ? <span className="text-md font-semibold text-accent">{strings.accountMatches}</span>
-          : <span className={cn(ROW_SUM, difference < 0 ? 'text-negative' : 'text-accent')}>{difference > 0 ? '+' : ''}{money(difference)}</span>}
+          : <span className={cn(ROW_SUM, difference < 0 ? 'text-negative' : 'text-accent')}>{difference > 0 ? POSITIVE_SIGN : ''}{money(difference)}</span>}
       </div>
       <AnimatePresence initial={false}>
         {difference !== 0 && (

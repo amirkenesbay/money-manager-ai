@@ -3,11 +3,17 @@ import { CURRENCY_CATALOG } from './currencies'
 import { strings } from './strings'
 
 const FRACTION_DIGITS = 2
-const POSITIVE_SIGN = '+'
+export const POSITIVE_SIGN = '+'
 export const NEGATIVE_SIGN = '−'
 export const NO_BREAK_SPACE = '\u00A0'
 const ISO_MONTH_LENGTH = 7
 const META_SEPARATOR = ', '
+const PERCENT_SIGN = '%'
+
+export function formatSignedPercent(change: number): string {
+  const sign = change > 0 ? POSITIVE_SIGN : change < 0 ? NEGATIVE_SIGN : ''
+  return `${sign}${Math.abs(change)}${PERCENT_SIGN}`
+}
 
 export const currencySymbol = (currency: Currency): string => CURRENCY_CATALOG[currency].symbol
 

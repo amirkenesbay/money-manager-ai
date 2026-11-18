@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { strings } from './strings'
 import { asRendered } from './test/text'
-import { formatDayLabel, formatMoney, formatMonthShort, formatMonthTitle, formatPeriod, formatSignedMoney, shiftMonth } from './format'
+import { formatDayLabel, formatMoney, formatMonthShort, formatMonthTitle, formatPeriod, formatSignedMoney, formatSignedPercent, shiftMonth } from './format'
 
 const LANGUAGE = 'ru'
 
@@ -31,6 +31,12 @@ describe('format', () => {
     expect(formatDayLabel('2026-10-01', today, LANGUAGE)).toBe(strings.today)
     expect(formatDayLabel('2026-09-30', today, LANGUAGE)).toBe(strings.yesterday)
     expect(formatDayLabel('2026-09-20', today, LANGUAGE)).toBe('20 сентября')
+  })
+
+  it('signs a percent change and leaves zero unsigned', () => {
+    expect(formatSignedPercent(12)).toBe('+12%')
+    expect(formatSignedPercent(-5)).toBe('−5%')
+    expect(formatSignedPercent(0)).toBe('0%')
   })
 
   it('titles a month without the year suffix', () => {
