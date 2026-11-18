@@ -630,6 +630,8 @@ These features will add new states, entities (Transaction), and extend the NLP c
 
 ## Clean Code Principles
 
+> **Skills to load first.** Before writing, changing, refactoring or reviewing any code (backend or `webapp/`), load the `clean-code` skill (`.claude/skills/clean-code`); it sits on top of the Ponytail plugin (smallest complete change). For webapp review also `frontend-code-review`; for anything the user sees also `liquid-glass-design`. Where a skill and this file disagree, this file wins.
+
 > **Mandatory for Claude — non-negotiable, on every task without exception.**
 > SOLID, DRY, KISS, YAGNI and the rest of the principles below are not aspirational guidelines — they are a hard contract. Every code change Claude produces must satisfy them. "I will refactor later" is forbidden; extraction and dedup happen in the same change that introduces the duplication.
 
