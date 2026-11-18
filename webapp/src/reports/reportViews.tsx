@@ -14,17 +14,21 @@ import { MonthBars, RingChart } from './charts'
 import { ReportFrame } from './ReportFrame'
 import type { ReportContext } from './ReportsScreen'
 import { fetchAnalytics, fetchCategoryReport, fetchComparison, fetchMembers } from './reportsApi'
+import { cn } from '../ui/cn'
+import { REPORT_STACK } from '../ui/styles'
+
+const SPLIT_ROW = 'flex items-center justify-between gap-3'
 
 const EMPTY_REPORT_ICON = '📊'
 
-function useMonthReport<T>(fetcher: (groupId: string, month: string, signal: AbortSignal) => Promise<T>, context: ReportContext) {
+function useMonthReport<T>(kind: string, fetcher: (groupId: string, month: string, signal: AbortSignal) => Promise<T>, context: ReportContext) {
   const { group, month } = context
   const load = useCallback((signal: AbortSignal) => fetcher(group.id, month, signal), [fetcher, group.id, month])
-  return useAsync(load)
+  return useAsync(load, `report:${kind}:${group.id}:${month}`)
 }
 
 export function AnalyticsView({ context }: { context: ReportContext }) {
-  const report = useMonthReport(fetchAnalytics, context)
+  const report = useMonthReport('analytics', fetchAnalytics, context)
   return <ReportFrame report={report} context={context}>{(data) => <Analytics report={data} context={context} />}</ReportFrame>
 }
 
@@ -43,29 +47,29 @@ function Analytics({ report, context }: { report: AnalyticsReport; context: Repo
   const focused = selected === null ? null : slices[selected]
   const toggle = (index: number) => setSelected((current) => (current === index ? null : index))
   return (
-    <section className="report">
-      <RingChart values={slices.map((slice) => slice.value)} label={strings.expensesByCategory(monthTitle)} selected={selected} onSelect={toggle}>
+    <section className={REPORT_STACK}>
+      <RingChart values={slices.map((slice) => slice.value)} label={strings.expensesByCategory(monthTitle)} selected={selected}>
         <span className="caption">{focused ? focused.name : strings.expensesLabel}</span>
-        <span className="amount donut-total">{money(focused ? focused.value : expense)}</span>
+        <span className="amount amount-primary text-[1.125rem]">{money(focused ? focused.value : expense)}</span>
       </RingChart>
-      <ul className="legend">
+      <ul className="glass m-0 flex list-none flex-col rounded-[1.5rem] px-3 py-1">
         {slices.map((slice, index) => (
-          <li key={slice.name}>
-            <button type="button" className="legend-row pressable" aria-pressed={selected === index} onClick={() => toggle(index)}>
-              <span className="legend-swatch" style={{ background: chartColor(index) }} aria-hidden="true" />
-              <span className="legend-name">{slice.name}</span>
-              <span className="caption legend-percent">{Math.round(percentOf(slice.value, expense))}%</span>
+          <li key={slice.name} className="border-line not-first:border-t">
+            <button type="button" className="group pressable flex min-h-13 w-full items-center gap-2.5 border-0 bg-transparent px-1 py-0 text-left text-inherit [font:inherit]" aria-pressed={selected === index} onClick={() => toggle(index)}>
+              <span className="size-3 shrink-0 rounded-sm" style={{ background: chartColor(index) }} aria-hidden="true" />
+              <span className="min-w-0 grow truncate font-label group-aria-pressed:text-accent">{slice.name}</span>
+              <span className="caption w-11 text-right">{Math.round(percentOf(slice.value, expense))}%</span>
               <span className="amount">{money(slice.value)}</span>
             </button>
           </li>
         ))}
       </ul>
-      <dl className="facts well">
+      <dl className="glass m-0 flex flex-col gap-3 rounded-[1.5rem] px-[1.125rem] py-4">
         {report.maxExpense && (
-          <Fact label={strings.maxExpense} value={`${report.maxExpense.icon} ${money(report.maxExpense.amount)} · ${formatDayLabel(report.maxExpense.date, new Date(), language)}`} />
+          <Fact label={strings.maxExpense} value={`${report.maxExpense.icon} ${money(report.maxExpense.amount)}, ${formatDayLabel(report.maxExpense.date, new Date(), language)}`} />
         )}
         {report.mostExpensiveDay && (
-          <Fact label={strings.mostExpensiveDay} value={`${formatDayLabel(report.mostExpensiveDay.date, new Date(), language)} · ${money(report.mostExpensiveDay.total)}`} />
+          <Fact label={strings.mostExpensiveDay} value={`${formatDayLabel(report.mostExpensiveDay.date, new Date(), language)}, ${money(report.mostExpensiveDay.total)}`} />
         )}
       </dl>
     </section>
@@ -74,9 +78,9 @@ function Analytics({ report, context }: { report: AnalyticsReport; context: Repo
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="fact">
+    <div className="flex flex-col gap-0.5">
       <dt className="caption">{label}</dt>
-      <dd className="row-title">{value}</dd>
+      <dd className="row-title m-0">{value}</dd>
     </div>
   )
 }
@@ -90,7 +94,7 @@ function EmptyMonth({ context }: { context: ReportContext }) {
 }
 
 export function ComparisonView({ context }: { context: ReportContext }) {
-  const report = useMonthReport(fetchComparison, context)
+  const report = useMonthReport('comparison', fetchComparison, context)
   return (
     <ReportFrame report={report} context={context}>
       {(data) => {
@@ -98,7 +102,7 @@ export function ComparisonView({ context }: { context: ReportContext }) {
         const empty = [data.expense, data.income].every((pair) => Number(pair.previous) === 0 && Number(pair.current) === 0)
         if (empty) return <EmptyMonth context={context} />
         return (
-          <section className="report">
+          <section className={REPORT_STACK}>
             <ComparisonCard title={strings.comparisonExpense} pair={data.expense} months={months} currency={data.currency} language={context.me.language} lowerIsBetter />
             <ComparisonCard title={strings.comparisonIncome} pair={data.income} months={months} currency={data.currency} language={context.me.language} />
           </section>
@@ -123,8 +127,8 @@ function ComparisonCard({ title, pair, months, currency, language, lowerIsBetter
   const better = change !== null && change !== 0 && (change < 0) === lowerIsBetter
   const tone = change === null || change === 0 ? 'caption' : better ? 'income' : 'negative'
   return (
-    <article className="card comparison">
-      <header className="comparison-head">
+    <article className="card">
+      <header className={SPLIT_ROW}>
         <h2 className="section-title">{title}</h2>
         {change !== null && <span className={`row-title ${tone}`}>{`${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change)}%`}</span>}
       </header>
@@ -132,8 +136,8 @@ function ComparisonCard({ title, pair, months, currency, language, lowerIsBetter
         { month: months.previous, value: previous, color: 'var(--accent-soft)' },
         { month: months.current, value: current, color: 'var(--accent)' },
       ].map((bar) => (
-        <div key={bar.month} className="comparison-bar">
-          <span className="comparison-bar-head">
+        <div key={bar.month} className="flex flex-col gap-1.5">
+          <span className={SPLIT_ROW}>
             <span className="caption">{formatMonthTitle(bar.month, language)}</span>
             <span className="amount">{formatMoney(String(bar.value), currency, language)}</span>
           </span>
@@ -145,16 +149,16 @@ function ComparisonCard({ title, pair, months, currency, language, lowerIsBetter
 }
 
 export function MembersView({ context }: { context: ReportContext }) {
-  const report = useMonthReport(fetchMembers, context)
+  const report = useMonthReport('members', fetchMembers, context)
   const { group, me } = context
   return (
     <ReportFrame report={report} context={context}>
       {(data) => (
-        <section className="report">
+        <section className={REPORT_STACK}>
           <p className="caption">{strings.membersCaption(group.name)}</p>
-          {group.type === 'PERSONAL' && <p className="hint-box caption">{strings.membersSolo}</p>}
+          {group.type === 'PERSONAL' && <p className="caption">{strings.membersSolo}</p>}
           {data.expenseByMember.length === 0
-            ? <p className="hint-box caption">{strings.membersEmpty}</p>
+            ? <p className="caption">{strings.membersEmpty}</p>
             : <MemberCards members={data.expenseByMember} currency={data.currency} language={me.language} />}
         </section>
       )}
@@ -167,10 +171,10 @@ function MemberCards({ members, currency, language }: { members: MemberAmount[];
   return (
     <ul className="rows">
       {members.map((member) => (
-        <li key={member.name} className="card member">
-          <span className="member-head">
-            <span className="icon-circle member-initial" aria-hidden="true">{initialOf(member.name)}</span>
-            <span className="row-title member-name">{member.name}</span>
+        <li key={member.name} className="card">
+          <span className={SPLIT_ROW}>
+            <span className="icon-circle font-action text-accent" aria-hidden="true">{initialOf(member.name)}</span>
+            <span className="row-title min-w-0 grow truncate">{member.name}</span>
             <span className="amount">{formatMoney(member.total, currency, language)}</span>
           </span>
           <Meter percent={percentOf(Number(member.total), max)} />
@@ -189,10 +193,10 @@ export function CategoryView({ context }: { context: ReportContext }) {
     return <ReportFrame report={categories} context={context}>{() => null}</ReportFrame>
   }
   const expenseCategories = categories.state.data.filter((category) => category.type === 'EXPENSE')
-  if (expenseCategories.length === 0) return <p className="hint-box caption">{strings.noExpenseCategories}</p>
+  if (expenseCategories.length === 0) return <p className="caption">{strings.noExpenseCategories}</p>
   const categoryId = selected ?? expenseCategories[0].id
   return (
-    <section className="report">
+    <section className={REPORT_STACK}>
       <ChipSelect
         label={strings.categoryFilterLabel}
         value={categoryId}
@@ -207,7 +211,7 @@ export function CategoryView({ context }: { context: ReportContext }) {
 function CategoryHistory({ categoryId, context }: { categoryId: string; context: ReportContext }) {
   const { group, me } = context
   const load = useCallback((signal: AbortSignal) => fetchCategoryReport(group.id, categoryId, signal), [group.id, categoryId])
-  const report = useAsync(load)
+  const report = useAsync(load, `report:category:${group.id}:${categoryId}`)
   return (
     <ReportFrame report={report} context={context}>
       {(data) => <CategoryMonths months={data.months} title={`${data.icon} ${data.name}`} currency={data.currency} language={me.language} />}
@@ -228,7 +232,7 @@ function CategoryMonths({ months, title, currency, language }: { months: Categor
           caption: formatCompactMoney(Number(month.total), language),
         }))}
       />
-      <p className="average">
+      <p className={cn(SPLIT_ROW, 'px-1 text-sm')}>
         <span className="caption">{strings.categoryAverage}</span>
         <span className="amount">{formatMoney(String(Math.round(average)), currency, language)}</span>
       </p>

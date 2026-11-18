@@ -19,7 +19,7 @@ import { SkeletonRows } from '../ui/Skeleton'
 import { useSubmit } from '../ui/useSubmit'
 import { intervalUnitOf, RECURRENCE_UNITS } from './recurrence'
 import { createRecurring, deleteRecurring, type RecurringInput, updateRecurring } from './recurringApi'
-import '../reminders/reminders.css'
+import { INTERVAL_INPUT, INTERVAL_ROW } from '../reminders/reminderStyles'
 
 const MODES: RecurringMode[] = ['AUTO', 'REMIND']
 const CATEGORY_SKELETON_ROWS = 3
@@ -80,9 +80,9 @@ export function RecurringForm({ group, payment, onBack, onSaved, onDeleted, onLi
       <input className="text-field" aria-label={strings.commentLabel} placeholder={strings.commentPlaceholder} maxLength={MAX_COMMENT_LENGTH} value={description} onChange={(event) => setDescription(event.target.value)} />
       <fieldset className="field-group">
         <legend className="field-label">{strings.repeatLabel}</legend>
-        <div className="interval-row">
+        <div className={INTERVAL_ROW}>
           <span className="caption">{strings.intervalLabel}</span>
-          <input className="text-field interval-input" inputMode="numeric" aria-label={strings.intervalLabel} aria-invalid={!intervalValid} value={intervalText} onChange={(event) => setIntervalText(event.target.value)} />
+          <input className={INTERVAL_INPUT} inputMode="numeric" aria-label={strings.intervalLabel} aria-invalid={!intervalValid} value={intervalText} onChange={(event) => setIntervalText(event.target.value)} />
           <ChipSelect
             label={strings.repeatLabel}
             value={unit}

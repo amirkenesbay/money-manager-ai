@@ -12,7 +12,7 @@ interface ExtraPages {
 
 export function useOperationsFeed(groupId: string, query: OperationsQuery) {
   const loadFirstPage = useCallback((signal: AbortSignal) => fetchOperations(groupId, query, 0, signal), [groupId, query])
-  const firstPage = useAsync(loadFirstPage)
+  const firstPage = useAsync(loadFirstPage, `operations:${groupId}:${JSON.stringify(query)}`)
   const [extra, setExtra] = useState<ExtraPages | null>(null)
   const [shown, setShown] = useState<OperationsPage | null>(null)
 

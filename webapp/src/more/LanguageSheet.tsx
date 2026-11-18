@@ -25,7 +25,6 @@ export function LanguageSheet({ me, onChanged, onClose }: { me: Me; onChanged: (
     <Sheet label={strings.languageSheetTitle} onClose={onClose}>
       <h2 className="sheet-title">{strings.languageSheetTitle}</h2>
       <Segmented variant="choices" label={strings.languageSheetTitle} options={[...LANGUAGES]} value={language} optionKey={(code) => code} optionLabel={(code) => LANGUAGE_NAMES[code]} onChange={setLanguage} />
-      <p className="hint">{strings.languageSheetHint}</p>
       {submit.error && <p className="error-text" role="alert">{submit.error.message}</p>}
       <Button disabled={submit.pending} onClick={done}>{strings.done}</Button>
     </Sheet>

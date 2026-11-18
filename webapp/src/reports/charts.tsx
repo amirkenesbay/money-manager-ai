@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { percentOf } from '../percent'
-import { Moment } from '../three/Moment'
 import { chartColor } from './chartMath'
+import { cn } from '../ui/cn'
+import { RING_CARD } from '../ui/styles'
 
 const RADIUS = 64
 const STROKE = 20
@@ -11,23 +12,16 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 const SLICE_GAP = 2
 const DIMMED_OPACITY = 0.35
 
-export function RingChart({ values, label, selected, onSelect, children }: {
+export function RingChart({ values, label, selected, children }: {
   values: number[]
   label: string
   selected: number | null
-  onSelect: (index: number) => void
   children: ReactNode
 }) {
   return (
-    <Moment
-      key={values.join()}
-      kind="ring"
-      input={{ values, selected, onSelect }}
-      label={label}
-      className="ring"
-      fallback={<Donut values={values} label={label} selected={selected}>{children}</Donut>}
-      overlay={<div className="ring-center">{children}</div>}
-    />
+    <div className={RING_CARD}>
+      <Donut values={values} label={label} selected={selected}>{children}</Donut>
+    </div>
   )
 }
 
@@ -35,8 +29,8 @@ function Donut({ values, label, selected, children }: { values: number[]; label:
   const total = values.reduce((sum, value) => sum + value, 0) || 1
   const offsets = values.map((_, index) => values.slice(0, index).reduce((sum, value) => sum + (value / total) * CIRCUMFERENCE, 0))
   return (
-    <div className="donut">
-      <svg viewBox={`0 0 ${VIEW_BOX} ${VIEW_BOX}`} role="img" aria-label={label}>
+    <div className="relative grid size-44 place-items-center">
+      <svg className="size-full -rotate-90 [&_circle]:[transition:stroke-dasharray_var(--appear),opacity_var(--appear)]" viewBox={`0 0 ${VIEW_BOX} ${VIEW_BOX}`} role="img" aria-label={label}>
         <circle cx={CENTER} cy={CENTER} r={RADIUS} fill="none" stroke="var(--line)" strokeWidth={STROKE} />
         {values.map((value, index) => (
           <circle
@@ -53,7 +47,7 @@ function Donut({ values, label, selected, children }: { values: number[]; label:
           />
         ))}
       </svg>
-      <div className="donut-center">{children}</div>
+      <div className="absolute inset-9 flex flex-col items-center justify-center gap-0.5 text-center">{children}</div>
     </div>
   )
 }
@@ -61,13 +55,13 @@ function Donut({ values, label, selected, children }: { values: number[]; label:
 export function MonthBars({ label, bars }: { label: string; bars: { key: string; name: string; value: number; caption: string }[] }) {
   const max = Math.max(...bars.map((bar) => bar.value), 0)
   return (
-    <div className="month-bars well" role="img" aria-label={label}>
+    <div className="well h-[13.75rem] flex-row items-end justify-between px-3 pt-[1.125rem] pb-3.5" role="img" aria-label={label}>
       {bars.map((bar, index) => {
         const last = index === bars.length - 1
         return (
-          <span key={bar.key} className={`month-bar ${last ? 'month-bar-current' : ''}`}>
-            <span className="amount">{bar.caption}</span>
-            <span className="month-bar-fill" style={{ height: `${percentOf(bar.value, max)}%` }} />
+          <span key={bar.key} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
+            <span className={cn('amount text-xs', last ? 'text-accent' : 'text-muted')}>{bar.caption}</span>
+            <span className={cn('max-h-full min-h-1 w-7 rounded-[0.625rem] shadow-glass-sm [transition:height_var(--appear)]', last ? 'bg-accent' : 'bg-accent-soft')} style={{ height: `${percentOf(bar.value, max)}%` }} />
             <span className="caption">{bar.name}</span>
           </span>
         )

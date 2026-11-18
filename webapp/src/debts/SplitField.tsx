@@ -5,7 +5,7 @@ import { Button } from '../ui/Button'
 import { Sheet } from '../ui/Sheet'
 import { MemberFace } from './MemberFace'
 import { impactOf, impactText, memberName, type Share } from './share'
-import './debts.css'
+import { Chip } from '../ui/Chip'
 
 const PAIR = 2
 
@@ -22,10 +22,10 @@ export function SplitField({ members, userId, amount, currency, language, share,
   const label = shareLabel(members, userId, share)
   return (
     <>
-      <button type="button" className="chip split-chip pressable" aria-label={`${strings.paidForLabel}: ${label}`} onClick={() => setOpen(true)}>
+      <Chip className="gap-[0.4rem]" aria-label={`${strings.paidForLabel}: ${label}`} onClick={() => setOpen(true)}>
         <MemberFaces members={members} userId={userId} ids={share.participantIds} />
         <span>{label}</span>
-      </button>
+      </Chip>
       {open && (
         <SplitSheet members={members} userId={userId} amount={amount} currency={currency} language={language} share={share} onChange={onChange} onClose={() => setOpen(false)} />
       )}
@@ -57,27 +57,27 @@ function SplitSheet({ members, userId, amount, currency, language, share, onChan
   return (
     <Sheet label={strings.paidForLabel} onClose={onClose}>
       <h2 className="sheet-title">{strings.paidForLabel}</h2>
-      <div className="split-people">
+      <div className="flex flex-wrap gap-5">
         {members.map((member) => (
           <button
             key={member.userId}
             type="button"
-            className="split-person"
+            className="group flex flex-col items-center gap-[0.4rem] border-0 bg-transparent p-0 text-sm text-muted aria-pressed:text-text"
             aria-pressed={draft.participantIds.includes(member.userId)}
             onClick={() => toggle(member.userId)}
           >
-            <MemberFace name={nameOf(member.userId)} size="large" />
+            <MemberFace name={nameOf(member.userId)} size="large" className="opacity-35 [transition:opacity_var(--press)] group-aria-pressed:opacity-100 group-aria-pressed:shadow-[0_0_0_3px_var(--bg),0_0_0_5px_var(--accent)]" />
             <span>{nameOf(member.userId)}</span>
           </button>
         ))}
       </div>
-      <p className="split-sentence">
+      <p className="m-0 text-lg">
         {strings.paidByLabel}{' '}
-        <button type="button" className="split-word" aria-label={`${strings.paidByLabel}: ${nameOf(draft.payerId)}`} onClick={nextPayer}>{nameOf(draft.payerId)}</button>
+        <button type="button" className="rounded-[0.6rem] border-0 bg-(--tint) px-[0.6rem] py-[0.15rem] font-label text-text" aria-label={`${strings.paidByLabel}: ${nameOf(draft.payerId)}`} onClick={nextPayer}>{nameOf(draft.payerId)}</button>
       </p>
       {empty
         ? <p className="field-message negative" role="alert">{strings.pickSomeone}</p>
-        : amount !== null && <p className="caption split-outcome" role="status">{outcomeOf(amount, draft, userId, currency, language)}</p>}
+        : amount !== null && <p className="caption m-0" role="status">{outcomeOf(amount, draft, userId, currency, language)}</p>}
       <Button disabled={empty} onClick={() => { onChange(draft); onClose() }}>{strings.done}</Button>
     </Sheet>
   )
@@ -85,7 +85,7 @@ function SplitSheet({ members, userId, amount, currency, language, share, onChan
 
 function MemberFaces({ members, userId, ids }: { members: Member[]; userId: number; ids: number[] }) {
   return (
-    <span className="member-faces" aria-hidden="true">
+    <span className="inline-flex" aria-hidden="true">
       {ids.map((id) => <MemberFace key={id} name={memberName(members, userId, id)} />)}
     </span>
   )

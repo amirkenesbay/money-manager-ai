@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiRequestError } from '../api/client'
@@ -25,6 +25,8 @@ const salary = category({ id: 'cat-2', name: 'Зарплата', icon: '💰', t
 const renderScreen = (shared = false) =>
   render(<CategoriesScreen me={me()} group={group(shared ? { type: 'SHARED', memberCount: 3 } : {})} notify={notify} onBack={vi.fn()} />)
 const nameInput = () => screen.getByRole('textbox', { name: strings.nameLabel })
+
+const KEY_SETTLE_MS = 50
 
 describe('CategoriesScreen', () => {
   beforeEach(() => {
@@ -115,13 +117,12 @@ describe('CategoriesScreen', () => {
     expect(screen.getByRole('button', { name: strings.getPremium })).toBeInTheDocument()
   })
 
-  it('renames a shared category and warns that members get a message', async () => {
+  it('renames a shared category', async () => {
     const user = userEvent.setup()
     vi.mocked(updateCategory).mockResolvedValue({ ...groceries, name: 'Еда' })
     renderScreen(true)
 
     await user.click(await screen.findByRole('button', { name: /^Продукты/ }))
-    expect(screen.getByText(strings.sharedChangeNotice)).toBeInTheDocument()
     await user.clear(nameInput())
     await user.type(nameInput(), 'Еда')
     await user.click(screen.getByRole('button', { name: strings.saveChanges }))
@@ -143,7 +144,7 @@ describe('CategoriesScreen', () => {
     expect(notify).toHaveBeenCalledWith({ title: strings.categoryDeletedToast, detail: '🛒 Продукты' })
   })
 
-  it('saves a new order when a category is dragged above another', async () => {
+  it('saves a new order when a category is moved above another', async () => {
     const taxi = category({ id: 'cat-taxi', name: 'Такси', icon: '🚕' })
     vi.mocked(fetchCategories).mockResolvedValue([groceries, taxi, salary])
     vi.mocked(reorderCategories).mockResolvedValue([taxi, groceries, salary])
@@ -154,9 +155,15 @@ describe('CategoriesScreen', () => {
     renderScreen()
     const handle = await screen.findByRole('button', { name: strings.moveCategory('Такси') })
 
-    fireEvent.pointerDown(handle, { clientY: 75, pointerId: 1 })
-    fireEvent.pointerMove(handle, { clientY: 20, pointerId: 1 })
-    fireEvent.pointerUp(handle, { clientY: 20, pointerId: 1 })
+    handle.focus()
+    const press = async (target: Document | HTMLElement, code: string) => act(async () => {
+      fireEvent.keyDown(target, { code })
+      await new Promise((resolve) => setTimeout(resolve, KEY_SETTLE_MS))
+    })
+    await press(handle, 'Space')
+    await press(document, 'ArrowUp')
+
+    await press(document, 'Space')
 
     await waitFor(() => expect(reorderCategories).toHaveBeenCalledWith(group().id, ['cat-taxi', groceries.id, salary.id]))
     vi.restoreAllMocks()

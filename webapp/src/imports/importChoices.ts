@@ -3,7 +3,7 @@ import { strings } from '../strings'
 
 const NAMED_SOURCES = ['ZENMONEY', 'COINKEEPER', 'MONEY_MANAGER'] as const
 const LIST_SEPARATOR = ', '
-const PART_SEPARATOR = ' · '
+const PART_SEPARATOR = ', '
 
 export type Choices = Record<string, CategoryChoice>
 

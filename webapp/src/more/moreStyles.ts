@@ -1,0 +1,1 @@
+export const RADIO_MARK = 'grid size-[1.375rem] flex-none place-items-center rounded-full text-transparent shadow-[inset_0_0_0_1.5px_var(--switch-off)] group-aria-checked:bg-accent group-aria-checked:text-on-glass-accent group-aria-checked:shadow-none'

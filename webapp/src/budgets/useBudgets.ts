@@ -4,5 +4,5 @@ import { fetchBudgets } from './budgetsApi'
 
 export function useBudgets(groupId: string) {
   const load = useCallback((signal: AbortSignal) => fetchBudgets(groupId, signal), [groupId])
-  return useAsync(load)
+  return useAsync(load, `budgets:${groupId}`)
 }

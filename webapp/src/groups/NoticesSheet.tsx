@@ -35,7 +35,6 @@ export function NoticesSheet({ group, onSaved, onClose }: { group: Group; onSave
         onChange={setLevel}
       />
       <p className="hint">{strings.groupNoticeDetails[level]}</p>
-      <p className="caption">{strings.groupNoticesHint}</p>
       {submit.error && <p className="error-text" role="alert">{submit.error.message}</p>}
       <Button disabled={submit.pending} onClick={done}>{strings.done}</Button>
     </Sheet>

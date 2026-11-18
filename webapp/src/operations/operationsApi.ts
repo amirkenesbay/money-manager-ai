@@ -11,6 +11,7 @@ export interface OperationsQuery extends DateRange {
   categoryId: string | null
   creatorId?: number | null
   search?: string | null
+  accountIds?: string[]
 }
 
 export const NO_FILTERS: OperationsQuery = { from: null, to: null, type: null, categoryId: null }
@@ -29,6 +30,7 @@ export function fetchOperations(
   if (query.categoryId) params.set('categoryId', query.categoryId)
   if (query.creatorId) params.set('creatorId', String(query.creatorId))
   if (query.search) params.set('q', query.search)
+  query.accountIds?.forEach((accountId) => params.append('accountIds', accountId))
   return apiRequest<OperationsPage>(`${operationsPath(groupId)}?${params}`, {}, signal)
 }
 
@@ -42,6 +44,7 @@ export interface OperationInput {
   payerId?: number | null
   participantIds?: number[] | null
   original?: ForeignAmount | null
+  accountId?: string | null
 }
 
 export const createOperation = (groupId: string, input: OperationInput): Promise<Operation> =>

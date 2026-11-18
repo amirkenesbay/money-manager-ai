@@ -1,10 +1,12 @@
 import { useCallback, useState } from 'react'
+import { useFitText } from '../ui/useFitText'
 import type { Currency, Group } from '../api/types'
 import { useAsync } from '../api/useAsync'
 import { currencySymbol, formatMoney, toIsoDate } from '../format'
 import { CurrencyChoices } from '../groups/CurrencyChoices'
-import { AmountPad, BACKSPACE, type PadKey } from '../operation/AmountPad'
-import { amountOfExpression, displayExpression, normalizeExpression } from '../operation/calc'
+import { AmountPad } from '../operation/AmountPad'
+import { applyPadKey, type PadKey } from '../operation/padKeys'
+import { amountOfExpression, displayExpression } from '../operation/calc'
 import { convertAmount, rateText } from '../operation/foreign'
 import { fetchRate } from '../operations/operationsApi'
 import { strings } from '../strings'
@@ -14,7 +16,8 @@ import { ChevronDownIcon } from '../ui/icons'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { Sheet } from '../ui/Sheet'
 import { saveCurrencies, savedCurrencies } from './converterCurrencies'
-import './converter.css'
+import { Chip } from '../ui/Chip'
+import { FORM_KEYPAD } from '../operation/operationStyles'
 
 const START_AMOUNT = '100'
 
@@ -33,6 +36,8 @@ export function ConverterScreen({ group, language, onBack, onRecord }: {
   const targets = currencies.filter((currency) => currency !== base)
   const amount = amountOfExpression(amountText)
   const rates = useRates(base, targets)
+  const shownAmount = displayExpression(amountText) || '0'
+  const amountRef = useFitText<HTMLOutputElement>(shownAmount)
 
   const remember = (next: Currency[]) => {
     setCurrencies(next)
@@ -51,26 +56,26 @@ export function ConverterScreen({ group, language, onBack, onRecord }: {
     setPicking(null)
   }
 
-  const press = (key: PadKey) => setAmountText((current) => (key === BACKSPACE ? current.slice(0, -1) : normalizeExpression(current + key)))
+  const press = (key: PadKey) => setAmountText((current) => applyPadKey(current, key))
 
   return (
     <>
       <ScreenHeader title={strings.converterTitle} onBack={onBack} />
-      <div className="amount-hero converter-hero">
-        <span className="amount-hero-row">
-          <output className="amount-hero-input amount" aria-label={strings.amountLabel}>{displayExpression(amountText) || '0'}</output>
-          <button type="button" className="amount-hero-currency pressable" aria-label={`${strings.currencyFieldLabel}: ${base}`} onClick={() => setPicking('base')}>
+      <div className="flex flex-col items-center gap-1 pt-6 pb-3">
+        <span className="flex max-w-full items-baseline justify-center gap-[0.35rem]">
+          <output ref={amountRef} className="amount amount-primary min-w-[1ch] max-w-full overflow-hidden border-0 bg-transparent p-0 text-center font-num text-[calc(3.5rem*var(--fit-scale,1))] leading-[1.1] tracking-[-0.04em] whitespace-nowrap text-text caret-accent data-clipped:mask-fade-start" aria-label={strings.amountLabel}>{shownAmount}</output>
+          <button type="button" className="pressable flex-none cursor-pointer rounded-pill border border-line bg-glass px-[0.6rem] py-[0.2rem] font-num text-[1.5rem] text-muted shadow-glass-sm backdrop-glass press-well" aria-label={`${strings.currencyFieldLabel}: ${base}`} onClick={() => setPicking('base')}>
             {currencySymbol(base)} <ChevronDownIcon />
           </button>
         </span>
       </div>
-      <ul className="rows converter-rows">
+      <ul className="rows">
         {targets.map((currency) => {
           const rate = rates?.[currency] ?? null
           const converted = amount !== null && rate !== null ? convertAmount(amount, rate) : null
           return (
             <li key={currency}>
-              <button type="button" className="row row-button pressable converter-row" onClick={() => makeBase(currency, converted)}>
+              <button type="button" className="row row-button pressable" onClick={() => makeBase(currency, converted)}>
                 <span className="icon-circle" aria-hidden="true">{currencySymbol(currency)}</span>
                 <span className="row-main">
                   <span className="row-title">{strings.currencyName(currency)}</span>
@@ -82,10 +87,10 @@ export function ConverterScreen({ group, language, onBack, onRecord }: {
           )
         })}
       </ul>
-      <button type="button" className="chip pressable converter-add" onClick={() => setPicking('add')}>{strings.converterAdd}</button>
+      <Chip className="mt-3 self-start" onClick={() => setPicking('add')}>{strings.converterAdd}</Chip>
 
       <BottomBar>
-        <div className="form-keypad">
+        <div className={FORM_KEYPAD}>
           <AmountPad onPress={press} />
           <Button disabled={amount === null} onClick={() => amount !== null && onRecord(base, amount)}>
             {amount === null ? strings.converterRecord : strings.recordAmount(formatMoney(amount, base, language))}

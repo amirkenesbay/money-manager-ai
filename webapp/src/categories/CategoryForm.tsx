@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Switch } from '../ui/Switch'
-import './categories.css'
 import type { Category, CategoryType, Group } from '../api/types'
 import { strings } from '../strings'
 import { BottomBar } from '../ui/BottomBar'
@@ -16,9 +15,7 @@ import { useSubmit } from '../ui/useSubmit'
 import { createCategory, deleteCategory, setCategoryLimit, updateCategory } from './categoriesApi'
 import { CATEGORY_TYPES, ICON_PRESETS, MAX_CATEGORY_NAME_LENGTH } from './categoryTypes'
 import { useCategoryIcon } from './useCategoryIcon'
-import { formatPeriod } from '../format'
 import { parseAmount } from '../operation/amount'
-import { currentPeriodMonth, monthRange } from '../operations/periods'
 import { AmountInput } from '../ui/AmountInput'
 import { LimitSlider } from '../ui/LimitSlider'
 
@@ -45,7 +42,6 @@ export function CategoryForm({ group, language, type, category, onBack, onSaved,
   const [rollover, setRollover] = useState(category?.rollover ?? false)
   const limitChanged = (limit ?? null) !== (category?.monthlyLimit ?? null) || (limit !== null && rollover !== (category?.rollover ?? false))
   const dirty = name.value !== (category?.name ?? '') || (category !== null && icon !== category.icon) || limitChanged
-  const range = monthRange(currentPeriodMonth(new Date(), group.monthStartDay), group.monthStartDay)
 
   useConfirmClosing(dirty)
 
@@ -76,9 +72,7 @@ export function CategoryForm({ group, language, type, category, onBack, onSaved,
   return (
     <>
       <ScreenHeader title={category ? strings.editCategoryTitle : strings.newCategoryTitle} onBack={onBack} />
-      {category
-        ? <p className="hint-box caption">{strings.categoryTypeLocked}</p>
-        : <Segmented label={strings.operationTypeLabel} options={CATEGORY_TYPES} value={formType} optionKey={(option) => option} optionLabel={strings.operationType} onChange={setFormType} />}
+      {!category && <Segmented label={strings.operationTypeLabel} options={CATEGORY_TYPES} value={formType} optionKey={(option) => option} optionLabel={strings.operationType} onChange={setFormType} />}
       <NameField
         label={strings.nameLabel}
         value={name.value}
@@ -92,7 +86,6 @@ export function CategoryForm({ group, language, type, category, onBack, onSaved,
         <>
           <AmountInput label={strings.budgetLimitLabel} value={limitText} currency={group.currency} invalid={limitInvalid} onChange={setLimitText} />
           <LimitSlider label={strings.budgetLimitLabel} value={limit === null ? null : Number(limit)} currency={group.currency} language={language} onChange={setLimitText} />
-          <p className="caption">{strings.budgetLimitHint(formatPeriod(range.from, range.to, language))}</p>
           {limit !== null && (
             <div className="switch-row">
               <span className="row-main">
@@ -104,7 +97,6 @@ export function CategoryForm({ group, language, type, category, onBack, onSaved,
           )}
         </>
       )}
-      {category && shared && <p className="hint-box caption">{strings.sharedChangeNotice}</p>}
       {category && <button type="button" className="link-button danger-link" onClick={() => setDeleteOpen(true)}>{strings.deleteCategory}</button>}
       {otherError && <p className="error-text" role="alert">{otherError}</p>}
       <BottomBar>

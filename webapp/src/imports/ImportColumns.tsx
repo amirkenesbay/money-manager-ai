@@ -8,7 +8,7 @@ import { setImportColumns } from './importApi'
 
 const ROLES: ColumnRole[] = ['DATE', 'AMOUNT', 'EXPENSE', 'INCOME', 'TYPE', 'CATEGORY', 'COMMENT', 'CURRENCY']
 const NO_ROLE = ''
-const SAMPLE_SEPARATOR = ' · '
+const SAMPLE_SEPARATOR = ', '
 
 export function ImportColumns({ group, preview, onBack, onReady, onFailed }: {
   group: Group
@@ -38,11 +38,11 @@ export function ImportColumns({ group, preview, onBack, onReady, onFailed }: {
   return (
     <>
       <ScreenHeader title={strings.importColumnsTitle} onBack={onBack} />
-      <ul className="import-columns">
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {preview.columns.map((column, index) => (
-          <li key={`${column.header}-${index}`} className="card import-column">
+          <li key={`${column.header}-${index}`} className="card">
             <span className="row-title">{column.header}</span>
-            <span className="caption import-samples">{column.samples.filter(Boolean).join(SAMPLE_SEPARATOR)}</span>
+            <span className="caption font-num">{column.samples.filter(Boolean).join(SAMPLE_SEPARATOR)}</span>
             <select
               className="text-field"
               aria-label={column.header}

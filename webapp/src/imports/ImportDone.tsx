@@ -10,7 +10,7 @@ import { undoImport } from './importApi'
 import { burstConfetti } from '../ui/celebrate'
 
 const DONE_ICON = '🎉'
-const PART_SEPARATOR = ' · '
+const PART_SEPARATOR = ', '
 
 export function ImportDone({ group, language, result, onBack, onOpenOperations, onUndone, onFailed }: {
   group: Group

@@ -4,7 +4,7 @@ import { MicIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
 import { SkeletonRows } from '../ui/Skeleton'
 import { useAskSuggestions } from './useAskSuggestions'
-import './ask.css'
+import { Chip } from '../ui/Chip'
 
 const SKELETON_ROWS = 3
 
@@ -18,14 +18,13 @@ export function AskTopicsSheet({ groupId, onAsk, onRecord, onClose }: {
   return (
     <Sheet label={strings.askTopicsTitle} onClose={onClose}>
       <h2 className="sheet-title">{strings.askTopicsTitle}</h2>
-      <p className="hint">{strings.askTopicsBody}</p>
       {suggestions === null && <SkeletonRows count={SKELETON_ROWS} />}
       {suggestions?.topics.map((topic) => (
-        <section key={topic.topic} className="ask-topic" aria-label={topic.title}>
+        <section key={topic.topic} className="mb-4 flex flex-col gap-2" aria-label={topic.title}>
           <h3 className="section-title">{topic.title}</h3>
-          <div className="ask-topic-questions">
+          <div className="flex flex-wrap gap-2">
             {topic.questions.map((question) => (
-              <button key={question} type="button" className="chip ask-chip pressable" onClick={() => onAsk(question)}>{question}</button>
+              <Chip key={question} className="text-left text-sm text-accent" onClick={() => onAsk(question)}>{question}</Chip>
             ))}
           </div>
         </section>

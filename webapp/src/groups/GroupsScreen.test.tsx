@@ -115,7 +115,6 @@ describe('GroupsScreen', () => {
 
     await user.click(screen.getByRole('button', { name: /Личное/ }))
 
-    expect(screen.getByText(strings.personalGroupNote)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: strings.deleteGroup })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: strings.renameGroup })).toBeInTheDocument()
   })

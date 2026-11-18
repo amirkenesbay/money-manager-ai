@@ -32,8 +32,8 @@ describe('RemindersScreen', () => {
   it('lists reminders with their schedule and the active counter', async () => {
     renderScreen()
 
-    expect(await screen.findByText('каждый день · 21:00')).toBeInTheDocument()
-    expect(screen.getByText('каждую неделю · вс · 20:00')).toBeInTheDocument()
+    expect(await screen.findByText('каждый день, 21:00')).toBeInTheDocument()
+    expect(screen.getByText('каждую неделю, вс, 20:00')).toBeInTheDocument()
     expect(screen.getByText(strings.limitCounter(1, 3))).toBeInTheDocument()
     expect(screen.getByRole('switch', { name: strings.reminderToggleLabel('Итоги недели') })).not.toBeChecked()
   })

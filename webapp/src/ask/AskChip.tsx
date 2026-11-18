@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { strings } from '../strings'
 import { CloseIcon, SparkIcon } from '../ui/icons'
 import { isFlagStored, storeFlag } from '../ui/storedFlag'
-import './ask.css'
+import { Chip } from '../ui/Chip'
 
 const DISMISSED_KEY_PREFIX = 'ask.chip.'
 
@@ -16,9 +16,9 @@ export function AskChip({ place, question, onAsk }: { place: AskChipPlace; quest
     setDismissed(true)
   }
   return (
-    <span className="ask-context">
-      <button type="button" className="chip ask-chip pressable" onClick={() => { hide(); onAsk(question) }}><SparkIcon />{question}</button>
-      <button type="button" className="ask-context-hide" aria-label={strings.askChipHide} onClick={hide}><CloseIcon /></button>
+    <span className="mt-3 inline-flex items-center gap-1">
+      <Chip className="text-left text-sm text-accent" onClick={() => { hide(); onAsk(question) }}><SparkIcon />{question}</Chip>
+      <button type="button" className="inline-flex size-touch items-center justify-center border-0 bg-transparent text-muted" aria-label={strings.askChipHide} onClick={hide}><CloseIcon /></button>
     </span>
   )
 }

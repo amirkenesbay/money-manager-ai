@@ -5,6 +5,7 @@ import { groupAmountInput, parseAmount } from '../operation/amount'
 import { strings } from '../strings'
 import { Button } from '../ui/Button'
 import { Sheet } from '../ui/Sheet'
+import { Chip } from '../ui/Chip'
 
 export function AmountSheet({ title, max, currency, language, onSave, onClose }: {
   title: string
@@ -26,8 +27,8 @@ export function AmountSheet({ title, max, currency, language, onSave, onClose }:
           <span className="amount-currency" aria-hidden="true">{currencySymbol(currency)}</span>
         </span>
       </label>
-      <div className="split-quick">
-        <button type="button" className="chip pressable" onClick={() => setText(max)}>{strings.loanAll(formatMoney(max, currency, language))}</button>
+      <div className="flex gap-2">
+        <Chip onClick={() => setText(max)}>{strings.loanAll(formatMoney(max, currency, language))}</Chip>
       </div>
       <Button disabled={amount === null || tooMuch} onClick={() => amount && onSave(amount)}>{strings.save}</Button>
       <Button variant="secondary" onClick={onClose}>{strings.cancel}</Button>

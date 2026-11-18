@@ -29,10 +29,9 @@ export function DigestsSheet({ me, onChanged, onFailed, onClose }: {
   return (
     <Sheet label={strings.digestsTitle} onClose={onClose}>
       <h2 className="sheet-title">{strings.digestsTitle}</h2>
-      <p className="hint">{strings.digestsHint}</p>
-      <ul className="digest-list">
+      <ul className="m-0 list-none p-0">
         {DIGEST_KINDS.map((kind) => (
-          <li key={kind} className="digest-row">
+          <li key={kind} className="flex min-h-14 items-center gap-3 border-line py-2 not-first:border-t">
             <span className="row-main">
               <span className="row-title">{strings.digestLabels[kind]}</span>
               <span className="caption">{strings.digestSchedules[kind]}</span>

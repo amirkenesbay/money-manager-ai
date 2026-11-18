@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { tourTarget } from '../onboarding/tourTarget'
 import { ScreenTour } from '../onboarding/ScreenTour'
 import type { Group, Me } from '../api/types'
+import { REMINDERS_CACHE_KEY } from '../api/cacheKeys'
 import { useAsync } from '../api/useAsync'
 import { useCategories } from '../categories/useCategories'
 import { formatDate } from '../format'
@@ -13,21 +14,22 @@ import { fetchReminders } from '../reminders/remindersApi'
 import { strings } from '../strings'
 import { useHomeScreen } from '../telegram/homeScreen'
 import { deviceTimezone, describeTimezone } from '../me/timezone'
-import { syncDeviceTimezone } from '../me/useDeviceTimezone'
 import { Button } from '../ui/Button'
-import { BellIcon, CalendarIcon, ClockIcon, ChartIcon, DownloadIcon, CoinIcon, GlobeIcon, GridIcon, HelpIcon, PhoneIcon, RepeatIcon, UsersIcon, WalletIcon, ConvertIcon, SwapIcon, UploadIcon } from '../ui/icons'
+import { GlassIcon } from '../ui/GlassIcon'
 import { SettingsRow } from '../ui/SettingsRow'
+import { ThemeSheet } from './ThemeSheet'
+import { themeName } from '../theme/theme'
+import { TimezoneSheet } from './TimezoneSheet'
 import { DIGEST_KINDS } from './digestKinds'
 import { DigestsSheet } from './DigestsSheet'
 import { ExportSheet } from './ExportSheet'
 import { BalanceSheet } from './BalanceSheet'
 import { LanguageSheet } from './LanguageSheet'
 import type { Notify } from '../ui/useToast'
-import './more.css'
 
-export type Section = 'categories' | 'groups' | 'reminders' | 'recurring' | 'premium' | 'debts' | 'import' | 'converter'
+export type Section = 'accounts' | 'categories' | 'groups' | 'reminders' | 'recurring' | 'premium' | 'debts' | 'import' | 'converter'
 
-type SheetKind = 'language' | 'currency' | 'balance' | 'monthStart' | 'digests' | 'export'
+type SheetKind = 'language' | 'theme' | 'timezone' | 'currency' | 'balance' | 'monthStart' | 'digests' | 'export'
 
 export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdated, onOpenSection, onShowWelcome, notify }: {
   me: Me
@@ -43,21 +45,8 @@ export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdate
   const [sheet, setSheet] = useState<SheetKind | null>(null)
   const homeScreen = useHomeScreen()
 
-  const syncTimezone = () => {
-    const syncing = syncDeviceTimezone(me)
-    if (!syncing) {
-      notify({ title: strings.timezoneLabel, detail: describeTimezone(deviceTimezone()) })
-      return
-    }
-    syncing
-      .then((next) => {
-        onMeChanged(next)
-        notify({ title: strings.timezoneSyncedToast, detail: describeTimezone(deviceTimezone()) })
-      })
-      .catch(() => notify({ title: strings.saveFailed }))
-  }
   const categories = useCategories(group.id)
-  const reminders = useAsync(fetchReminders)
+  const reminders = useAsync(fetchReminders, REMINDERS_CACHE_KEY)
   const { subscription, language } = me
   const paid = subscription.tier === 'PAID'
   const categoryCount = categories.state.status === 'ready' ? String(categories.state.data.length) : undefined
@@ -73,8 +62,8 @@ export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdate
     <>
       <h1 className="title">{strings.moreTitle}</h1>
       <ScreenTour hint="MORE" />
-      <section className="card profile-card">
-        <span className="avatar profile-avatar" aria-hidden="true">{name.charAt(0)}</span>
+      <section className="card flex-row items-center gap-3.5 p-4">
+        <span className="avatar" aria-hidden="true">{name.charAt(0)}</span>
         <span className="row-main">
           <span className="row-title">{name}</span>
           <span className="caption">{!paid ? strings.tierFree : subscription.expiresAt ? strings.tierPaid(formatDate(subscription.expiresAt, language)) : strings.tierForever}</span>
@@ -84,26 +73,28 @@ export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdate
 
       <h2 className="field-label">{strings.manageSection}</h2>
       <ul className="settings-list" {...tourTarget('more-manage')}>
-        <li><SettingsRow icon={<UsersIcon />} label={strings.groupsTitle} value={String(groups.length)} onClick={() => onOpenSection('groups')} /></li>
-        <li><SettingsRow icon={<GridIcon />} label={strings.categoriesTitle} value={categoryCount} onClick={() => onOpenSection('categories')} /></li>
-        <li><SettingsRow icon={<BellIcon />} label={strings.remindersTitle} value={activeReminders} onClick={() => onOpenSection('reminders')} /></li>
-        <li><SettingsRow icon={<RepeatIcon />} label={strings.recurringTitle} onClick={() => onOpenSection('recurring')} /></li>
-        <li><SettingsRow icon={<SwapIcon />} label={strings.debtsTitle} onClick={() => onOpenSection('debts')} /></li>
-        <li><SettingsRow icon={<ConvertIcon />} label={strings.converterTitle} onClick={() => onOpenSection('converter')} /></li>
-        <li><SettingsRow icon={<DownloadIcon />} label={strings.exportTitle} onClick={() => setSheet('export')} /></li>
-        <li><SettingsRow icon={<UploadIcon />} label={strings.importRow} onClick={() => onOpenSection('import')} /></li>
-        <li><SettingsRow icon={<ChartIcon />} label={strings.digestsTitle} value={strings.digestsOn(DIGEST_KINDS.length - me.mutedDigests.length)} onClick={() => setSheet('digests')} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="wallet" size="sm" />} label={strings.accountsTitle} onClick={() => onOpenSection('accounts')} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="groups" size="sm" />} label={strings.groupsTitle} value={String(groups.length)} onClick={() => onOpenSection('groups')} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="categories" size="sm" />} label={strings.categoriesTitle} value={categoryCount} onClick={() => onOpenSection('categories')} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="bell" size="sm" />} label={strings.remindersTitle} value={activeReminders} onClick={() => onOpenSection('reminders')} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="recurring" size="sm" />} label={strings.recurringTitle} onClick={() => onOpenSection('recurring')} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="debts" size="sm" />} label={strings.debtsTitle} onClick={() => onOpenSection('debts')} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="converter" size="sm" />} label={strings.converterTitle} onClick={() => onOpenSection('converter')} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="export" size="sm" />} label={strings.exportTitle} onClick={() => setSheet('export')} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="import" size="sm" />} label={strings.importRow} onClick={() => onOpenSection('import')} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="digests" size="sm" />} label={strings.digestsTitle} value={strings.digestsOn(DIGEST_KINDS.length - me.mutedDigests.length)} onClick={() => setSheet('digests')} /></li>
       </ul>
 
       <h2 className="field-label">{strings.preferencesSection}</h2>
       <ul className="settings-list" {...tourTarget('more-preferences')}>
-        <li><SettingsRow icon={<GlobeIcon />} label={strings.languageLabel} value={isLanguage(language) ? LANGUAGE_NAMES[language] : language} onClick={() => setSheet('language')} /></li>
-        <li><SettingsRow icon={<CoinIcon />} label={strings.currencyLabel} value={currencyBadge(group.currency)} onClick={() => setSheet('currency')} /></li>
-        <li><SettingsRow icon={<ClockIcon />} label={strings.timezoneLabel} value={describeTimezone(me.timezone ?? deviceTimezone())} onClick={syncTimezone} /></li>
-        <li><SettingsRow icon={<CalendarIcon />} label={strings.monthStartLabel} value={strings.monthStartValue(group.monthStartDay)} onClick={() => setSheet('monthStart')} /></li>
-        <li><SettingsRow icon={<WalletIcon />} label={strings.balanceNowTitle} onClick={() => setSheet('balance')} /></li>
-        {homeScreen.state === 'available' && <li><SettingsRow icon={<PhoneIcon />} label={strings.homeScreenRow} onClick={homeScreen.add} /></li>}
-        <li {...tourTarget('more-help')}><SettingsRow icon={<HelpIcon />} label={strings.howToUse} onClick={onShowWelcome} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="language" size="sm" />} label={strings.languageLabel} value={isLanguage(language) ? LANGUAGE_NAMES[language] : language} onClick={() => setSheet('language')} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="theme" size="sm" />} label={strings.themeLabel} value={themeName(me.theme)} onClick={() => setSheet('theme')} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="currency" size="sm" />} label={strings.currencyLabel} value={currencyBadge(group.currency)} onClick={() => setSheet('currency')} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="clock" size="sm" />} label={strings.timezoneLabel} value={describeTimezone(me.timezone ?? deviceTimezone())} onClick={() => setSheet('timezone')} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="calendar" size="sm" />} label={strings.monthStartLabel} value={strings.monthStartValue(group.monthStartDay)} onClick={() => setSheet('monthStart')} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="wallet" size="sm" />} label={strings.balanceNowTitle} onClick={() => setSheet('balance')} /></li>
+        {homeScreen.state === 'available' && <li><SettingsRow icon={<GlassIcon kind="device" size="sm" />} label={strings.homeScreenRow} onClick={homeScreen.add} /></li>}
+        <li {...tourTarget('more-help')}><SettingsRow icon={<GlassIcon kind="help" size="sm" />} label={strings.howToUse} onClick={onShowWelcome} /></li>
       </ul>
 
       {sheet === 'language' && (
@@ -131,6 +122,8 @@ export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdate
       {sheet === 'digests' && (
         <DigestsSheet me={me} onChanged={onMeChanged} onFailed={() => notify({ title: strings.toggleFailed })} onClose={() => setSheet(null)} />
       )}
+      {sheet === 'theme' && <ThemeSheet me={me} onChanged={onMeChanged} onFailed={() => notify({ title: strings.saveFailed })} onClose={() => setSheet(null)} />}
+      {sheet === 'timezone' && <TimezoneSheet me={me} onChanged={onMeChanged} onFailed={() => notify({ title: strings.saveFailed })} onClose={() => setSheet(null)} />}
       {sheet === 'currency' && <CurrencySheet group={group} language={me.language} onSaved={(next, undo) => groupSaved(next, strings.currencyChangedToast, undo)} onClose={() => setSheet(null)} />}
       {sheet === 'monthStart' && <MonthStartSheet group={group} onSaved={(next) => groupSaved(next, strings.monthStartChangedToast)} onClose={() => setSheet(null)} />}
       {sheet === 'balance' && <BalanceSheet group={group} onSaved={(next) => groupSaved(next, strings.balanceSavedToast)} onClose={() => setSheet(null)} />}

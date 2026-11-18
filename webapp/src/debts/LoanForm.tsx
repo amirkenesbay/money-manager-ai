@@ -16,7 +16,7 @@ import { useConfirmClosing } from '../ui/useConfirmClosing'
 import { useShake } from '../ui/useShake'
 import { type DueChoice, DUE_CHOICES, latestDueDate, quickDueDate } from './loanDates'
 import { createLoan, fetchLoanPeople } from './loansApi'
-import './debts.css'
+import { DATE_CHIP, DATE_CHIP_ICON, DATE_CHIPS } from '../operation/operationStyles'
 
 const DIRECTIONS: LoanDirection[] = ['LENT', 'BORROWED']
 const MAX_PERSON_LENGTH = 50
@@ -96,18 +96,18 @@ export function LoanForm({ group, language, initialPerson = '', initialDirection
           onChange={(event) => setPerson(event.target.value)}
         />
         {suggestions.length > 0 && (
-          <div className="date-chips">
-            {suggestions.map((name) => <button key={name} type="button" className="date-chip" onClick={() => setPerson(name)}>{name}</button>)}
+          <div className={DATE_CHIPS}>
+            {suggestions.map((name) => <button key={name} type="button" className={DATE_CHIP} onClick={() => setPerson(name)}>{name}</button>)}
           </div>
         )}
       </fieldset>
       <fieldset className="field-group">
         <legend className="field-label">{strings.loanDue}</legend>
-        <div className="date-chips">
+        <div className={DATE_CHIPS}>
           {DUE_CHOICES.map((choice) => (
             choice === 'pick'
-              ? <button key={choice} type="button" className="date-chip date-chip-calendar" aria-label={strings.pickDate} aria-pressed={due === 'pick'} onClick={() => setCalendarOpen(true)}><CalendarIcon /></button>
-              : <button key={choice} type="button" className="date-chip" aria-pressed={due === choice} onClick={() => setDue(choice)}>{dueLabel(choice)}</button>
+              ? <button key={choice} type="button" className={DATE_CHIP_ICON} aria-label={strings.pickDate} aria-pressed={due === 'pick'} onClick={() => setCalendarOpen(true)}><CalendarIcon /></button>
+              : <button key={choice} type="button" className={DATE_CHIP} aria-pressed={due === choice} onClick={() => setDue(choice)}>{dueLabel(choice)}</button>
           ))}
         </div>
         {dueDate && <p className="caption">{strings.loanRemindOn(formatDayLabel(dueDate, today, language))}</p>}

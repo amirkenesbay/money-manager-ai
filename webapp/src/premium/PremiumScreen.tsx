@@ -8,7 +8,15 @@ import { BottomBar } from '../ui/BottomBar'
 import { Button } from '../ui/Button'
 import { CrownIcon } from '../ui/icons'
 import { ScreenHeader } from '../ui/ScreenHeader'
-import './premium.css'
+import { cn } from '../ui/cn'
+
+const CROWN = 'flex size-24 items-center justify-center rounded-full bg-glass shadow-glass backdrop-glass'
+const CROWN_CORE = 'flex size-[4.25rem] items-center justify-center rounded-full bg-accent text-on-accent shadow-glass-accent'
+const CELL = 'px-1 py-3 text-center'
+const HEAD_CELL = `${CELL} text-xs font-body text-muted`
+const ROW_HEAD = cn(CELL, 'border-t border-line text-left font-action')
+const VALUE_CELL = `${CELL} border-t border-line font-num text-muted`
+const PREMIUM_CELL = 'font-action text-accent'
 
 const DAYS_IN_MONTH = 30
 const MONTHS_IN_YEAR = 12
@@ -41,15 +49,15 @@ function yearlySaving(yearly: Price, monthly: Price | undefined): number | null 
 function PricePlans({ prices, language }: { prices: Price[]; language: string }) {
   const monthly = monthlyOf(prices)
   return (
-    <ul className="premium-plans">
+    <ul className="m-0 grid w-full list-none grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3 p-0">
       {prices.map((price) => {
         const saving = yearlySaving(price, monthly)
         return (
-          <li key={price.period} className="premium-plan">
+          <li key={price.period} className="flex flex-col items-center gap-1 rounded-row px-2 py-3.5 shadow-glass-sm">
             <span className="caption">{strings.planPeriod[price.period]}</span>
-            <span className="amount premium-price-value">{formatMoney(price.amount, price.currency, language)}</span>
+            <span className="amount text-[1.875rem] tracking-[-0.02em]">{formatMoney(price.amount, price.currency, language)}</span>
             {price.period === 'YEAR' && <span className="caption">{strings.planPerMonth(formatMoney((Number(price.amount) / MONTHS_IN_YEAR).toFixed(2), price.currency, language))}</span>}
-            {saving !== null && <span className="premium-plan-saving">{strings.planSaving(saving)}</span>}
+            {saving !== null && <span className="rounded-pill bg-(--accent-wash) px-2.5 py-0.5 text-xs font-action text-accent">{strings.planSaving(saving)}</span>}
           </li>
         )
       })}
@@ -67,40 +75,40 @@ export function PremiumScreen({ me, onBack }: { me: Me; onBack: () => void }) {
   return (
     <>
       <ScreenHeader title={strings.premiumTitle} onBack={onBack} />
-      <section className="premium-hero">
+      <section className="flex flex-col items-center gap-2.5">
         <Moment
           kind="crystal"
           input={CRYSTAL_INPUT}
-          className="premium-crystal"
-          fallback={<span className="premium-crown" aria-hidden="true"><span><CrownIcon /></span></span>}
+          className="size-44"
+          fallback={<span className={CROWN} aria-hidden="true"><span className={CROWN_CORE}><CrownIcon /></span></span>}
         />
-        <h2 className="premium-title">{paid ? strings.premiumActiveTitle : strings.premiumTitle}</h2>
+        <h2 className="font-num text-[1.625rem]">{paid ? strings.premiumActiveTitle : strings.premiumTitle}</h2>
         <p className="hint centered">
           {forever
             ? strings.premiumForeverBody
             : paid && subscription.expiresAt ? strings.premiumActiveBody(formatDate(subscription.expiresAt, language)) : strings.premiumTagline}
         </p>
       </section>
-      <table className="premium-table">
+      <table className="w-full border-separate border-spacing-0 rounded-card px-4 py-1 text-sm shadow-glass-well">
         <thead>
           <tr>
-            <th scope="col"><span className="visually-hidden">{strings.premiumTitle}</span></th>
-            <th scope="col">{strings.freeColumn}</th>
-            <th scope="col" className="premium-column">{strings.premiumColumn}</th>
+            <th scope="col" className={HEAD_CELL}><span className="visually-hidden">{strings.premiumTitle}</span></th>
+            <th scope="col" className={HEAD_CELL}>{strings.freeColumn}</th>
+            <th scope="col" className={cn(HEAD_CELL, PREMIUM_CELL)}>{strings.premiumColumn}</th>
           </tr>
         </thead>
         <tbody>
           {LIMIT_ROWS.map((row) => (
             <tr key={row.label()}>
-              <th scope="row">{row.label()}</th>
-              <td>{row.value(subscription.freeLimits, language)}</td>
-              <td className="premium-column">{row.value(subscription.paidLimits, language)}</td>
+              <th scope="row" className={ROW_HEAD}>{row.label()}</th>
+              <td className={VALUE_CELL}>{row.value(subscription.freeLimits, language)}</td>
+              <td className={cn(VALUE_CELL, PREMIUM_CELL)}>{row.value(subscription.paidLimits, language)}</td>
             </tr>
           ))}
         </tbody>
       </table>
       {!paid && (
-        <section className="premium-price">
+        <section className="flex flex-col items-center gap-1.5">
           <PricePlans prices={subscription.prices} language={language} />
           {perDay && <p className="caption">{strings.perDay(perDay)}</p>}
         </section>

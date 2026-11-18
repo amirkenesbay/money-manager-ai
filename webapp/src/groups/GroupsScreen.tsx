@@ -12,7 +12,7 @@ import type { Notify } from '../ui/useToast'
 import { GroupDetail } from './GroupDetail'
 import { GroupForm } from './GroupForm'
 import { groupMeta } from './groupMeta'
-import './groups.css'
+import { cn } from '../ui/cn'
 
 type Mode = { kind: 'list' } | { kind: 'create' } | { kind: 'detail'; groupId: string } | { kind: 'limit' }
 
@@ -99,11 +99,11 @@ export function GroupsScreen({ me, groups, actions, notify, onBack }: {
       <ul className="rows" {...tourTarget('groups-list')}>
         {groups.map((group) => (
           <li key={group.id}>
-            <button type="button" className={`row row-button pressable group-row ${group.isActive ? 'group-row-active' : ''}`} onClick={() => setMode({ kind: 'detail', groupId: group.id })}>
+            <button type="button" className={cn('row row-button pressable', group.isActive && 'shadow-glass-well')} onClick={() => setMode({ kind: 'detail', groupId: group.id })}>
               <span className="icon-circle" aria-hidden="true">{group.type === 'SHARED' ? <UsersIcon /> : <UserIcon />}</span>
               <span className="row-main">
                 <span className="row-title">{group.name}</span>
-                <span className="caption">{groupMeta(group)}</span>
+                <span className="caption whitespace-normal">{groupMeta(group)}</span>
               </span>
               {group.isActive && <span className="badge">{strings.activeBadge}</span>}
               <ChevronRightIcon />
@@ -111,7 +111,7 @@ export function GroupsScreen({ me, groups, actions, notify, onBack }: {
           </li>
         ))}
       </ul>
-      {!groups.some((group) => group.type === 'SHARED') && <p className="hint-box caption">{strings.noSharedGroupsHint}</p>}
+      {!groups.some((group) => group.type === 'SHARED') && <p className="caption">{strings.noSharedGroupsHint}</p>}
       <BottomBar>
         <Button {...tourTarget('groups-create')} onClick={() => setMode(atLimit ? { kind: 'limit' } : { kind: 'create' })}>{strings.createGroup}</Button>
       </BottomBar>

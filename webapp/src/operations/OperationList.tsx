@@ -1,3 +1,5 @@
+import { AnimatePresence, motion } from 'motion/react'
+import { GlassIcon } from '../ui/GlassIcon'
 import type { Currency, Operation } from '../api/types'
 import { formatSignedMoney } from '../format'
 import { TaggedText } from './TaggedText'
@@ -5,6 +7,7 @@ import { ImpactNote } from '../debts/ImpactNote'
 import { strings } from '../strings'
 import { SwipeRow } from '../ui/SwipeRow'
 import { OPERATION_CARD, shareElement } from '../ui/sharedElement'
+import { ROW_MOTION } from '../ui/motion'
 import type { OperationActions } from './operationActions'
 import { originalText } from '../operation/foreign'
 
@@ -18,18 +21,19 @@ export function OperationList({ operations, currency, language, userId, actions,
   onSelect: (operation: Operation) => void
 }) {
   return (
-    <ul className="rows">
+    <ul className="rows gap-0 rounded-[1.5rem] bg-glass px-3.5 py-1 shadow-glass backdrop-glass">
+      <AnimatePresence initial={false}>
       {operations.map((operation) => {
         const row = (
           <button
             type="button"
-            className="row row-button pressable"
+            className="row row-button pressable rounded-none bg-transparent px-0 shadow-none backdrop-none"
             onClick={(event) => {
               shareElement(event.currentTarget, OPERATION_CARD)
               onSelect(operation)
             }}
           >
-            <span className="icon-circle" aria-hidden="true">{operation.categoryIcon}</span>
+            <GlassIcon emoji={operation.categoryIcon} />
             <span className="row-main">
               <span className="row-title">{operation.categoryName}</span>
               <span className="caption"><TaggedText text={note(operation)} /></span>
@@ -44,7 +48,7 @@ export function OperationList({ operations, currency, language, userId, actions,
           </button>
         )
         return (
-          <li key={operation.id}>
+          <motion.li key={operation.id} className="border-line not-first:border-t [&_:is(.to-left,.to-right)_.swipe-face]:rounded-row [&_:is(.to-left,.to-right)_.swipe-face]:bg-(--glass-sheet)" {...ROW_MOTION}>
             {actions
               ? (
                 <SwipeRow
@@ -58,9 +62,10 @@ export function OperationList({ operations, currency, language, userId, actions,
                 </SwipeRow>
               )
               : row}
-          </li>
+          </motion.li>
         )
       })}
+      </AnimatePresence>
     </ul>
   )
 }

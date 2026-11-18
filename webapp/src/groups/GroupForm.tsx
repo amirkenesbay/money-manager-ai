@@ -42,9 +42,9 @@ export function GroupForm({ defaultCurrency, onBack, onCreated, onLimit }: {
       <NameField label={strings.nameLabel} value={name.value} placeholder={strings.groupTemplates[0]} maxLength={MAX_GROUP_NAME_LENGTH} error={nameError} onChange={name.change} />
       <fieldset className="field-group">
         <legend className="field-label">{strings.quickPickLabel}</legend>
-        <div className="template-chips">
+        <div className="flex flex-wrap gap-2">
           {strings.groupTemplates.map((template) => (
-            <button key={template} type="button" className="template-chip pressable" onClick={() => name.change(template)}>{template}</button>
+            <button key={template} type="button" className="pressable min-h-9 rounded-pill border-0 bg-glass px-3.5 text-xs font-action shadow-glass-sm backdrop-glass press-well" onClick={() => name.change(template)}>{template}</button>
           ))}
         </div>
       </fieldset>
@@ -53,7 +53,6 @@ export function GroupForm({ defaultCurrency, onBack, onCreated, onLimit }: {
         <CurrencyChoices value={currency} onChange={setCurrency} />
         <p className="caption">{strings.currencyFieldHint}</p>
       </fieldset>
-      <p className="hint-box caption">{strings.groupCreateHint}</p>
       {otherError && <p className="error-text" role="alert">{otherError}</p>}
       <BottomBar>
         <Button disabled={submit.pending} onClick={save}>{submit.pending ? strings.saving : strings.createGroup}</Button>

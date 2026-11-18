@@ -14,7 +14,6 @@ import { ImportDone } from './ImportDone'
 import { ImportPick } from './ImportPick'
 import { ImportSummary } from './ImportSummary'
 import { fetchImport, previewImport } from './importApi'
-import './imports.css'
 
 const SKELETON_ROWS = 3
 const LIMIT_ICON = '📦'

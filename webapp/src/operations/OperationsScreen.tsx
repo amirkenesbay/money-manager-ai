@@ -17,10 +17,11 @@ import { SkeletonRows } from '../ui/Skeleton'
 import { StateView } from '../ui/StateView'
 import { OperationDays } from './OperationDays'
 import type { OperationActions } from './operationActions'
-import './OperationsScreen.css'
 import type { OperationsQuery } from './operationsApi'
 import { DEFAULT_PERIOD, type Period, PERIODS, periodRange } from './periods'
 import { useOperationsFeed } from './useOperationsFeed'
+import { cn } from '../ui/cn'
+import { TOTALS_LINE } from '../ui/styles'
 
 const TYPE_FILTERS: (CategoryType | null)[] = [null, 'EXPENSE', 'INCOME']
 const ALL_CATEGORIES = ''
@@ -68,7 +69,7 @@ export function OperationsScreen({ me, group, initialSearch = null, actions, onS
   return (
     <>
       <h1 className="title">{strings.operationsTitle}</h1>
-      {group.type === 'SHARED' && <p className="caption subtitle">{strings.sharedGroupSubtitle(group.name, group.memberCount)}</p>}
+      {group.type === 'SHARED' && <p className="caption -mt-2.5">{strings.sharedGroupSubtitle(group.name, group.memberCount)}</p>}
       <Segmented
         label={strings.typeFilterLabel}
         options={TYPE_FILTERS}
@@ -79,7 +80,7 @@ export function OperationsScreen({ me, group, initialSearch = null, actions, onS
       />
       <ScreenTour hint="OPERATIONS" />
       <SearchField value={searchText} onChange={setSearchText} />
-      <div className="filter-chips" {...tourTarget('operations-filters')}>
+      <div className="flex flex-wrap gap-2.5" {...tourTarget('operations-filters')}>
         <ChipSelect
           label={strings.periodFilterLabel}
           icon={<CalendarIcon />}
@@ -131,7 +132,7 @@ function OperationsFeed({ me, group, query, premiumOffer, actions, onResetFilter
     )
   }
   return (
-    <section className="feed" {...tourTarget('operations-feed')} aria-busy={feed.refreshing}>
+    <section className="flex flex-col gap-2.5 [transition:opacity_var(--appear)] aria-busy:pointer-events-none aria-busy:opacity-45" {...tourTarget('operations-feed')} aria-busy={feed.refreshing}>
       {feed.totals && <SearchTotals totals={feed.totals} group={group} language={me.language} />}
       <OperationDays operations={feed.items} group={group} language={me.language} userId={me.userId} actions={actions} onSelect={onSelectOperation} />
       {feed.loadMoreFailed && <p className="error-text" role="alert">{strings.loadMoreFailed}</p>}
@@ -141,7 +142,7 @@ function OperationsFeed({ me, group, query, premiumOffer, actions, onResetFilter
             {feed.loadingMore ? strings.loading : strings.loadMore}
           </Button>
         )
-        : <p className="feed-end caption">{strings.operationsEnd}</p>}
+        : <p className="caption flex items-center gap-3 px-1 py-2.5 before:h-0.5 before:grow before:rounded-[1px] before:shadow-glass-well before:content-[''] after:h-0.5 after:grow after:rounded-[1px] after:shadow-glass-well after:content-['']">{strings.operationsEnd}</p>}
     </section>
   )
 }
@@ -186,7 +187,7 @@ function SearchTotals({ totals, group, language }: { totals: OperationTotals; gr
     Number(totals.income) > 0 ? formatSignedMoney('INCOME', totals.income, group.currency, language) : null,
   ].filter(Boolean)
   return (
-    <p className="search-totals">
+    <p className={cn(TOTALS_LINE, '[&_.amount]:text-text')}>
       <span>{strings.searchFound(totals.count)}</span>
       {sums.map((sum) => <span key={sum} className="amount">{sum}</span>)}
     </p>

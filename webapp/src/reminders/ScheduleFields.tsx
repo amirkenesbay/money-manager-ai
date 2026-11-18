@@ -1,6 +1,8 @@
 import { useId } from 'react'
 import { strings } from '../strings'
 import { Segmented } from '../ui/Segmented'
+import { cn } from '../ui/cn'
+import { INTERVAL_INPUT, INTERVAL_ROW, SELECT_FIELD, SELECT_INPUT } from './reminderStyles'
 import {
   anchorOf,
   formatTime,
@@ -37,11 +39,11 @@ export function ScheduleFields({ draft, language, intervalInvalid, onChange }: {
         <Segmented variant="choices" label={strings.repeatLabel} options={REPEAT_OPTIONS} value={draft.repeat} optionKey={(option) => option} optionLabel={strings.repeatOption} onChange={(repeat) => change({ repeat })} />
       </fieldset>
       {draft.repeat === 'custom' && (
-        <div className="interval-row">
+        <div className={INTERVAL_ROW}>
           <label className="field-label" htmlFor={ids.interval}>{strings.intervalLabel}</label>
           <input
             id={ids.interval}
-            className={`text-field interval-input ${intervalInvalid ? 'field-invalid' : ''}`}
+            className={cn(INTERVAL_INPUT, intervalInvalid && 'field-invalid')}
             type="number"
             inputMode="numeric"
             min={1}
@@ -60,29 +62,29 @@ export function ScheduleFields({ draft, language, intervalInvalid, onChange }: {
         </fieldset>
       )}
       {(anchor === 'monthDay' || anchor === 'yearDay') && (
-        <div className="select-row">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-3">
           {anchor === 'yearDay' && (
-            <span className="select-field">
+            <span className={SELECT_FIELD}>
               <label className="field-label" htmlFor={ids.month}>{strings.monthLabel}</label>
-              <select id={ids.month} className="text-field" value={draft.month} onChange={(event) => change({ month: Number(event.target.value) })}>
+              <select id={ids.month} className={SELECT_INPUT} value={draft.month} onChange={(event) => change({ month: Number(event.target.value) })}>
                 {MONTHS.map((month) => <option key={month} value={month}>{monthName(month, language)}</option>)}
               </select>
             </span>
           )}
-          <span className="select-field">
+          <span className={SELECT_FIELD}>
             <label className="field-label" htmlFor={ids.dayOfMonth}>{strings.dayOfMonthLabel}</label>
-            <select id={ids.dayOfMonth} className="text-field" value={draft.dayOfMonth} onChange={(event) => change({ dayOfMonth: Number(event.target.value) })}>
+            <select id={ids.dayOfMonth} className={SELECT_INPUT} value={draft.dayOfMonth} onChange={(event) => change({ dayOfMonth: Number(event.target.value) })}>
               {DAYS_OF_MONTH.map((day) => <option key={day} value={day}>{day}</option>)}
             </select>
           </span>
         </div>
       )}
       {(anchor === 'monthDay' || anchor === 'yearDay') && <p className="caption">{strings.dayOfMonthHint}</p>}
-      <span className="select-field">
+      <span className={SELECT_FIELD}>
         <label className="field-label" htmlFor={ids.time}>{strings.timeLabel}</label>
         <input
           id={ids.time}
-          className="text-field"
+          className={SELECT_INPUT}
           type="time"
           value={formatTime(draft.hour, draft.minute)}
           onChange={(event) => {

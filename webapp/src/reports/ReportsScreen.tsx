@@ -10,7 +10,6 @@ import type { ReportTab } from './reportTabs'
 import { ChevronLeftIcon, ChevronRightIcon } from '../ui/icons'
 import { Segmented } from '../ui/Segmented'
 import { AnalyticsView, CategoryView, ComparisonView, MembersView } from './reportViews'
-import './ReportsScreen.css'
 import { currentPeriodMonth, isCalendarMonth, monthRange } from '../operations/periods'
 
 const REPORT_TABS: ReportTab[] = ['analytics', 'comparison', 'members', 'category']
@@ -53,7 +52,7 @@ export function ReportsScreen({ me, group, initialMonth = null, onAddOperation, 
             <MonthNav tab={tab} month={month} currentMonth={currentMonth} startDay={group.monthStartDay} language={me.language} onChange={setMonth} />
           </>
         )}
-      <div className="report-swipe" {...tourTarget('reports-body')} {...swipe}>
+      <div className="flex touch-pan-y flex-col gap-3.5" {...tourTarget('reports-body')} {...swipe}>
         <ReportBody key={`${group.id}-${tab}-${month}`} tab={tab} context={context} />
       </div>
       {tab !== 'category' && <AskChip place="reports" question={strings.askReportsChip} onAsk={onAsk} />}

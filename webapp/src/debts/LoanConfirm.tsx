@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { serverMessage } from '../api/client'
 import type { Group, VoiceLoan } from '../api/types'
-import { formatDayLabel, formatMoney } from '../format'
+import { formatDayLabel, formatMoney, joinMeta } from '../format'
 import { strings } from '../strings'
 import { notifyOutcome } from '../telegram/haptics'
 import { BottomBar } from '../ui/BottomBar'
@@ -10,7 +10,9 @@ import { ScreenHeader } from '../ui/ScreenHeader'
 import { StateView } from '../ui/StateView'
 import { createLoan, repayLoan } from './loansApi'
 import { burstConfetti } from '../ui/celebrate'
-import './debts.css'
+import { cn } from '../ui/cn'
+import { DRAFT_AMOUNT, DRAFT_CARD } from '../voice/voiceStyles'
+import { DETAIL_FIELD, DETAIL_FIELDS } from '../operation/operationStyles'
 
 const MISSING_ICON = '🤔'
 
@@ -47,10 +49,10 @@ export function LoanConfirm({ group, language, loan, onSayAgain, onClose, onSave
       if (repayment && loan.loanId) {
         const saved = await repayLoan(group.id, loan.loanId, amount)
         if (!saved.open) burstConfetti()
-        onSaved(saved.open ? strings.loanRepaid : strings.loanClosed, `${saved.person} · ${money(amount)}`)
+        onSaved(saved.open ? strings.loanRepaid : strings.loanClosed, joinMeta([saved.person, money(amount)]))
       } else {
         const saved = await createLoan(group.id, { direction: loan.direction, person: loan.person, amount, dueDate: loan.dueDate, note: loan.note })
-        onSaved(strings.loanSaved, `${saved.person} · ${money(saved.amount)}`)
+        onSaved(strings.loanSaved, joinMeta([saved.person, money(saved.amount)]))
       }
       notifyOutcome('success')
     } catch (failure) {
@@ -71,11 +73,11 @@ export function LoanConfirm({ group, language, loan, onSayAgain, onClose, onSave
   return (
     <>
       <ScreenHeader title={repayment ? strings.loanRepaymentTitle : strings.confirmOneTitle} onBack={onClose} />
-      <section className="card draft-card">
-        <span className={`amount draft-amount ${lent ? 'income' : ''}`}>{money(amount)}</span>
-        <dl className="detail-fields draft-fields">
+      <section className={DRAFT_CARD}>
+        <span className={cn(DRAFT_AMOUNT, lent && 'text-accent')}>{money(amount)}</span>
+        <dl className={DETAIL_FIELDS}>
           {fields.map(([label, value]) => (
-            <div key={label} className="detail-field"><dt className="caption">{label}</dt><dd>{value}</dd></div>
+            <div key={label} className={DETAIL_FIELD}><dt className="caption">{label}</dt><dd>{value}</dd></div>
           ))}
         </dl>
       </section>

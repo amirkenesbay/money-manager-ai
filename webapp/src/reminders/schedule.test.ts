@@ -27,9 +27,9 @@ describe('reminder schedule', () => {
   })
 
   it('describes schedules in words with the time', () => {
-    expect(describeSchedule(reminder(), LANGUAGE)).toBe('каждый день · 21:00')
-    expect(describeSchedule(reminder({ frequencyType: 'MONTHLY', dayOfMonth: 5, hour: 10 }), LANGUAGE)).toBe('каждый месяц · 5-го · 10:00')
-    expect(describeSchedule(reminder({ frequencyType: 'CUSTOM_DAYS', customInterval: 3, hour: 9, minute: 30 }), LANGUAGE)).toBe('раз в 3 дня · 09:30')
-    expect(describeSchedule(reminder({ frequencyType: 'WEEKLY', dayOfWeek: 'SUNDAY' }), LANGUAGE)).toBe('каждую неделю · вс · 21:00')
+    expect(describeSchedule(reminder(), LANGUAGE)).toBe('каждый день, 21:00')
+    expect(describeSchedule(reminder({ frequencyType: 'MONTHLY', dayOfMonth: 5, hour: 10 }), LANGUAGE)).toBe('каждый месяц, 5-го, 10:00')
+    expect(describeSchedule(reminder({ frequencyType: 'CUSTOM_DAYS', customInterval: 3, hour: 9, minute: 30 }), LANGUAGE)).toBe('раз в 3 дня, 09:30')
+    expect(describeSchedule(reminder({ frequencyType: 'WEEKLY', dayOfWeek: 'SUNDAY' }), LANGUAGE)).toBe('каждую неделю, вс, 21:00')
   })
 })

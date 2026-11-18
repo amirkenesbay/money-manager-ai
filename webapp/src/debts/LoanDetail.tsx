@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Group, Loan, LoanDirection } from '../api/types'
-import { formatDayLabel, formatMoney } from '../format'
+import { formatDayLabel, formatMoney, joinMeta } from '../format'
 import { strings } from '../strings'
 import { shareToTelegram } from '../telegram/share'
 import { BottomBar } from '../ui/BottomBar'
@@ -10,7 +10,8 @@ import { ScreenHeader } from '../ui/ScreenHeader'
 import { StateView } from '../ui/StateView'
 import { AmountSheet } from './AmountSheet'
 import { deleteLoan } from './loansApi'
-import './debts.css'
+import { cn } from '../ui/cn'
+import { DEBT_ITEM, DEBT_ITEMS, MINE, OWED } from './debtStyles'
 
 const FULL_PERCENT = 100
 const CLOSED_ICON = '🎉'
@@ -32,8 +33,8 @@ export function LoanDetail({ group, loan, language, onBack, onRepay, onDeleted, 
   const day = (date: string) => formatDayLabel(date, today, language)
   const lent = loan.direction === 'LENT'
   const events = [
-    ...loan.repayments.map((repayment) => ({ key: repayment.id, label: `${day(repayment.date)} · ${strings.loanRepaidEvent}`, amount: repayment.amount })),
-    { key: 'created', label: [day(loan.lentOn), lent ? strings.loanLentEvent : strings.loanBorrowedEvent, loan.note].filter(Boolean).join(' · '), amount: loan.amount },
+    ...loan.repayments.map((repayment) => ({ key: repayment.id, label: joinMeta([day(repayment.date), strings.loanRepaidEvent]), amount: repayment.amount })),
+    { key: 'created', label: joinMeta([day(loan.lentOn), lent ? strings.loanLentEvent : strings.loanBorrowedEvent, loan.note]), amount: loan.amount },
   ]
 
   return (
@@ -41,11 +42,11 @@ export function LoanDetail({ group, loan, language, onBack, onRepay, onDeleted, 
       <ScreenHeader title={loan.person} onBack={onBack} />
       {loan.open
         ? (
-          <section className="card debt-status">
+          <section className="card">
             <span className="caption">{lent ? strings.loanOwesMe : strings.loanIOwe}</span>
-            <span className={`amount ${lent ? 'debt-owed' : 'debt-mine'}`}>{money(loan.remaining)}</span>
-            <span className="loan-progress" aria-hidden="true"><span style={{ width: `${(Number(loan.repaid) / Number(loan.amount)) * FULL_PERCENT}%` }} /></span>
-            <span className="caption">{[strings.loanProgress(money(loan.repaid), money(loan.amount)), loan.dueDate && strings.loanDueOn(day(loan.dueDate))].filter(Boolean).join(' · ')}</span>
+            <span className={cn('amount text-amount-hero', lent ? OWED : MINE)}>{money(loan.remaining)}</span>
+            <span className="block h-2 overflow-hidden rounded-pill shadow-glass-well" aria-hidden="true"><span className="block h-full rounded-[inherit] bg-accent" style={{ width: `${(Number(loan.repaid) / Number(loan.amount)) * FULL_PERCENT}%` }} /></span>
+            <span className="caption">{joinMeta([strings.loanProgress(money(loan.repaid), money(loan.amount)), loan.dueDate && strings.loanDueOn(day(loan.dueDate))])}</span>
           </section>
         )
         : (
@@ -54,9 +55,9 @@ export function LoanDetail({ group, loan, language, onBack, onRepay, onDeleted, 
           </StateView>
         )}
       <h2 className="section-title">{strings.debtsHistory}</h2>
-      <ul className="debt-items">
+      <ul className={DEBT_ITEMS}>
         {events.map((event) => (
-          <li key={event.key} className="debt-item"><span>{event.label}</span><span className="debt-item-amount">{money(event.amount)}</span></li>
+          <li key={event.key} className={DEBT_ITEM}><span>{event.label}</span><span className="font-num">{money(event.amount)}</span></li>
         ))}
       </ul>
       <button type="button" className="link-button danger-link" onClick={() => setSheet('delete')}>{strings.loanDelete}</button>

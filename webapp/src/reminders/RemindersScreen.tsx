@@ -3,13 +3,14 @@ import { tourTarget } from '../onboarding/tourTarget'
 import { ScreenTour } from '../onboarding/ScreenTour'
 import { serverErrorCode } from '../api/client'
 import type { Me, Reminder } from '../api/types'
+import { REMINDERS_CACHE_KEY } from '../api/cacheKeys'
 import { useAsync } from '../api/useAsync'
 import { strings } from '../strings'
 import { notifyOutcome } from '../telegram/haptics'
 import { BottomBar } from '../ui/BottomBar'
 import { Button } from '../ui/Button'
 import { EmptyCard } from '../ui/EmptyCard'
-import { BellIcon, SendIcon } from '../ui/icons'
+import { BellIcon } from '../ui/icons'
 import { LimitScreen } from '../ui/LimitScreen'
 import { LoadError } from '../ui/LoadError'
 import { ScreenHeader } from '../ui/ScreenHeader'
@@ -19,7 +20,8 @@ import type { Notify } from '../ui/useToast'
 import { fetchReminders, setReminderActive } from './remindersApi'
 import { ReminderForm } from './ReminderForm'
 import { describeSchedule } from './schedule'
-import './reminders.css'
+import { cn } from '../ui/cn'
+import { REMINDER_OPEN, REMINDER_ROW } from './reminderStyles'
 
 const SKELETON_ROWS = 3
 
@@ -31,7 +33,7 @@ export function RemindersScreen({ me, notify, onBack }: {
   notify: Notify
   onBack: () => void
 }) {
-  const reminders = useAsync(fetchReminders)
+  const reminders = useAsync(fetchReminders, REMINDERS_CACHE_KEY)
   const [patched, setPatched] = useState<Record<string, Reminder>>({})
   const [toggling, setToggling] = useState<string | null>(null)
   const [mode, setMode] = useState<Mode>({ kind: 'list' })
@@ -101,7 +103,6 @@ export function RemindersScreen({ me, notify, onBack }: {
         onBack={onBack}
         action={limit !== null && reminders.state.status === 'ready' ? <span className="counter-chip">{strings.limitCounter(activeCount, limit)}</span> : undefined}
       />
-      <p className="reminders-hint caption"><SendIcon />{strings.remindersHint}</p>
       {reminders.state.status === 'loading' && <SkeletonRows count={SKELETON_ROWS} />}
       {reminders.state.status === 'error' && <LoadError message={reminders.state.message} onRetry={reminders.reload} />}
       {reminders.state.status === 'ready' && (list.length === 0
@@ -109,11 +110,11 @@ export function RemindersScreen({ me, notify, onBack }: {
         : (
           <ul className="rows">
             {list.map((reminder) => (
-              <li key={reminder.id} className={`row reminder-row ${reminder.isActive ? '' : 'reminder-off'}`}>
-                <button type="button" className="reminder-open" aria-label={`${strings.editReminder}: ${reminder.name}`} onClick={() => setMode({ kind: 'form', reminder })}>
-                  <span className="icon-circle" aria-hidden="true">{reminder.icon}</span>
+              <li key={reminder.id} className={REMINDER_ROW}>
+                <button type="button" className={REMINDER_OPEN} aria-label={`${strings.editReminder}: ${reminder.name}`} onClick={() => setMode({ kind: 'form', reminder })}>
+                  <span className={cn('icon-circle', !reminder.isActive && 'text-muted')} aria-hidden="true">{reminder.icon}</span>
                   <span className="row-main">
-                    <span className="row-title">{reminder.name}</span>
+                    <span className={cn('row-title', !reminder.isActive && 'text-muted')}>{reminder.name}</span>
                     <span className="caption">{describeSchedule(reminder, me.language)}</span>
                   </span>
                 </button>
@@ -127,7 +128,6 @@ export function RemindersScreen({ me, notify, onBack }: {
             ))}
           </ul>
         ))}
-      {limit !== null && <p className="caption centered">{strings.remindersFreeNote(limit)}</p>}
       <BottomBar>
         <Button {...tourTarget('reminders-add')} onClick={() => setMode(atLimit ? { kind: 'limit' } : { kind: 'form', reminder: null })}>{strings.addReminder}</Button>
         <ScreenTour hint="REMINDERS" />

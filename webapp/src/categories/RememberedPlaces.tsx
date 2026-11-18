@@ -4,7 +4,6 @@ import { useAsync } from '../api/useAsync'
 import { strings } from '../strings'
 import { TrashIcon } from '../ui/icons'
 import type { Notify } from '../ui/useToast'
-import './categories.css'
 import { fetchCategoryRules, forgetCategoryRule } from './categoriesApi'
 
 export function RememberedPlaces({ groupId, type, categories, notify }: {
@@ -30,17 +29,16 @@ export function RememberedPlaces({ groupId, type, categories, notify }: {
   }
 
   return (
-    <section className="remembered" aria-label={strings.rememberedPlacesTitle}>
+    <section className="mt-2 flex flex-col gap-1.5 px-1" aria-label={strings.rememberedPlacesTitle}>
       <h2 className="section-title">{strings.rememberedPlacesTitle}</h2>
-      <p className="caption">{strings.rememberedPlacesHint}</p>
-      <ul className="remembered-list">
+      <ul className="m-0 mt-1 list-none p-0">
         {ofType.map((rule) => (
-          <li key={rule.id} className="remembered-row">
+          <li key={rule.id} className="flex min-h-[3.375rem] items-center gap-3 border-line py-1.5 not-first:border-t">
             <span className="row-main">
               <span className="row-title">{strings.rememberedPlace(rule.place)}</span>
               <span className="caption">{rule.categoryIcon} {rule.categoryName}</span>
             </span>
-            <button type="button" className="round-button pressable" aria-label={strings.forgetPlace(rule.place)} onClick={() => void forget(rule.id)}>
+            <button type="button" className="round-button pressable text-muted" aria-label={strings.forgetPlace(rule.place)} onClick={() => void forget(rule.id)}>
               <TrashIcon />
             </button>
           </li>

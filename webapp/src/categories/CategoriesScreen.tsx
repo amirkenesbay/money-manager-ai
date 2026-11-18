@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { tourTarget } from '../onboarding/tourTarget'
 import { ScreenTour } from '../onboarding/ScreenTour'
 import type { Budget, Category, CategoryType, Currency, Group, Me } from '../api/types'
@@ -18,7 +18,12 @@ import { RememberedPlaces } from './RememberedPlaces'
 import { CATEGORY_TYPES } from './categoryTypes'
 import { useCategories } from './useCategories'
 import { reorderCategories } from './categoriesApi'
-import { useReorder } from '../ui/useReorder'
+import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
+import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
+import { liftFeedback, useHandleSensors } from '../ui/dnd'
+import { selectionTick } from '../telegram/haptics'
 import { serverMessage } from '../api/client'
 import { useBudgets } from '../budgets/useBudgets'
 import { budgetColor } from '../budgets/budgetTone'
@@ -55,7 +60,17 @@ export function CategoriesScreen({ me, group, notify, onBack }: {
     }
   }
 
-  const reorder = useReorder(ofType.map((category) => category.id), (ids) => void saveOrder(ids))
+  const sensors = useHandleSensors()
+  const [order, setOrder] = useState<string[] | null>(null)
+  const givenIds = ofType.map((category) => category.id)
+  const orderedIds = order && order.length === givenIds.length && givenIds.every((id) => order.includes(id)) ? order : givenIds
+  const dropped = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return
+    const next = arrayMove(orderedIds, orderedIds.indexOf(String(active.id)), orderedIds.indexOf(String(over.id)))
+    setOrder(next)
+    selectionTick()
+    void saveOrder(next)
+  }
 
   const budgetOf = (categoryId: string) => (budgets.state.status === 'ready' ? budgets.state.data.find((budget) => budget.categoryId === categoryId) : undefined)
 
@@ -134,33 +149,31 @@ export function CategoriesScreen({ me, group, notify, onBack }: {
       {categories.state.status === 'ready' && (ofType.length === 0
         ? <EmptyCard icon={<GridIcon />} title={strings.categoriesEmptyTitle(type)} body={strings.categoriesEmptyHint(type)} />
         : (
-          <ul className="rows" {...tourTarget('categories-list')}>
-            {reorder.order.map((id) => ofType.find((category) => category.id === id)).filter((category): category is Category => Boolean(category)).map((category) => {
-              const budget = budgetOf(category.id)
-              return (
-                <li key={category.id} data-reorder-id={category.id} className={reorder.dragging === category.id ? 'reorder-dragging' : undefined}>
-                  <span className="reorder-row">
-                    <button type="button" className="row row-button pressable" onClick={() => setMode({ kind: 'form', category })}>
-                      <span className="icon-circle" aria-hidden="true">{category.icon}</span>
-                      <span className="row-main">
-                        <span className="row-title">{category.name}</span>
-                        {budget && <CategoryBudget budget={budget} currency={group.currency} language={me.language} />}
-                      </span>
-                      <ChevronRightIcon />
-                    </button>
-                    <button type="button" className="reorder-handle" aria-label={strings.moveCategory(category.name)} {...reorder.handle(category.id)}>
-                      <GripIcon />
-                    </button>
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
+          <DndContext sensors={sensors} collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis]} onDragStart={liftFeedback} onDragEnd={dropped}>
+            <SortableContext items={orderedIds} strategy={verticalListSortingStrategy}>
+              <ul className="rows" {...tourTarget('categories-list')}>
+                {orderedIds.map((id) => ofType.find((category) => category.id === id)).filter((category): category is Category => Boolean(category)).map((category) => {
+                  const budget = budgetOf(category.id)
+                  return (
+                    <SortableCategory key={category.id} id={category.id} handleLabel={strings.moveCategory(category.name)}>
+                      <button type="button" className="row row-button pressable" onClick={() => setMode({ kind: 'form', category })}>
+                        <span className="icon-circle" aria-hidden="true">{category.icon}</span>
+                        <span className="row-main">
+                          <span className="row-title">{category.name}</span>
+                          {budget && <CategoryBudget budget={budget} currency={group.currency} language={me.language} />}
+                        </span>
+                        <ChevronRightIcon />
+                      </button>
+                    </SortableCategory>
+                  )
+                })}
+              </ul>
+            </SortableContext>
+          </DndContext>
         ))}
       {categories.state.status === 'ready' && (
         <RememberedPlaces groupId={group.id} type={type} categories={categories.state.data} notify={notify} />
       )}
-      {free && <p className="caption centered">{strings.categoriesFreeNote(limit)}</p>}
       <BottomBar>
         <Button {...tourTarget('categories-add')} onClick={add}>{strings.addCategory}</Button>
       </BottomBar>
@@ -170,9 +183,24 @@ export function CategoriesScreen({ me, group, notify, onBack }: {
 
 function CategoryBudget({ budget, currency, language }: { budget: Budget; currency: Currency; language: string }) {
   return (
-    <span className="category-budget">
+    <span className="mt-1.5 flex flex-col gap-1">
       <Meter percent={budget.percent} color={budgetColor(budget.percent)} />
       <span className="caption">{strings.budgetSpentOf(formatMoney(budget.spent, currency, language), formatMoney(budget.limit, currency, language))}</span>
     </span>
+  )
+}
+
+function SortableCategory({ id, handleLabel, children }: { id: string; handleLabel: string; children: ReactNode }) {
+  const { setNodeRef, setActivatorNodeRef, transform, transition, isDragging, attributes, listeners } = useSortable({ id })
+  const style = { transform: CSS.Transform.toString(transform), transition }
+  return (
+    <li ref={setNodeRef} style={style} data-reorder-id={id} className={isDragging ? 'reorder-dragging' : undefined}>
+      <span className="reorder-row">
+        {children}
+        <button type="button" ref={setActivatorNodeRef} className="reorder-handle" aria-label={handleLabel} {...attributes} {...listeners}>
+          <GripIcon />
+        </button>
+      </span>
+    </li>
   )
 }

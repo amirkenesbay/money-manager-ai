@@ -130,7 +130,7 @@ describe('ReportsScreen', () => {
 
   it('swipes to the previous month', async () => {
     renderReports()
-    const body = (await screen.findByText(strings.otherCategories)).closest('.report-swipe') as HTMLElement
+    const body = (await screen.findByText(strings.otherCategories)).closest('[data-tour="reports-body"]') as HTMLElement
 
     fireEvent.pointerDown(body, { clientX: 50, clientY: 100 })
     fireEvent.pointerUp(body, { clientX: 250, clientY: 110 })

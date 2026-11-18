@@ -51,10 +51,8 @@ export function GroupDetail({ me, group, onBack, onActivate, onUpdated, onDelete
     <>
       <ScreenHeader title={group.name} onBack={onBack} />
       <p className="caption">{groupMeta(group)}</p>
-      {group.isActive
-        ? <p className="hint-box caption">{strings.activeGroupNote}</p>
-        : <Button variant="secondary" onClick={() => onActivate(group)}>{strings.makeActive}</Button>}
-      {shared ? <SharedGroupPanels me={me} group={group} notify={notify} /> : <p className="hint-box caption">{strings.personalGroupNote}</p>}
+      {!group.isActive && <Button variant="secondary" onClick={() => onActivate(group)}>{strings.makeActive}</Button>}
+      {shared && <SharedGroupPanels me={me} group={group} notify={notify} />}
       {shared && (
         <ul className="settings-list">
           <li><SettingsRow icon={<BellIcon />} label={strings.groupNoticesLabel} value={strings.groupNoticeLevels[group.noticeLevel]} onClick={() => setSheet('notices')} /></li>
@@ -96,17 +94,17 @@ function SharedGroupPanels({ me, group, notify }: { me: Me; group: Group; notify
 
   return (
     <>
-      <section className="well group-panel">
+      <section className="well flex flex-col gap-3 p-[1.125rem]">
         <h2 className="section-title">{strings.membersTitle}</h2>
         {members.state.status === 'loading' && <SkeletonRows count={MEMBER_SKELETON_ROWS} />}
         {members.state.status === 'error' && <LoadError message={members.state.message} onRetry={members.reload} />}
         {members.state.status === 'ready' && <MembersMoment members={members.state.data} userId={me.userId} />}
         {members.state.status === 'ready' && (
-          <ul className="member-list">
+          <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
             {members.state.data.map((member) => (
-              <li key={member.userId} className="member-item">
+              <li key={member.userId} className="flex items-center gap-2.5">
                 <span className="avatar" aria-hidden="true">{initialOf(member.name)}</span>
-                <span className="row-title">{member.name}</span>
+                <span className="row-title min-w-0 grow truncate">{member.name}</span>
                 {member.userId === me.userId && <span className="caption">{strings.youMark}</span>}
                 {member.isOwner && <span className="badge">{strings.ownerMark}</span>}
               </li>
@@ -114,7 +112,7 @@ function SharedGroupPanels({ me, group, notify }: { me: Me; group: Group; notify
           </ul>
         )}
       </section>
-      <section className="well group-panel" {...tourTarget('group-invite')}>
+      <section className="well flex flex-col gap-3 p-[1.125rem]" {...tourTarget('group-invite')}>
         <h2 className="section-title">{strings.inviteTitle(group.name)}</h2>
         {invite.state.status === 'loading' && <SkeletonRows count={1} />}
         {invite.state.status === 'error' && <LoadError message={invite.state.message} onRetry={invite.reload} />}
@@ -133,7 +131,7 @@ function MembersMoment({ members, userId }: { members: Member[]; userId: number 
       key={shown.map((member) => member.userId).join()}
       kind="group"
       input={{ initials: shown.map((member) => initialOf(member.name)), you }}
-      className="group-moment"
+      className="h-36"
       fallback={null}
     />
   )
@@ -153,8 +151,8 @@ function InviteActions({ url, groupName, notify }: { url: string; groupName: str
 
   return (
     <>
-      <p className="invite-link">{url}</p>
-      <div className="invite-actions">
+      <p className="truncate rounded-[0.875rem] bg-glass px-3.5 py-3 font-num text-xs text-muted shadow-glass-sm backdrop-glass">{url}</p>
+      <div className="grid grid-cols-2 gap-3">
         <Button variant="secondary" size="small" onClick={() => void copy()}><CopyIcon />{strings.copyLink}</Button>
         <Button size="small" onClick={share}><SendIcon />{strings.shareLink}</Button>
       </div>

@@ -5,7 +5,7 @@ import { fetchCategories } from './categoriesApi'
 
 export function useCategories(groupId: string) {
   const load = useCallback((signal: AbortSignal) => fetchCategories(groupId, signal), [groupId])
-  const loaded = useAsync(load)
+  const loaded = useAsync(load, `categories:${groupId}`)
   const [created, setCreated] = useState<{ groupId: string; categories: Category[] }>({ groupId, categories: [] })
 
   const state = useMemo((): AsyncState<Category[]> => {

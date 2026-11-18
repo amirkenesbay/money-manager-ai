@@ -9,7 +9,6 @@ import { group, me } from '../test/fixtures'
 import { asRendered } from '../test/text'
 import { fetchDebts, recordSettlement, remindDebtor, undoSettlement } from './debtsApi'
 import { DebtsScreen } from './DebtsScreen'
-import { DebtsSummary } from './DebtsSummary'
 import { impactOf, partsOf } from './share'
 import { SplitField } from './SplitField'
 import { createLoan, fetchLoanPeople, repayLoan } from './loansApi'
@@ -28,7 +27,6 @@ const MEMBERS: Member[] = [
   { userId: DANYA, name: 'Даня', isOwner: false },
 ]
 const shared = group({ id: 'family', type: 'SHARED', splitExpenses: true })
-const money = (amount: string) => formatMoney(amount, shared.currency, me().language)
 const debts = (overrides: Partial<Debts> = {}): Debts => ({
   balance: '8500',
   owedToMe: '12000',
@@ -78,20 +76,6 @@ describe('debts', () => {
     vi.resetAllMocks()
     vi.mocked(fetchMembers).mockResolvedValue(MEMBERS)
     vi.mocked(fetchDebts).mockResolvedValue(debts())
-  })
-
-  it('shows what I am owed on the home screen', async () => {
-    render(<DebtsSummary groupId={shared.id} currency={shared.currency} language="ru" showSettled onOpen={vi.fn()} />)
-
-    expect(await screen.findByText(strings.debtsOwedToMe)).toBeInTheDocument()
-    expect(screen.getByText(asRendered(money('8500')))).toBeInTheDocument()
-  })
-
-  it('says there are no debts when everyone is even', async () => {
-    vi.mocked(fetchDebts).mockResolvedValue(debts({ balance: '0', mine: [] }))
-    render(<DebtsSummary groupId={shared.id} currency={shared.currency} language="ru" showSettled onOpen={vi.fn()} />)
-
-    expect(await screen.findByText(strings.debtsNone)).toBeInTheDocument()
   })
 
   it('reminds a debtor and explains where the debt came from', async () => {
@@ -157,8 +141,8 @@ describe('personal loans', () => {
 
     const erlan = await screen.findByRole('button', { name: /Ерлан/ })
     expect(erlan).toHaveTextContent(/просрочено/)
-    expect(erlan.querySelector('.debt-owed')).not.toBeNull()
-    expect(screen.getByRole('button', { name: /Мама/ }).querySelector('.debt-mine')).not.toBeNull()
+    expect(erlan.querySelector('[data-tone="owed"]')).not.toBeNull()
+    expect(screen.getByRole('button', { name: /Мама/ }).querySelector('[data-tone="mine"]')).not.toBeNull()
   })
 
   it('takes everything back from a loan and says it is closed', async () => {

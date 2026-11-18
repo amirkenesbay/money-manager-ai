@@ -4,7 +4,7 @@ import { ScreenTour } from '../onboarding/ScreenTour'
 import { serverErrorCode } from '../api/client'
 import type { Group, Me, RecurringPayment } from '../api/types'
 import { useAsync } from '../api/useAsync'
-import { formatDayLabel, formatSignedMoney } from '../format'
+import { formatDayLabel, formatSignedMoney, joinMeta } from '../format'
 import { updateMe } from '../me/meApi'
 import { strings } from '../strings'
 import { notifyOutcome } from '../telegram/haptics'
@@ -21,8 +21,9 @@ import type { Notify } from '../ui/useToast'
 import { describeRepeat } from './recurrence'
 import { fetchRecurring, setRecurringActive } from './recurringApi'
 import { RecurringForm } from './RecurringForm'
-import './recurring.css'
-import '../reminders/reminders.css'
+import { cn } from '../ui/cn'
+import { REMINDER_OPEN, REMINDER_ROW } from '../reminders/reminderStyles'
+import { TOTALS_LINE } from '../ui/styles'
 
 const SKELETON_ROWS = 3
 
@@ -38,7 +39,7 @@ export function RecurringScreen({ me, group, onMeChanged, notify, onBack }: {
   onBack: () => void
 }) {
   const load = useCallback((signal: AbortSignal) => fetchRecurring(group.id, signal), [group.id])
-  const recurring = useAsync(load)
+  const recurring = useAsync(load, `recurring:${group.id}`)
   const [mode, setMode] = useState<Mode>({ kind: 'list' })
   const [toggling, setToggling] = useState<string | null>(null)
   const limit = me.subscription.limits.recurringPayments
@@ -111,29 +112,28 @@ export function RecurringScreen({ me, group, onMeChanged, notify, onBack }: {
         onBack={onBack}
         action={limit !== null && recurring.state.status === 'ready' ? <span className="counter-chip">{strings.limitCounter(activeCount, limit)}</span> : undefined}
       />
-      <p className="caption">{strings.recurringHint}</p>
       {recurring.state.status === 'loading' && <SkeletonRows count={SKELETON_ROWS} />}
       {recurring.state.status === 'error' && <LoadError message={recurring.state.message} onRetry={recurring.reload} />}
       {recurring.state.status === 'ready' && (items.length === 0
         ? <EmptyCard icon={<RepeatIcon />} title={strings.recurringEmptyTitle} body={strings.recurringEmptyHint} />
         : (
           <>
-            <p className="recurring-totals">
+            <p className={TOTALS_LINE}>
               <span>{strings.recurringPerMonth(money('EXPENSE', recurring.state.data.monthlyExpense))}</span>
               {Number(recurring.state.data.monthlyIncome) > 0 && <span className="amount income">{money('INCOME', recurring.state.data.monthlyIncome)}</span>}
             </p>
             <ul className="rows">
               {items.map((payment) => (
-                <li key={payment.id} className={`row reminder-row recurring-row ${payment.active ? '' : 'reminder-off'}`}>
-                  <button type="button" className="reminder-open" aria-label={`${strings.editRecurringTitle}: ${paymentName(payment)}`} onClick={() => setMode({ kind: 'form', payment })}>
-                    <span className="icon-circle" aria-hidden="true">{payment.categoryIcon}</span>
+                <li key={payment.id} className={REMINDER_ROW}>
+                  <button type="button" className={REMINDER_OPEN} aria-label={`${strings.editRecurringTitle}: ${paymentName(payment)}`} onClick={() => setMode({ kind: 'form', payment })}>
+                    <span className={cn('icon-circle', !payment.active && 'text-muted')} aria-hidden="true">{payment.categoryIcon}</span>
                     <span className="row-main">
-                      <span className="row-title">{paymentName(payment)}</span>
-                      <span className="caption">
-                        {describeRepeat(payment)} · {payment.active ? strings.recurringNext(formatDayLabel(payment.nextDate, new Date(), me.language)) : strings.recurringPaused}
+                      <span className={cn('row-title', !payment.active && 'text-muted')}>{paymentName(payment)}</span>
+                      <span className="caption whitespace-normal">
+                        {joinMeta([describeRepeat(payment), payment.active ? strings.recurringNext(formatDayLabel(payment.nextDate, new Date(), me.language)) : strings.recurringPaused])}
                       </span>
                     </span>
-                    <span className={`amount ${payment.type === 'INCOME' ? 'income' : ''}`}>{money(payment.type, payment.amount)}</span>
+                    <span className={cn('amount shrink-0', payment.type === 'INCOME' && 'income')}>{money(payment.type, payment.amount)}</span>
                   </button>
                   <Switch
                     checked={payment.active}
@@ -149,7 +149,6 @@ export function RecurringScreen({ me, group, onMeChanged, notify, onBack }: {
       <div className="switch-row">
         <span className="row-main">
           <span className="row-title">{strings.recurringHeadsUpLabel}</span>
-          <span className="caption">{strings.recurringHeadsUpHint}</span>
         </span>
         <Switch checked={me.recurringHeadsUp} label={strings.recurringHeadsUpLabel} onChange={toggleHeadsUp} />
       </div>

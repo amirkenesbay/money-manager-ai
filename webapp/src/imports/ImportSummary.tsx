@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Category, Group, ImportCategory, ImportPreview, ImportResult } from '../api/types'
 import { useCategories } from '../categories/useCategories'
-import { formatPeriod } from '../format'
+import { formatPeriod, joinMeta } from '../format'
 import { strings } from '../strings'
 import { BottomBar } from '../ui/BottomBar'
 import { Button } from '../ui/Button'
@@ -9,6 +9,7 @@ import { ScreenHeader } from '../ui/ScreenHeader'
 import { Sheet } from '../ui/Sheet'
 import { commitImport } from './importApi'
 import { type Choices, choiceLabel, defaultChoices, importedCount, recognisedLabel, skippedLabel } from './importChoices'
+import { cn } from '../ui/cn'
 
 export function ImportSummary({ group, language, importLimit, preview, onBack, onColumns, onDone, onFailed }: {
   group: Group
@@ -41,27 +42,27 @@ export function ImportSummary({ group, language, importLimit, preview, onBack, o
   return (
     <>
       <ScreenHeader title={strings.importSummary} onBack={onBack} />
-      <span className="import-recognised">
+      <span className="flex items-center justify-between gap-3">
         <span className="caption">{recognisedLabel(preview)}</span>
         <button type="button" className="link-button" onClick={onColumns}>{strings.importColumnsLink}</button>
       </span>
-      <section className="card import-total">
-        <span className="amount">{preview.count}</span>
-        {preview.from && preview.to && <span className="caption">{`${strings.importCount(preview.count)} · ${formatPeriod(preview.from, preview.to, language)}`}</span>}
+      <section className="card mx-0 mt-3 mb-4">
+        <span className="amount text-amount-hero">{preview.count}</span>
+        {preview.from && preview.to && <span className="caption">{joinMeta([strings.importCount(preview.count), formatPeriod(preview.from, preview.to, language)])}</span>}
         {skipped && <span className="caption">{skipped}</span>}
       </section>
       {preview.categories.length > 0 && (
         <>
           <h2 className="section-title">{strings.importCategories(preview.categories.length)}</h2>
-          <ul className="import-categories">
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {preview.categories.map((category) => {
               const choice = choices[category.key]
               return (
                 <li key={category.key}>
-                  <button type="button" className="import-category pressable" onClick={() => setEditing(category)}>
-                    <span className="row-title">{category.name}</span>
+                  <button type="button" className="pressable flex min-h-touch w-full items-center gap-3 border-0 border-b border-line bg-transparent px-1 py-2 text-left text-text" onClick={() => setEditing(category)}>
+                    <span className="row-title flex-1">{category.name}</span>
                     <span className="caption">{category.count}</span>
-                    <span className={`import-tag ${choice?.action === 'SKIP' ? 'off' : choice?.action === 'CREATE' ? 'new' : ''}`}>{choiceLabel(category, choice, known)}</span>
+                    <span className={cn('rounded-pill border border-accent-soft px-2 py-0.5 text-xs font-action text-accent', choice?.action === 'SKIP' && 'border-line text-muted', choice?.action === 'CREATE' && 'border-warning text-warning')}>{choiceLabel(category, choice, known)}</span>
                   </button>
                 </li>
               )
@@ -76,21 +77,21 @@ export function ImportSummary({ group, language, importLimit, preview, onBack, o
       {editing && (
         <Sheet label={editing.name} onClose={() => setEditing(null)}>
           <h2 className="sheet-title">{editing.name}</h2>
-          <div className="split-options">
+          <div className="flex flex-col">
             {!editing.existingId && (
-              <button type="button" role="radio" className="split-option" aria-checked={choices[editing.key]?.action === 'CREATE'} onClick={() => pick({ action: 'CREATE' })}>
+              <button type="button" role="radio" className="flex min-h-13 items-center justify-between gap-3 border-0 border-t border-line bg-transparent px-1 text-left text-lg text-text first:border-t-0 aria-checked:font-action aria-checked:text-accent aria-checked:after:content-['✓']" aria-checked={choices[editing.key]?.action === 'CREATE'} onClick={() => pick({ action: 'CREATE' })}>
                 {strings.importCreate(editing.name)}
               </button>
             )}
             {known.filter((category) => category.type === editing.type).map((category) => {
               const current = choices[editing.key]
               return (
-                <button key={category.id} type="button" role="radio" className="split-option" aria-checked={current?.action === 'EXISTING' && current.categoryId === category.id} onClick={() => pick({ action: 'EXISTING', categoryId: category.id })}>
+                <button key={category.id} type="button" role="radio" className="flex min-h-13 items-center justify-between gap-3 border-0 border-t border-line bg-transparent px-1 text-left text-lg text-text first:border-t-0 aria-checked:font-action aria-checked:text-accent aria-checked:after:content-['✓']" aria-checked={current?.action === 'EXISTING' && current.categoryId === category.id} onClick={() => pick({ action: 'EXISTING', categoryId: category.id })}>
                   {strings.importInto(`${category.icon} ${category.name}`)}
                 </button>
               )
             })}
-            <button type="button" role="radio" className="split-option" aria-checked={choices[editing.key]?.action === 'SKIP'} onClick={() => pick({ action: 'SKIP' })}>
+            <button type="button" role="radio" className="flex min-h-13 items-center justify-between gap-3 border-0 border-t border-line bg-transparent px-1 text-left text-lg text-text first:border-t-0 aria-checked:font-action aria-checked:text-accent aria-checked:after:content-['✓']" aria-checked={choices[editing.key]?.action === 'SKIP'} onClick={() => pick({ action: 'SKIP' })}>
               {strings.importDoNotMove}
             </button>
           </div>

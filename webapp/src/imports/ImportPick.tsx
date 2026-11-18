@@ -5,6 +5,7 @@ import { strings } from '../strings'
 import { Button } from '../ui/Button'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { StateView } from '../ui/StateView'
+import { DATE_CHIP, DATE_CHIPS } from '../operation/operationStyles'
 
 const ACCEPTED_FILES = '.csv,.xlsx,.txt,text/csv'
 const HERO_ICON = '📥'
@@ -35,16 +36,16 @@ export function ImportPick({ onBack, onFile }: { onBack: () => void; onFile: (fi
         }}
       />
       <ScreenTour hint="IMPORT" />
-      <details className="import-help" {...tourTarget('import-help')}>
-        <summary className="link-button">{strings.importHowTo}</summary>
-        <div className="date-chips">
+      <details className="mt-6" {...tourTarget('import-help')}>
+        <summary className="link-button mb-3 cursor-pointer">{strings.importHowTo}</summary>
+        <div className={DATE_CHIPS}>
           {APPS.map((candidate) => (
-            <button key={candidate} type="button" className="date-chip" aria-pressed={app === candidate} onClick={() => setApp(candidate)}>
+            <button key={candidate} type="button" className={DATE_CHIP} aria-pressed={app === candidate} onClick={() => setApp(candidate)}>
               {strings.importApps[candidate]}
             </button>
           ))}
         </div>
-        <ol className="import-steps">
+        <ol className="m-0 mt-3 pl-5 text-sm text-muted">
           {strings.importSteps[app].map((line) => <li key={line}>{line}</li>)}
         </ol>
       </details>

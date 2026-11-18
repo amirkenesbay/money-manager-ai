@@ -2,7 +2,8 @@ import type { Currency } from '../api/types'
 import { useMembers } from '../groups/useMembers'
 import { strings } from '../strings'
 import { memberName, moneyOf, partsOf, type Share } from './share'
-import './debts.css'
+import { DEBT_ITEM, DEBT_ITEMS } from './debtStyles'
+import { DETAIL_FIELD, DETAIL_FIELDS } from '../operation/operationStyles'
 
 export function ShareDetail({ groupId, userId, amount, share, currency, language }: {
   groupId: string
@@ -17,17 +18,17 @@ export function ShareDetail({ groupId, userId, amount, share, currency, language
   const list = members.state.data
   const nameOf = (id: number) => memberName(list, userId, id)
   return (
-    <dl className="detail-fields">
-      <div className="detail-field">
+    <dl className={DETAIL_FIELDS}>
+      <div className={DETAIL_FIELD}>
         <dt className="caption">{strings.paidByLabel}</dt>
         <dd>{nameOf(share.payerId)}</dd>
       </div>
-      <div className="detail-field">
+      <div className={DETAIL_FIELD}>
         <dt className="caption">{strings.paidForLabel}</dt>
         <dd>
-          <ul className="debt-items">
+          <ul className={DEBT_ITEMS}>
             {[...partsOf(amount, share)].map(([id, part]) => (
-              <li key={id} className="debt-item"><span>{nameOf(id)}</span><span className="debt-item-amount">{moneyOf(part, currency, language)}</span></li>
+              <li key={id} className={DEBT_ITEM}><span>{nameOf(id)}</span><span className="font-num">{moneyOf(part, currency, language)}</span></li>
             ))}
           </ul>
         </dd>

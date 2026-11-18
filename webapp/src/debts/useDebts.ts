@@ -4,5 +4,5 @@ import { fetchDebts } from './debtsApi'
 
 export function useDebts(groupId: string) {
   const load = useCallback((signal: AbortSignal) => fetchDebts(groupId, signal), [groupId])
-  return useAsync(load)
+  return useAsync(load, `debts:${groupId}`)
 }

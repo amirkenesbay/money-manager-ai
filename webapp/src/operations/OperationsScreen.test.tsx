@@ -51,7 +51,7 @@ describe('OperationsScreen', () => {
 
     await waitFor(() => expect(lastQuery()?.search).toBe('#отпуск'))
     expect(await screen.findByText(strings.searchFound(1))).toBeInTheDocument()
-    expect(screen.getByText('#отпуск', { selector: '.tag' })).toBeInTheDocument()
+    expect(screen.getByText('#отпуск')).toBeInTheDocument()
   })
 
   it('clears the search in one tap', async () => {
@@ -108,7 +108,7 @@ describe('OperationsScreen', () => {
 
     await userEvent.click(screen.getByRole('radio', { name: strings.typeFilter('INCOME') }))
 
-    expect(screen.getByText('Продукты').closest('.feed')).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByText('Продукты').closest('[aria-busy]')).toHaveAttribute('aria-busy', 'true')
     expect(screen.queryByLabelText(strings.operationsLoading)).not.toBeInTheDocument()
   })
 
@@ -138,7 +138,7 @@ describe('OperationsScreen', () => {
     await userEvent.click(screen.getByRole('radio', { name: strings.typeFilter('INCOME') }))
 
     expect(await screen.findByText('Зарплата', { selector: '.row-title' })).toBeInTheDocument()
-    expect(screen.queryByText('Последняя')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText('Последняя')).not.toBeInTheDocument())
     expect(screen.queryByText('Покупка 0')).not.toBeInTheDocument()
   })
 
