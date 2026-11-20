@@ -26,6 +26,6 @@ describe('bank logos', () => {
 
   it('puts prefix matches first', () => {
     expect(searchBanks('al').map((bank) => bank.id).slice(0, 3)).toEqual(['alatau', 'alfa', 'alif'])
-    expect(searchBanks('').length).toBeGreaterThan(0)
+    expect(searchBanks('')).toEqual([])
   })
 })

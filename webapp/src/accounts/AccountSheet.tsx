@@ -5,7 +5,6 @@ import { formatMoney } from '../format'
 import { LIQUID_SPRING, useLiquidKick } from '../ui/liquid'
 import { strings } from '../strings'
 import { Button } from '../ui/Button'
-import { SearchIcon } from '../ui/icons'
 import { NameField } from '../ui/NameField'
 import { Sheet } from '../ui/Sheet'
 import { useSubmit } from '../ui/useSubmit'
@@ -21,10 +20,12 @@ import { CAPTION, ERROR_TEXT, SHEET_TITLE } from '../ui/textStyles'
 import { BankChoice, AmountRow, OwnerChoice } from './AccountSheetParts'
 import type { CatalogBank } from './banks/bankCatalog'
 import { catalogBankOf } from './banks/bankLogos'
+import { findStackOf, homeBanksOf } from './banks/bankRegions'
 import { BankSearch } from './banks/BankSearch'
 
 const MAX_NAME_LENGTH = 30
 const DEFAULT_COLOR: AccountColor = 'GREEN'
+const CASH_COLOR: AccountColor = 'ORANGE'
 
 type AmountField = 'balance' | 'limit'
 
@@ -33,11 +34,11 @@ export interface AccountSheetResult {
   toast: string
 }
 
-function presetsOf(banks: Bank[]): PresetBank[] {
-  const presets: PresetBank[] = [{ bank: 'Kaspi', color: 'RED' }, { bank: 'Halyk', color: 'GREEN' }, { bank: strings.accountCash, color: 'ORANGE' }]
+function presetsOf(banks: Bank[], currency: Currency): PresetBank[] {
   const existing = banks.map((bank) => ({ bank: bank.name, color: bank.color }))
-  const names = new Set(existing.map((bank) => bank.bank))
-  return [...existing, ...presets.filter((preset) => !names.has(preset.bank))]
+  const home = homeBanksOf(currency).map((bank) => ({ bank: bank.name, color: bank.color }))
+  const all = [...existing, ...home, { bank: strings.accountCash, color: CASH_COLOR }]
+  return all.filter((preset, index) => all.findIndex((other) => other.bank === preset.bank) === index)
 }
 
 function withPicked(presets: PresetBank[], bank: string): PresetBank[] {
@@ -62,7 +63,7 @@ export function AccountSheet({ groupId, banks, owners, account, initialBank, cur
   onDone: (result: AccountSheetResult) => void
   onClose: () => void
 }) {
-  const basePresets = presetsOf(banks)
+  const basePresets = presetsOf(banks, currency)
   const [input, setInput] = useState<AccountInput>(() => startingInput(account, basePresets.find((preset) => preset.bank === initialBank) ?? basePresets[0] ?? null, owners?.userId ?? null))
   const kindKick = useLiquidKick(input.kind)
   const colorKick = useLiquidKick(input.color)
@@ -138,11 +139,14 @@ export function AccountSheet({ groupId, banks, owners, account, initialBank, cur
           <BankChoice key={preset.bank} preset={preset} count={banks.find((bank) => bank.name === preset.bank)?.accounts.length ?? 0} selected={!customBank && input.bank === preset.bank} onPick={() => pickBank(preset)} />
         ))}
         <button type="button" className={cn(BANK_ADD, customBank && 'border-accent text-accent')} onClick={() => { setCustomBank(true); change({ bank: '' }) }}>
-          <SearchIcon />{strings.accountNewBank}
+          <span aria-hidden="true" className="flex">
+            {findStackOf(currency).map((logo, index) => <img key={logo} src={logo} alt="" className={cn('size-[22px] rounded-[7px] shadow-[0_0_0_2px_var(--bg)]', index > 0 && '-ml-2')} />)}
+          </span>
+          {strings.accountNewBank}
         </button>
       </div>
       {customBank && (
-        <BankSearch query={input.bank} maxLength={MAX_NAME_LENGTH} onQuery={(bank) => change({ bank })} onPick={pickCatalogBank} />
+        <BankSearch query={input.bank} currency={currency} maxLength={MAX_NAME_LENGTH} onQuery={(bank) => change({ bank })} onPick={pickCatalogBank} />
       )}
       <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={strings.accountBankLabel}>
         {ACCOUNT_KINDS.map((kind) => (

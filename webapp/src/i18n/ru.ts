@@ -1,3 +1,4 @@
+import type { BankRegion } from '../accounts/banks/bankCatalog'
 import type { AccountKind, CategoryType, Currency, DigestKind, GroupNoticeLevel, RecurringMode, SubscriptionPeriod } from '../api/types'
 import type { Period } from '../operations/periods'
 import type { IntervalUnit, RepeatOption } from '../reminders/schedule'
@@ -770,6 +771,8 @@ export const ru = {
   accountBankLabel: 'Счёт',
   accountBankName: 'Банк или кошелёк',
   accountNewBank: 'Найти',
+  accountBankExamples: 'Kaspi, Сбер, Revolut, USDT…',
+  bankRegions: { kz:'Казахстан', ru:'Россия', cis:'СНГ', world:'Мир', wallet:'Кошельки', crypto:'Крипта' } as Record<BankRegion, string>,
   accountColorLabel: 'Цвет',
   accountColorName: (index: number) => `Цвет ${index + 1}`,
   accountNowLabel: 'Сейчас на счёте',

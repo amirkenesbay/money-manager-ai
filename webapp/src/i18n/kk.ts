@@ -1,3 +1,4 @@
+import type { BankRegion } from '../accounts/banks/bankCatalog'
 import type { AccountKind, CategoryType, Currency, DigestKind, GroupNoticeLevel, RecurringMode, SubscriptionPeriod } from '../api/types'
 import type { Period } from '../operations/periods'
 import type { IntervalUnit, RepeatOption } from '../reminders/schedule'
@@ -763,6 +764,8 @@ export const kk: Strings = {
   accountBankLabel: 'Шот',
   accountBankName: 'Банк немесе әмиян',
   accountNewBank: 'Іздеу',
+  accountBankExamples: 'Kaspi, Сбер, Revolut, USDT…',
+  bankRegions: { kz:'Қазақстан', ru:'Ресей', cis:'ТМД', world:'Әлем', wallet:'Әмияндар', crypto:'Крипто' } as Record<BankRegion, string>,
   accountColorLabel: 'Түсі',
   accountColorName: (index: number) => `Түс ${index + 1}`,
   accountNowLabel: 'Шотта қазір',

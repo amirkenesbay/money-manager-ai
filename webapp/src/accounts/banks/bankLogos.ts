@@ -24,7 +24,7 @@ export const bankLogo = (name: string): string | null => {
 
 export function searchBanks(query: string): CatalogBank[] {
   const needle = normalizeBank(query)
-  if (needle === '') return BANK_CATALOG.slice(0, SEARCH_LIMIT)
+  if (needle === '') return []
   const matches = BANK_CATALOG.filter((bank) => keysOf(bank).some((key) => key.includes(needle)))
   const startsWith = (bank: CatalogBank) => keysOf(bank).some((key) => key.startsWith(needle))
   return [...matches.filter(startsWith), ...matches.filter((bank) => !startsWith(bank))].slice(0, SEARCH_LIMIT)
