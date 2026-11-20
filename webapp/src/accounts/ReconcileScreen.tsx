@@ -66,7 +66,7 @@ export function ReconcileScreen({ group, title, place, accounts, language, onBac
         }}
       >
         <StepDashes step={step} total={accounts.length} />
-        <AccountIcon shape={shapeOf(account)} tint={tintOf(account.color)} size="big" />
+        <AccountIcon shape={shapeOf(account)} tint={tintOf(account.color)} bank={account.bank} size="big" />
         <b>{account.name}</b>
         <span className={CAPTION}>{strings.accountRecorded(money(shownBalance(account, recorded)))}</span>
       </AmountScreen>
@@ -169,7 +169,7 @@ function SummaryRow({ account, index, actual, difference, language, money, busy,
   return (
     <motion.div className="border-line not-first:border-t" layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SNAPPY_SPRING, delay: index * ROW_STAGGER_S }}>
       <div className={ROW}>
-        <AccountIcon shape={shapeOf(account)} tint={tintOf(account.color)} />
+        <AccountIcon shape={shapeOf(account)} tint={tintOf(account.color)} bank={account.bank} />
         <span className={ROW_MAIN}>
           <span className={ROW_NAME}>{account.name}</span>
           <span className={ROW_NOTE}>{difference === 0 ? money(shownBalance(account, actual)) : strings.accountInsteadOf(plain(actual), money(shownBalance(account, recorded)))}</span>

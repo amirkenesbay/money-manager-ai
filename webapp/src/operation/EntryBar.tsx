@@ -34,7 +34,7 @@ export function EntryBar({ type, account, fallback, currency, foreign, detailsCo
       {account
         ? (
           <Chip className={ACCOUNT_CHIP} aria-label={strings.accountChip(account.name)} onClick={onAccount}>
-            <AccountIcon shape={shapeOf(account)} tint={tintOf(account.color)} size="chip" />
+            <AccountIcon shape={shapeOf(account)} tint={tintOf(account.color)} bank={account.bank} size="chip" />
             <span className="truncate">{account.name}</span>
           </Chip>
         )

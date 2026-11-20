@@ -182,7 +182,7 @@ function RouteRow({ account, label, after, up = false, money, onClick }: {
 }) {
   return (
     <motion.button type="button" layout transition={SNAPPY_SPRING} className={cn(ROW, 'min-h-[60px] pr-14')} onClick={onClick}>
-      {account && <AccountIcon shape={shapeOf(account)} tint={tintOf(account.color)} />}
+      {account && <AccountIcon shape={shapeOf(account)} tint={tintOf(account.color)} bank={account.bank} />}
       <span className={ROW_MAIN}>
         <span className={ROW_NAME}>{account?.name ?? label}</span>
         <span className={ROW_NOTE}>{label}</span>

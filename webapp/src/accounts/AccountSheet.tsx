@@ -5,7 +5,7 @@ import { formatMoney } from '../format'
 import { LIQUID_SPRING, useLiquidKick } from '../ui/liquid'
 import { strings } from '../strings'
 import { Button } from '../ui/Button'
-import { PlusIcon } from '../ui/icons'
+import { SearchIcon } from '../ui/icons'
 import { NameField } from '../ui/NameField'
 import { Sheet } from '../ui/Sheet'
 import { useSubmit } from '../ui/useSubmit'
@@ -16,9 +16,12 @@ import { AmountScreen } from './AmountScreen'
 import { type OwnerId, type Owners } from './owners'
 import { cn } from '../ui/cn'
 import { BANK_ADD, RING } from './accountStyles'
-import { FIELD_LABEL, TEXT_FIELD } from '../ui/fieldStyles'
+import { FIELD_LABEL } from '../ui/fieldStyles'
 import { CAPTION, ERROR_TEXT, SHEET_TITLE } from '../ui/textStyles'
 import { BankChoice, AmountRow, OwnerChoice } from './AccountSheetParts'
+import type { CatalogBank } from './banks/bankCatalog'
+import { catalogBankOf } from './banks/bankLogos'
+import { BankSearch } from './banks/BankSearch'
 
 const MAX_NAME_LENGTH = 30
 const DEFAULT_COLOR: AccountColor = 'GREEN'
@@ -37,6 +40,12 @@ function presetsOf(banks: Bank[]): PresetBank[] {
   return [...existing, ...presets.filter((preset) => !names.has(preset.bank))]
 }
 
+function withPicked(presets: PresetBank[], bank: string): PresetBank[] {
+  const picked = catalogBankOf(bank)
+  if (!picked || presets.some((preset) => preset.bank === bank)) return presets
+  return [{ bank, color: picked.color }, ...presets]
+}
+
 function startingInput(account: Account | null, bank: PresetBank | null, ownerId: OwnerId): AccountInput {
   if (account) return { name: account.name, bank: account.bank, kind: account.kind, color: account.color, ownerId: account.ownerId, initialBalance: account.initialBalance, creditLimit: account.creditLimit }
   return { name: '', bank: bank?.bank ?? '', kind: 'CARD', color: bank?.color ?? DEFAULT_COLOR, ownerId, initialBalance: '0', creditLimit: null }
@@ -53,10 +62,11 @@ export function AccountSheet({ groupId, banks, owners, account, initialBank, cur
   onDone: (result: AccountSheetResult) => void
   onClose: () => void
 }) {
-  const presets = presetsOf(banks)
-  const [input, setInput] = useState<AccountInput>(() => startingInput(account, presets.find((preset) => preset.bank === initialBank) ?? presets[0] ?? null, owners?.userId ?? null))
+  const basePresets = presetsOf(banks)
+  const [input, setInput] = useState<AccountInput>(() => startingInput(account, basePresets.find((preset) => preset.bank === initialBank) ?? basePresets[0] ?? null, owners?.userId ?? null))
   const kindKick = useLiquidKick(input.kind)
   const colorKick = useLiquidKick(input.color)
+  const presets = withPicked(basePresets, input.bank)
   const [customBank, setCustomBank] = useState(() => !presets.some((preset) => preset.bank === input.bank))
   const [amountField, setAmountField] = useState<AmountField | null>(null)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -71,6 +81,8 @@ export function AccountSheet({ groupId, banks, owners, account, initialBank, cur
     setCustomBank(false)
     change({ bank: preset.bank, color: preset.color })
   }
+
+  const pickCatalogBank = (bank: CatalogBank) => pickBank({ bank: bank.name, color: bank.color })
 
   const pickKind = (kind: AccountKind) => change({ kind, creditLimit: kind === 'CREDIT' ? input.creditLimit : null, initialBalance: kind === 'CREDIT' || input.kind === 'CREDIT' ? '0' : input.initialBalance })
 
@@ -106,7 +118,7 @@ export function AccountSheet({ groupId, banks, owners, account, initialBank, cur
         onDone={setAmount}
         onBack={() => setAmountField(null)}
       >
-        <AccountIcon shape={isCashBank(input.bank) ? 'cash' : kindShape(input.kind)} tint={tintOf(input.color)} size="big" />
+        <AccountIcon shape={isCashBank(input.bank) ? 'cash' : kindShape(input.kind)} tint={tintOf(input.color)} bank={input.bank} size="big" />
         <b>{name}</b>
         <span className={CAPTION}>{`${input.bank}, ${strings.accountKind(input.kind).toLowerCase()}`}</span>
       </AmountScreen>
@@ -126,11 +138,11 @@ export function AccountSheet({ groupId, banks, owners, account, initialBank, cur
           <BankChoice key={preset.bank} preset={preset} count={banks.find((bank) => bank.name === preset.bank)?.accounts.length ?? 0} selected={!customBank && input.bank === preset.bank} onPick={() => pickBank(preset)} />
         ))}
         <button type="button" className={cn(BANK_ADD, customBank && 'border-accent text-accent')} onClick={() => { setCustomBank(true); change({ bank: '' }) }}>
-          <PlusIcon />{strings.accountNewBank}
+          <SearchIcon />{strings.accountNewBank}
         </button>
       </div>
       {customBank && (
-        <input className={TEXT_FIELD} aria-label={strings.accountBankName} placeholder={strings.accountBankName} maxLength={MAX_NAME_LENGTH} value={input.bank} onChange={(event) => change({ bank: event.target.value })} />
+        <BankSearch query={input.bank} maxLength={MAX_NAME_LENGTH} onQuery={(bank) => change({ bank })} onPick={pickCatalogBank} />
       )}
       <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={strings.accountBankLabel}>
         {ACCOUNT_KINDS.map((kind) => (

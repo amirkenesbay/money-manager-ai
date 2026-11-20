@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { cn } from '../ui/cn'
 import type { AccountShape } from './accountLook'
+import { bankLogo } from './banks/bankLogos'
 
 const SHAPES: Record<AccountShape, { back: string; front: string }> = {
   card: { back: 'M5.5 5h13a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-13a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z', front: 'M6.2 13.5h5.6a1.2 1.2 0 0 1 0 2.5H6.2a1.2 1.2 0 0 1 0-2.5z' },
@@ -13,6 +14,7 @@ const SHAPES: Record<AccountShape, { back: string; front: string }> = {
 type IconSize = 'md' | 'mini' | 'big' | 'chip' | 'bubble'
 
 const TILE = 'grid size-[2.375rem] flex-none place-items-center rounded-xl bg-[color-mix(in_srgb,var(--t)_30%,var(--glass-fill-strong))] shadow-[inset_0_1px_0_var(--glass-rim)] [&>svg]:size-[1.375rem]'
+const LOGO_TILE = 'relative overflow-hidden bg-transparent shadow-[0_4px_12px_var(--glass-shade)] after:absolute after:inset-0 after:rounded-[inherit] after:bg-[linear-gradient(160deg,rgba(255,255,255,0.32),transparent_46%)] after:shadow-[inset_0_1px_0_rgba(255,255,255,0.6),inset_0_0_0_1px_rgba(255,255,255,0.16)]'
 const ON_CARD = 'bg-(--acc-card-chip) shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
 
 const SIZES: Record<IconSize, string> = {
@@ -23,7 +25,15 @@ const SIZES: Record<IconSize, string> = {
   bubble: 'size-13 rounded-full bg-[color-mix(in_srgb,var(--t)_55%,var(--glass-fill-strong))] shadow-[inset_0_1px_0_var(--glass-rim),0_6px_16px_var(--glass-shade)] [&>svg]:size-7',
 }
 
-export function AccountIcon({ shape, tint, size = 'md', onCard = false }: { shape: AccountShape; tint: string; size?: IconSize; onCard?: boolean }) {
+export function AccountIcon({ shape, tint, bank, size = 'md', onCard = false }: { shape: AccountShape; tint: string; bank?: string; size?: IconSize; onCard?: boolean }) {
+  const logo = shape === 'card' && bank ? bankLogo(bank) : null
+  if (logo) {
+    return (
+      <span className={cn(TILE, LOGO_TILE, SIZES[size])} aria-hidden="true">
+        <img src={logo} alt="" className="size-full object-cover" decoding="async" draggable={false} />
+      </span>
+    )
+  }
   const { back, front } = SHAPES[shape]
   return (
     <span className={cn(TILE, onCard && ON_CARD, SIZES[size])} style={{ '--t': tint } as CSSProperties} aria-hidden="true">

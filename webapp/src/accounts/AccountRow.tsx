@@ -26,7 +26,7 @@ export function AccountRow({ account, currency, language, note, selected = false
   return (
     <button type="button" className={cn(ROW, selected && PICKED, '[[aria-pressed=true]+&]:before:hidden')} disabled={disabled} aria-pressed={selected} onClick={onClick}>
       <span className="relative flex-none">
-        <AccountIcon shape={shapeOf(account)} tint={tintOf(account.color)} />
+        <AccountIcon shape={shapeOf(account)} tint={tintOf(account.color)} bank={account.bank} />
         {selected && <span className={TICK} aria-hidden="true"><CheckIcon /></span>}
       </span>
       <span className={ROW_MAIN}>

@@ -28,7 +28,7 @@ export function AccountCard({ name, balance, tint, shape, open = false, shared =
     <>
       <AccountGlows place="card" />
       <span className="relative flex h-[66px] items-center gap-2.5 px-[1.125rem]">
-        <AccountIcon shape={shape} tint={tint} onCard />
+        <AccountIcon shape={shape} tint={tint} bank={name} onCard />
         <span className={cn('min-w-0 flex-1 truncate text-[1.0625rem] font-semibold', CARD_TEXT_SHADOW)}>{name}</span>
         {badge}
         <span className={cn(AMOUNT, 'text-[1.1875rem]', CARD_TEXT_SHADOW)}>{balance}</span>

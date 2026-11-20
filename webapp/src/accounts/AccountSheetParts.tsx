@@ -21,7 +21,7 @@ export function BankChoice({ preset, count, selected, onPick }: { preset: Preset
   return (
     <button type="button" className={cn(BANK_PRESET, selected && 'shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_0_0_2px_var(--bg),0_0_0_4px_var(--accent),0_10px_22px_var(--glass-accent-glow)]')} aria-pressed={selected} style={{ '--t': tintOf(preset.color) } as CSSProperties} onClick={onPick}>
       <AccountGlows place="bank" />
-      <AccountIcon shape={cash ? 'cash' : 'card'} tint={tintOf(preset.color)} size="mini" onCard />
+      <AccountIcon shape={cash ? 'cash' : 'card'} tint={tintOf(preset.color)} bank={preset.bank} size="mini" onCard />
       <AnimatePresence>
         {selected && (
           <motion.span key="tick" className="absolute top-2 right-2 grid size-5 place-items-center rounded-[10px] bg-white text-accent" aria-hidden="true" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={TICK_SPRING}><CheckIcon /></motion.span>

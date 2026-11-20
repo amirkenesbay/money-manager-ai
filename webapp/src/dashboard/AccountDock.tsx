@@ -30,7 +30,7 @@ function DockBank({ bank, index, current, change, currency, language }: { bank: 
   const balance = isOver ? bank.balance + change : bank.balance
   return (
     <span ref={setNodeRef} className={ITEM} data-over={isOver || undefined} data-current={current || undefined} style={{ animationDelay: `${index * POP_STEP_MS}ms` } as CSSProperties}>
-      <span className={BUBBLE}><AccountIcon shape={bankShape(bank)} tint={tintOf(bank.color)} size="bubble" onCard /></span>
+      <span className={BUBBLE}><AccountIcon shape={bankShape(bank)} tint={tintOf(bank.color)} bank={bank.name} size="bubble" onCard /></span>
       <span className="max-w-full truncate text-xs font-action">{bank.name}</span>
       {current
         ? <small className="text-xs text-muted">{strings.accountCurrent}</small>
