@@ -54,6 +54,7 @@
   --text-sm: var(--text-sm);
   --text-md: var(--text-md);
   --text-lg: var(--text-lg);
+  --text-input: var(--text-input);
   --text-title: var(--title);
   --text-amount-hero: var(--amount-hero);
 

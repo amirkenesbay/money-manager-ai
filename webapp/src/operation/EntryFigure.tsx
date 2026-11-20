@@ -28,7 +28,7 @@ export function EntryFigure({ amountText, resultText, currency, income, invalid,
       <span className={ENTRY_AMOUNT_ROW}>
         <input
           ref={amountRef}
-          className={cn(ENTRY_AMOUNT, 'data-clipped:mask-fade-start', income && 'text-accent', calculated ? 'text-[calc(1.5rem*var(--fit-scale,1))] font-label text-muted' : 'font-hero')}
+          className={cn(ENTRY_AMOUNT, 'data-clipped:mask-fade-start', income && 'text-accent', calculated ? 'text-[max(var(--text-input),calc(1.5rem*var(--fit-scale,1)))] font-label text-muted' : 'font-hero')}
           aria-label={strings.amountLabel}
           inputMode="none"
           autoComplete="off"

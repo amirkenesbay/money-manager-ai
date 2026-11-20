@@ -50,7 +50,7 @@ export function TagsField({ groupId, tags, onChange }: { groupId: string; tags: 
           ? <button type="button" className={cn(TAG_CHIP, 'text-accent')} onClick={() => setDraft('')}>{strings.addTag}</button>
           : (
             <input
-              className="min-h-9 min-w-32 rounded-pill border-0 bg-glass px-3.5 text-sm text-text shadow-glass-well outline-none backdrop-glass [font:inherit]"
+              className="min-h-9 min-w-32 rounded-pill border-0 bg-glass px-3.5 [font-family:inherit] text-input text-text shadow-glass-well outline-none backdrop-glass"
               aria-label={strings.newTagLabel}
               placeholder={strings.newTagPlaceholder}
               maxLength={MAX_TAG_LENGTH}

@@ -11,7 +11,7 @@ const merge = extendTailwindMerge({
   extend: {
     theme: {
       color: COLORS,
-      text: ['xs', 'sm', 'md', 'lg', 'title', 'amount-hero'],
+      text: ['xs', 'sm', 'md', 'lg', 'input', 'title', 'amount-hero'],
       'font-weight': ['body', 'label', 'action', 'heading', 'hero'],
       radius: ['row', 'card', 'pill'],
       spacing: ['gutter', 'touch', 'button'],
