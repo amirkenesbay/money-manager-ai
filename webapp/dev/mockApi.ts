@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin } from 'vite'
 import { AUTH_SCHEME } from '../src/api/auth.ts'
-import type { Account, AccountsOverview, Transfer, AnswerCard, AskSuggestions, Debts, ImportPreview, ImportResult, Loan, Settlement, AppHint, AppTheme, Budget, CategoryRule, DigestKind, GroupNoticeLevel, RecurringList, RecurringPayment, VoiceResult, AnalyticsReport, ApiErrorBody, ApiErrorCode, Balance, Category, CategoryReport, ComparisonReport, Currency, Group, Invite, Limits, Me, Member, MembersReport, MonthSummary, Operation, OperationsPage, Reminder, ReminderInput, SubscriptionTier } from '../src/api/types.ts'
+import type { Account, AccountsOverview, Transfer, AnswerCard, AskSuggestions, Debts, ImportPreview, ImportResult, Loan, Settlement, AppHint, AppTheme, Budget, CategoryRule, DigestKind, GroupNoticeLevel, RecurringList, RecurringPayment, VoiceResult, AnalyticsReport, ApiErrorBody, ApiErrorCode, Balance, Category, CategoryReport, ComparisonReport, Currency, Group, Invite, Me, Member, MembersReport, MonthSummary, Operation, OperationsPage, Reminder, ReminderInput, SubscriptionTier } from '../src/api/types.ts'
 
 const API_PREFIX = '/api/v1'
 const SCENARIO_PARAM = 'mock'
@@ -23,12 +23,11 @@ const GROUP_ID_PREFIX = '6650a1b2c3d4e5f6a7b8'
 const GROUP_ID_DIGITS = 4
 const BOT_LINK = 'https://t.me/moneyManagerAIbot?start=join_'
 const CONFLICT_STATUS = 409
-const LIMIT_STATUS = 422
 const CREATED_STATUS = 201
 const DEFAULT_REMINDER_ICON = '🔔'
 const VOICE_DELAY_MS = 1500
+const AI_REQUESTS_PER_DAY_PAID = 20
 const SUBSCRIBE_URL = 'https://t.me/tribute/app?startapp=s11rb'
-const FREE_HISTORY_DAYS = 30
 const DEFAULT_PAGE_SIZE = 20
 const FILLER_OPERATIONS = 26
 
@@ -37,8 +36,6 @@ export type MockResponse = { status: number; body: Body; delayMs?: number }
 
 const ok = (body: Body, delayMs?: number): MockResponse => ({ status: 200, body, delayMs })
 
-const FREE_LIMITS: Limits = { aiRequestsPerDay: 10, categoriesPerType: 10, ownedSharedGroups: 3, activeNotifications: 3, historyDaysBack: FREE_HISTORY_DAYS, budgets: 3, recurringPayments: 3, imports: 3 }
-const PAID_LIMITS: Limits = { aiRequestsPerDay: 100, categoriesPerType: 1000, ownedSharedGroups: null, activeNotifications: null, historyDaysBack: null, budgets: null, recurringPayments: null, imports: null }
 
 const profile = { language: 'ru', timezone: null as string | null, timezoneAuto: true, theme: 'SYSTEM' as AppTheme, seenHints: [] as AppHint[], mutedDigests: [] as DigestKind[], recurringHeadsUp: true }
 
@@ -57,11 +54,8 @@ const me = (activeGroupId: string | null, tier: SubscriptionTier): Me => ({
   subscription: {
     tier,
     expiresAt: tier === 'PAID' ? PREMIUM_EXPIRES_AT : null,
-    limits: tier === 'PAID' ? PAID_LIMITS : FREE_LIMITS,
-    freeLimits: FREE_LIMITS,
-    paidLimits: PAID_LIMITS,
-    prices: [{ period: 'MONTH', amount: '4.41', currency: 'USD' }, { period: 'YEAR', amount: '49.69', currency: 'USD' }],
     subscribeUrl: SUBSCRIBE_URL,
+    aiRequestsPerDayPaid: AI_REQUESTS_PER_DAY_PAID,
   },
 })
 
@@ -76,11 +70,6 @@ const serverError: MockResponse = {
 const unauthorized: MockResponse = {
   status: 401,
   body: { code: 'UNAUTHORIZED', message: 'Не удалось подтвердить вход через Telegram. Откройте приложение заново из бота.', details: {} },
-}
-
-const premiumRequired: MockResponse = {
-  status: 422,
-  body: { code: 'PREMIUM_REQUIRED', message: `На Free доступна история только за последние ${FREE_HISTORY_DAYS} дн.`, details: { historyDaysBack: FREE_HISTORY_DAYS } },
 }
 
 let groups: Group[] = [
@@ -192,8 +181,6 @@ function categoriesOf(groupId: string): Category[] {
   return categories[groupId]
 }
 
-const freeTier = (scenario: string) => scenario !== 'premium'
-
 const DEMO_CARRIED_OVER = 1500
 
 function budgetsOf(groupId: string): Budget[] {
@@ -214,19 +201,14 @@ function budgetsOf(groupId: string): Budget[] {
     .sort((a, b) => b.percent - a.percent)
 }
 
-function setLimit(groupId: string, categoryId: string, body: string, scenario: string): MockResponse {
+function setLimit(groupId: string, categoryId: string, body: string): MockResponse {
   const list = categoriesOf(groupId)
   const { amount, rollover } = JSON.parse(body) as { amount: string | null; rollover: boolean }
-  const limit = FREE_LIMITS.budgets ?? 0
-  const others = list.filter((category) => category.monthlyLimit !== null && category.id !== categoryId).length
-  if (amount !== null && freeTier(scenario) && others >= limit) {
-    return failure(LIMIT_STATUS, 'BUDGET_LIMIT_REACHED', `На Free — до ${limit} бюджетов.`, { limit })
-  }
   categories[groupId] = list.map((category) => (category.id === categoryId ? { ...category, monthlyLimit: amount, rollover: amount !== null && rollover } : category))
   return ok(categories[groupId].find((category) => category.id === categoryId) ?? null)
 }
 
-function mutateCategory(groupId: string, method: string, categoryId: string | undefined, body: string, scenario: string): MockResponse {
+function mutateCategory(groupId: string, method: string, categoryId: string | undefined, body: string): MockResponse {
   const list = categoriesOf(groupId)
   if (categoryId === CATEGORY_ORDER) {
     const ids = (JSON.parse(body) as { ids: string[] }).ids
@@ -245,10 +227,6 @@ function mutateCategory(groupId: string, method: string, categoryId: string | un
     return failure(CONFLICT_STATUS, 'CATEGORY_DUPLICATE', `Категория «${name}» уже есть.`)
   }
   if (!current) {
-    const limit = FREE_LIMITS.categoriesPerType
-    if (freeTier(scenario) && list.filter((category) => category.type === type).length >= limit) {
-      return failure(LIMIT_STATUS, 'CATEGORY_LIMIT_REACHED', `На Free — до ${limit} категорий каждого типа.`, { limit })
-    }
     createdCategories += 1
     const created: Category = { id: `cat-new-${createdCategories}`, name, icon: input.icon ?? '📌', type, monthlyLimit: null, rollover: false }
     categories[groupId] = [...list, created]
@@ -259,12 +237,9 @@ function mutateCategory(groupId: string, method: string, categoryId: string | un
   return ok(updated)
 }
 
-function operationsResponse(groupId: string, query: URLSearchParams, scenario: string): MockResponse {
+function operationsResponse(groupId: string, query: URLSearchParams): MockResponse {
   const from = query.get('from')
   const to = query.get('to')
-  if (scenario !== 'premium' && from !== null && from < daysAgo(FREE_HISTORY_DAYS)) {
-    return premiumRequired
-  }
   const page = Number(query.get('page') ?? 0)
   const size = Number(query.get('size') ?? DEFAULT_PAGE_SIZE)
   const matching = operations[groupId].filter((op) =>
@@ -357,10 +332,8 @@ function categoryReport(groupId: string, categoryId: string): CategoryReport {
   }
 }
 
-function reportRoute(groupId: string, report: string, query: URLSearchParams, scenario: string): MockResponse {
+function reportRoute(groupId: string, report: string, query: URLSearchParams): MockResponse {
   const month = query.get('month') ?? currentMonth()
-  const oldest = report === 'comparison' ? shiftMonth(month, -1) : month
-  if (scenario !== 'premium' && report !== 'category' && `${oldest}-01` < daysAgo(FREE_HISTORY_DAYS)) return premiumRequired
   switch (report) {
     case 'analytics':
       return ok(analyticsReport(groupId, month))
@@ -601,16 +574,14 @@ function loansRoute(groupId: string, method: string, loanId: string | undefined,
 
 const IMPORT_TOKEN = 'import-token'
 const UNKNOWN_FILE_MARK = 'unknown'
-let importsUsed = 1
-
-function importPreview(needsColumns: boolean, scenario: string): ImportPreview {
+let importsCommitted = 0
+function importPreview(needsColumns: boolean): ImportPreview {
   const columns: ImportPreview['columns'] = [
     { header: needsColumns ? 'when' : 'date', samples: [daysAgo(1), daysAgo(2)], role: needsColumns ? null : 'DATE' },
     { header: needsColumns ? 'sum' : 'outcome', samples: ['1500', '3500'], role: needsColumns ? null : 'EXPENSE' },
     { header: needsColumns ? 'group' : 'categoryName', samples: ['Кофейни', 'Продукты'], role: needsColumns ? null : 'CATEGORY' },
   ]
-  const left = freeTier(scenario) ? Math.max(0, (FREE_LIMITS.imports ?? 0) - importsUsed) : null
-  if (needsColumns) return { token: IMPORT_TOKEN, source: null, columns, needsColumns, count: 0, from: null, to: null, skipped: {}, categories: [], importsLeft: left }
+  if (needsColumns) return { token: IMPORT_TOKEN, source: null, columns, needsColumns, count: 0, from: null, to: null, skipped: {}, categories: [] }
   return {
     token: IMPORT_TOKEN, source: 'ZENMONEY', columns, needsColumns, count: 1240, from: '2024-01-01', to: daysAgo(1),
     skipped: { TRANSFER: 30, CURRENCY: 8 },
@@ -620,21 +591,15 @@ function importPreview(needsColumns: boolean, scenario: string): ImportPreview {
       { key: 'EXPENSE:собака', name: 'Собака', type: 'EXPENSE', count: 40, existingId: null },
       { key: 'INCOME:зарплата', name: 'Зарплата', type: 'INCOME', count: 400, existingId: 'Зарплата' },
     ],
-    importsLeft: left,
   }
 }
 
-function importsRoute(method: string, itemId: string | undefined, action: string | undefined, body: string, scenario: string): MockResponse {
-  if (itemId === 'preview') return ok(importPreview(body.includes(UNKNOWN_FILE_MARK), scenario), VOICE_DELAY_MS)
-  if (itemId === 'batches') {
-    importsUsed = Math.max(0, importsUsed - 1)
-    return { status: NO_CONTENT_STATUS, body: null }
-  }
-  if (action === 'columns' || method === 'GET') return ok(importPreview(false, scenario))
-  const limit = FREE_LIMITS.imports ?? 0
-  if (freeTier(scenario) && importsUsed >= limit) return failure(LIMIT_STATUS, 'IMPORT_LIMIT_REACHED', `На Free доступно ${limit} импорта.`, { limit })
-  importsUsed += 1
-  const result: ImportResult = { importId: `batch-${importsUsed}`, count: 1180, createdCategories: 2, from: '2024-01-01', to: daysAgo(1), historyLimited: freeTier(scenario) }
+function importsRoute(method: string, itemId: string | undefined, action: string | undefined, body: string): MockResponse {
+  if (itemId === 'preview') return ok(importPreview(body.includes(UNKNOWN_FILE_MARK)), VOICE_DELAY_MS)
+  if (itemId === 'batches') return { status: NO_CONTENT_STATUS, body: null }
+  if (action === 'columns' || method === 'GET') return ok(importPreview(false))
+  importsCommitted += 1
+  const result: ImportResult = { importId: `batch-${importsCommitted}`, count: 1180, createdCategories: 2, from: '2024-01-01', to: daysAgo(1) }
   return { status: 201, body: result }
 }
 
@@ -719,7 +684,7 @@ function groupRoute(path: string, query: URLSearchParams, scenario: string, meth
   if (!match || !groups.some((group) => group.id === match[1])) return null
   const [, groupId, resource, itemId, action, subId] = match
   if (resource === undefined) return mutateGroup(groupId, method, body)
-  if (resource === 'categories' && itemId && action === 'limit') return setLimit(groupId, decodeURIComponent(itemId), body, scenario)
+  if (resource === 'categories' && itemId && action === 'limit') return setLimit(groupId, decodeURIComponent(itemId), body)
   if (resource === 'budgets') return ok(budgetsOf(groupId))
   if (resource === 'category-rules') return categoryRulesRoute(groupId, method, itemId)
   if (resource === 'export') return ok({ count: operations[groupId].length })
@@ -727,7 +692,7 @@ function groupRoute(path: string, query: URLSearchParams, scenario: string, meth
   if (resource === 'ask') return askRoute(method, itemId, body)
   if (resource === 'debts') return debtsRoute(groupId, method, itemId, subId, body)
   if (resource === 'loans') return loansRoute(groupId, method, itemId, action, subId, body)
-  if (resource === 'imports') return importsRoute(method, itemId, action, body, scenario)
+  if (resource === 'imports') return importsRoute(method, itemId, action, body)
   if (resource === 'leave' || resource === 'bans' || (resource === 'members' && method === 'DELETE')) return membershipRoute(groupId, resource, method, itemId, query)
   if (resource === 'tags') return ok(['отпуск', 'ремонт', 'подарки'])
   if (resource === 'notices') return ok(replaceGroup(groupId, { noticeLevel: (JSON.parse(body) as { level: GroupNoticeLevel }).level }))
@@ -736,9 +701,9 @@ function groupRoute(path: string, query: URLSearchParams, scenario: string, meth
   if (resource === 'accounts') return accountsRoute(groupId, method, itemId, body)
   if (resource === 'operations' && action === 'account') return moveOperation(groupId, itemId, body)
   if (resource === 'operations' && method !== 'GET') return mutateOperation(groupId, method, itemId, body)
-  if (resource === 'categories' && method !== 'GET') return mutateCategory(groupId, method, itemId && decodeURIComponent(itemId), body, scenario)
+  if (resource === 'categories' && method !== 'GET') return mutateCategory(groupId, method, itemId && decodeURIComponent(itemId), body)
   const empty = scenario === EMPTY_SCENARIO
-  if (resource.startsWith('reports/')) return reportRoute(groupId, resource.slice('reports/'.length), query, scenario)
+  if (resource.startsWith('reports/')) return reportRoute(groupId, resource.slice('reports/'.length), query)
   switch (resource) {
     case 'activate':
       activeGroupId = groupId
@@ -758,7 +723,7 @@ function groupRoute(path: string, query: URLSearchParams, scenario: string, meth
     case 'initial-balance':
       return ok(replaceGroup(groupId, { initialBalance: (JSON.parse(body) as { amount: string }).amount }))
     default:
-      return empty ? ok({ items: [], page: 0, size: DEFAULT_PAGE_SIZE, totalItems: 0 }) : operationsResponse(groupId, query, scenario)
+      return empty ? ok({ items: [], page: 0, size: DEFAULT_PAGE_SIZE, totalItems: 0 }) : operationsResponse(groupId, query)
   }
 }
 
@@ -822,14 +787,10 @@ function mutateGroup(groupId: string, method: string, body: string): MockRespons
   return ok(replaceGroup(groupId, JSON.parse(body) as Partial<Group>))
 }
 
-function createGroup(body: string, scenario: string): MockResponse {
+function createGroup(body: string): MockResponse {
   const input = JSON.parse(body) as { name: string; currency: Currency }
   const name = input.name.trim()
   if (groups.some((group) => group.isOwner && group.name === name)) return failure(CONFLICT_STATUS, 'GROUP_DUPLICATE', `Группа «${name}» у вас уже есть.`)
-  const limit = FREE_LIMITS.ownedSharedGroups ?? 0
-  if (freeTier(scenario) && groups.filter((group) => group.isOwner && group.type === 'SHARED').length >= limit) {
-    return failure(LIMIT_STATUS, 'GROUP_LIMIT_REACHED', `На Free можно создать до ${limit} совместных групп.`, { limit })
-  }
   createdGroups += 1
   const id = `${GROUP_ID_PREFIX}${String(createdGroups).padStart(GROUP_ID_DIGITS, '0')}`
   const created: Group = { id, name, type: 'SHARED', currency: input.currency, isOwner: true, isActive: true, memberCount: 1, initialBalance: '0', monthStartDay: 1, noticeLevel: 'ALL', splitExpenses: false, splitDefault: 'MINE' }
@@ -846,18 +807,9 @@ let reminders: Reminder[] = [
 ]
 let createdReminders = 0
 
-const reminderLimit = (): MockResponse => {
-  const limit = FREE_LIMITS.activeNotifications ?? 0
-  return failure(LIMIT_STATUS, 'NOTIFICATION_LIMIT_REACHED', `На Free одновременно активны до ${limit} напоминаний.`, { limit })
-}
-
-const activeReminders = () => reminders.filter((reminder) => reminder.isActive).length
-
-function reminderRoute(reminderId: string | undefined, method: string, body: string, scenario: string): MockResponse {
-  const atLimit = freeTier(scenario) && activeReminders() >= (FREE_LIMITS.activeNotifications ?? 0)
+function reminderRoute(reminderId: string | undefined, method: string, body: string): MockResponse {
   if (reminderId === undefined) {
     if (method === 'GET') return ok(reminders)
-    if (atLimit) return reminderLimit()
     createdReminders += 1
     const input = JSON.parse(body) as ReminderInput
     const created: Reminder = { ...input, id: `rem-new-${createdReminders}`, icon: input.icon ?? DEFAULT_REMINDER_ICON, isActive: true, nextFireTime: new Date().toISOString() }
@@ -869,7 +821,6 @@ function reminderRoute(reminderId: string | undefined, method: string, body: str
     return { status: NO_CONTENT_STATUS, body: null }
   }
   const changes = JSON.parse(body) as Partial<Reminder>
-  if (changes.isActive === true && atLimit) return reminderLimit()
   reminders = reminders.map((reminder) => (reminder.id === reminderId ? { ...reminder, ...changes, icon: changes.icon ?? reminder.icon } : reminder))
   return ok(reminders.find((reminder) => reminder.id === reminderId) ?? null)
 }
@@ -904,11 +855,11 @@ export function route(path: string, query: URLSearchParams, scenario: string, me
     return ok({ enabled: paymentHookEnabled })
   }
   if (path === '/groups') {
-    if (method === 'POST') return createGroup(body, scenario)
+    if (method === 'POST') return createGroup(body)
     return ok(groups.map((group) => ({ ...group, isActive: group.id === activeGroupId })))
   }
   const reminder = REMINDER_ROUTE.exec(path)
-  if (reminder) return reminderRoute(reminder[1], method, body, scenario)
+  if (reminder) return reminderRoute(reminder[1], method, body)
   return groupRoute(path, query, scenario, method, body)
 }
 

@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiRequestError } from '../api/client'
 import type { AnalyticsReport, CategoryReport, ComparisonReport, MembersReport } from '../api/types'
 import { formatMoney, formatPeriod, shiftMonth, toIsoMonth } from '../format'
 import { fetchCategories } from '../categories/categoriesApi'
@@ -24,7 +23,6 @@ vi.mock('../telegram/telegramEnv', () => ({ openExternalLink: vi.fn(), rawInitDa
 const LANGUAGE = 'ru'
 const CURRENT_MONTH = toIsoMonth(new Date())
 const CURRENT_RANGE = monthRange(CURRENT_MONTH, 1)
-const premiumRequired = new ApiRequestError('limit', 422, { code: 'PREMIUM_REQUIRED', message: 'limit', details: {} })
 
 const analytics = (overrides: Partial<AnalyticsReport> = {}): AnalyticsReport => ({
   month: CURRENT_MONTH,
@@ -136,18 +134,6 @@ describe('ReportsScreen', () => {
     fireEvent.pointerUp(body, { clientX: 250, clientY: 110 })
 
     await waitFor(() => expect(fetchAnalytics).toHaveBeenLastCalledWith(PERSONAL_GROUP_ID, shiftMonth(CURRENT_MONTH, -1), expect.anything()))
-  })
-
-  it('offers Premium for months beyond the free history and returns to the current one', async () => {
-    renderReports()
-    await screen.findByText(strings.otherCategories)
-    vi.mocked(fetchAnalytics).mockRejectedValueOnce(premiumRequired)
-
-    await userEvent.click(screen.getByRole('button', { name: strings.previousMonth }))
-    await userEvent.click(await screen.findByRole('button', { name: strings.backToCurrentMonth }))
-
-    expect(fetchAnalytics).toHaveBeenLastCalledWith(PERSONAL_GROUP_ID, CURRENT_MONTH, expect.anything())
-    expect(await screen.findByText(strings.otherCategories)).toBeInTheDocument()
   })
 
   it('invites to record an operation when the month is empty', async () => {

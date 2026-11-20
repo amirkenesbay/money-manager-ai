@@ -18,7 +18,6 @@ vi.mock('./categoriesApi', () => ({
   forgetCategoryRule: vi.fn(),
 }))
 
-const FREE_LIMIT = 10
 const notify = vi.fn()
 const groceries = category()
 const salary = category({ id: 'cat-2', name: 'Зарплата', icon: '💰', type: 'INCOME' })
@@ -53,13 +52,12 @@ describe('CategoriesScreen', () => {
     expect(screen.queryByText(strings.rememberedPlace('магнум'))).not.toBeInTheDocument()
   })
 
-  it('lists categories of the chosen type with the free counter', async () => {
+  it('lists categories of the chosen type', async () => {
     const user = userEvent.setup()
     renderScreen()
 
     expect(await screen.findByText('Продукты')).toBeInTheDocument()
     expect(screen.queryByText('Зарплата')).not.toBeInTheDocument()
-    expect(screen.getByText(strings.limitCounter(1, FREE_LIMIT))).toBeInTheDocument()
 
     await user.click(screen.getByRole('radio', { name: strings.typeFilter('INCOME') }))
     expect(screen.getByText('Зарплата')).toBeInTheDocument()
@@ -103,18 +101,6 @@ describe('CategoriesScreen', () => {
     await user.click(screen.getByRole('button', { name: strings.save }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message)
-  })
-
-  it('offers premium instead of a form at the free limit', async () => {
-    const user = userEvent.setup()
-    vi.mocked(fetchCategories).mockResolvedValue(Array.from({ length: FREE_LIMIT }, (_, index) => category({ id: `cat-${index}`, name: `Категория ${index}` })))
-    renderScreen()
-
-    await user.click(await screen.findByRole('button', { name: strings.addCategory }))
-
-    expect(screen.getByText(strings.categoryLimitTitle)).toBeInTheDocument()
-    expect(screen.getByText(strings.limitCounter(FREE_LIMIT, FREE_LIMIT))).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: strings.getPremium })).toBeInTheDocument()
   })
 
   it('renames a shared category', async () => {

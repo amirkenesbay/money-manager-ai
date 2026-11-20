@@ -17,7 +17,7 @@ export function MembersView({ context }: { context: ReportContext }) {
   const report = useMonthReport('members', fetchMembers, context)
   const { group, me } = context
   return (
-    <ReportFrame report={report} context={context}>
+    <ReportFrame report={report}>
       {(data) => (
         <section className={REPORT_STACK}>
           <p className={CAPTION}>{strings.membersCaption(group.name)}</p>

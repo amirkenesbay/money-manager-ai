@@ -12,7 +12,7 @@ export const PROBLEM_ICON = '🎙️'
 export function VoiceProblem({ problem, message, subscribeUrl, onRecord, onResend, onManual, onClose }: {
   problem: Problem
   message: string | null
-  subscribeUrl: string
+  subscribeUrl: string | null
   onRecord: () => void
   onResend?: () => void
   onManual: () => void
@@ -48,7 +48,7 @@ export function VoiceProblem({ problem, message, subscribeUrl, onRecord, onResen
       return (
         <ProblemScreen icon={PROBLEM_ICON} title={strings.aiLimitTitle} body={message ?? strings.aiBusyBody} onBack={onClose}>
           <Button onClick={onManual}>{strings.manualEntryLabel}</Button>
-          <Button variant="secondary" onClick={() => openExternalLink(subscribeUrl)}>{strings.learnPremium}</Button>
+          {subscribeUrl && <Button variant="secondary" onClick={() => openExternalLink(subscribeUrl)}>{strings.learnPremium}</Button>}
         </ProblemScreen>
       )
     case 'aiBusy':

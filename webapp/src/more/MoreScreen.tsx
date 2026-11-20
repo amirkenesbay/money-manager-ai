@@ -117,7 +117,6 @@ export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdate
       )}
       {sheet === 'export' && (
         <ExportSheet
-          me={me}
           group={group}
           onSent={(count) => {
             setSheet(null)

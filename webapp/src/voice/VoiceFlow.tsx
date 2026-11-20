@@ -95,7 +95,7 @@ export function VoiceFlow({ me, group, start = { kind: 'record' }, onClose, onMa
         <VoiceProblem
           problem={phase.problem}
           message={phase.message}
-          subscribeUrl={me.subscription.subscribeUrl}
+          subscribeUrl={me.subscription.tier === 'PAID' ? null : me.subscription.subscribeUrl}
           onRecord={record}
           onResend={phase.retry ? () => setPhase(phase.retry as VoiceRequest) : undefined}
           onManual={onManual}

@@ -7,7 +7,6 @@ import { BottomBar } from '../ui/BottomBar'
 import { Button } from '../ui/Button'
 import { EmptyCard } from '../ui/EmptyCard'
 import { ChevronRightIcon, GridIcon } from '../ui/icons'
-import { LimitScreen } from '../ui/LimitScreen'
 import { LoadError } from '../ui/LoadError'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { Segmented } from '../ui/Segmented'
@@ -26,14 +25,14 @@ import { selectionTick } from '../telegram/haptics'
 import { serverMessage } from '../api/client'
 import { useBudgets } from '../budgets/useBudgets'
 import { cn } from '../ui/cn'
-import { COUNTER_CHIP, ICON_CIRCLE, ROWS, ROW_BUTTON, ROW_MAIN, ROW_TITLE } from '../ui/rowStyles'
+import { ICON_CIRCLE, ROWS, ROW_BUTTON, ROW_MAIN, ROW_TITLE } from '../ui/rowStyles'
 import { CategoryBudget, SortableCategory } from './SortableCategory'
 
 const SORTABLE_ROW = cn(ROW_BUTTON, 'min-w-0 flex-1 in-data-dragging:shadow-glass in-data-dragging:[transform:scale(1.02)]')
 
 const SKELETON_ROWS = 5
 
-type Mode = { kind: 'list' } | { kind: 'form'; category: Category | null } | { kind: 'limit' } | { kind: 'budgetLimit' }
+type Mode = { kind: 'list' } | { kind: 'form'; category: Category | null }
 
 export function CategoriesScreen({ me, group, notify, onBack }: {
   me: Me
@@ -45,9 +44,6 @@ export function CategoriesScreen({ me, group, notify, onBack }: {
   const budgets = useBudgets(group.id)
   const [type, setType] = useState<CategoryType>('EXPENSE')
   const [mode, setMode] = useState<Mode>({ kind: 'list' })
-  const { subscription } = me
-  const limit = subscription.limits.categoriesPerType
-  const free = subscription.tier === 'FREE'
   const ofType = categories.state.status === 'ready' ? categories.state.data.filter((category) => category.type === type) : []
   const toList = () => setMode({ kind: 'list' })
   const saveOrder = async (ids: string[]) => {
@@ -95,52 +91,13 @@ export function CategoriesScreen({ me, group, notify, onBack }: {
           changed(created ? strings.categoryCreatedToast : strings.categorySavedToast, category)
         }}
         onDeleted={(category) => changed(strings.categoryDeletedToast, category)}
-        onLimit={() => setMode({ kind: 'limit' })}
-        onBudgetLimit={() => setMode({ kind: 'budgetLimit' })}
       />
     )
   }
-  if (mode.kind === 'budgetLimit') {
-    const budgetLimit = subscription.limits.budgets ?? 0
-    return (
-      <LimitScreen
-        header={strings.categoriesTitle}
-        title={strings.budgetLimitTitle}
-        body={strings.budgetLimitBody(budgetLimit)}
-        meterLabel={strings.budgetLimitMeter}
-        used={budgetLimit}
-        limit={budgetLimit}
-        subscribeUrl={subscription.subscribeUrl}
-        backLabel={strings.backToCategories}
-        onBack={toList}
-      />
-    )
-  }
-  if (mode.kind === 'limit') {
-    return (
-      <LimitScreen
-        header={strings.categoriesTitle}
-        title={strings.categoryLimitTitle}
-        body={strings.categoryLimitBody(limit)}
-        meterLabel={strings.categoryLimitMeter(type)}
-        used={ofType.length}
-        limit={limit}
-        subscribeUrl={subscription.subscribeUrl}
-        backLabel={strings.backToCategories}
-        onBack={toList}
-      />
-    )
-  }
-
-  const add = () => setMode(free && ofType.length >= limit ? { kind: 'limit' } : { kind: 'form', category: null })
 
   return (
     <>
-      <ScreenHeader
-        title={strings.categoriesTitle}
-        onBack={onBack}
-        action={free && categories.state.status === 'ready' ? <span className={COUNTER_CHIP}>{strings.limitCounter(ofType.length, limit)}</span> : undefined}
-      />
+      <ScreenHeader title={strings.categoriesTitle} onBack={onBack} />
       <div {...tourTarget('categories-type')}>
         <Segmented label={strings.categoryTypeTabsLabel} options={CATEGORY_TYPES} value={type} optionKey={(option) => option} optionLabel={strings.typeFilter} onChange={setType} />
       </div>
@@ -176,7 +133,7 @@ export function CategoriesScreen({ me, group, notify, onBack }: {
         <RememberedPlaces groupId={group.id} type={type} categories={categories.state.data} notify={notify} />
       )}
       <BottomBar>
-        <Button {...tourTarget('categories-add')} onClick={add}>{strings.addCategory}</Button>
+        <Button {...tourTarget('categories-add')} onClick={() => setMode({ kind: 'form', category: null })}>{strings.addCategory}</Button>
       </BottomBar>
     </>
   )

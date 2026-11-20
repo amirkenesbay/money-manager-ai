@@ -4,19 +4,13 @@ export type ApiErrorCode =
   | 'FORBIDDEN'
   | 'USER_BLOCKED'
   | 'NOT_FOUND'
-  | 'PREMIUM_REQUIRED'
   | 'CATEGORY_DUPLICATE'
   | 'CATEGORY_LIMIT_REACHED'
-  | 'BUDGET_LIMIT_REACHED'
-  | 'RECURRING_LIMIT_REACHED'
   | 'GROUP_DUPLICATE'
-  | 'GROUP_LIMIT_REACHED'
-  | 'NOTIFICATION_LIMIT_REACHED'
   | 'AI_LIMIT_REACHED'
   | 'AI_BUSY'
   | 'AI_UNAVAILABLE'
   | 'REMINDER_TOO_SOON'
-  | 'IMPORT_LIMIT_REACHED'
   | 'INTERNAL_ERROR'
 
 export interface ApiErrorBody {
@@ -27,33 +21,11 @@ export interface ApiErrorBody {
 
 export type SubscriptionTier = 'FREE' | 'PAID'
 
-export interface Limits {
-  aiRequestsPerDay: number
-  categoriesPerType: number
-  ownedSharedGroups: number | null
-  activeNotifications: number | null
-  historyDaysBack: number | null
-  budgets: number | null
-  recurringPayments: number | null
-  imports: number | null
-}
-
-export type SubscriptionPeriod = 'MONTH' | 'QUARTER' | 'YEAR'
-
-export interface Price {
-  period: SubscriptionPeriod
-  amount: string
-  currency: Currency
-}
-
 export interface Subscription {
   tier: SubscriptionTier
   expiresAt: string | null
-  limits: Limits
-  freeLimits: Limits
-  paidLimits: Limits
-  prices: Price[]
   subscribeUrl: string
+  aiRequestsPerDayPaid: number
 }
 
 export type DigestKind = 'DAY' | 'WEEK' | 'MONTH'
@@ -588,7 +560,6 @@ export interface ImportPreview {
   to: string | null
   skipped: Partial<Record<SkipReason, number>>
   categories: ImportCategory[]
-  importsLeft: number | null
 }
 
 export type CategoryChoice = { action: 'CREATE' } | { action: 'SKIP' } | { action: 'EXISTING'; categoryId: string }
@@ -599,5 +570,4 @@ export interface ImportResult {
   createdCategories: number
   from: string | null
   to: string | null
-  historyLimited: boolean
 }

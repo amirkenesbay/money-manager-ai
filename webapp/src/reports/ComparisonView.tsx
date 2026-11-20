@@ -17,7 +17,7 @@ import { EmptyMonth } from './AnalyticsView'
 export function ComparisonView({ context }: { context: ReportContext }) {
   const report = useMonthReport('comparison', fetchComparison, context)
   return (
-    <ReportFrame report={report} context={context}>
+    <ReportFrame report={report}>
       {(data) => {
         const months = { previous: data.previousMonth, current: data.month }
         const empty = [data.expense, data.income].every((pair) => Number(pair.previous) === 0 && Number(pair.current) === 0)

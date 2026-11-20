@@ -16,7 +16,6 @@ export const ROW_ORIGINAL = 'block text-right font-num text-xs text-muted tabula
 
 export const ICON_CIRCLE = 'inline-flex size-8.5 shrink-0 items-center justify-center rounded-full text-[1rem] shadow-glass-well'
 
-export const COUNTER_CHIP = 'inline-flex min-h-7.5 shrink-0 items-center rounded-pill px-3 font-num text-xs font-action text-muted shadow-glass-well'
 
 export const SETTINGS_LIST = 'm-0 flex list-none flex-col rounded-[1.625rem] bg-glass px-3.5 py-1 shadow-glass backdrop-glass [&>li+li]:border-t [&>li+li]:border-line'
 

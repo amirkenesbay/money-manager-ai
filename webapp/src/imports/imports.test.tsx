@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiRequestError } from '../api/client'
 import type { ImportPreview } from '../api/types'
 import { fetchCategories } from '../categories/categoriesApi'
 import { strings } from '../strings'
@@ -29,7 +28,6 @@ const preview = (overrides: Partial<ImportPreview> = {}): ImportPreview => ({
     { key: 'EXPENSE:кофейни', name: 'Кофейни', type: 'EXPENSE', count: 180, existingId: null },
     { key: 'EXPENSE:собака', name: 'Собака', type: 'EXPENSE', count: 40, existingId: null },
   ],
-  importsLeft: 2,
   ...overrides,
 })
 const notify = vi.fn()
@@ -51,7 +49,7 @@ describe('ImportScreen', () => {
 
   it('reads a file, merges one category into an existing one, skips another and imports the rest', async () => {
     vi.mocked(previewImport).mockResolvedValue(preview())
-    vi.mocked(commitImport).mockResolvedValue({ importId: 'batch-1', count: 800, createdCategories: 0, from: '2024-01-01', to: '2026-11-03', historyLimited: true })
+    vi.mocked(commitImport).mockResolvedValue({ importId: 'batch-1', count: 800, createdCategories: 0, from: '2024-01-01', to: '2026-11-03' })
     const user = await upload()
 
     expect(await screen.findByText(strings.importLooksLike(strings.importApps.ZENMONEY))).toBeInTheDocument()
@@ -68,12 +66,11 @@ describe('ImportScreen', () => {
       'EXPENSE:собака': { action: 'SKIP' },
     })
     expect(await screen.findByText(strings.importDone(800))).toBeInTheDocument()
-    expect(screen.getByText(strings.importHistoryNote)).toBeInTheDocument()
   })
 
   it('undoes a finished import', async () => {
     vi.mocked(previewImport).mockResolvedValue(preview())
-    vi.mocked(commitImport).mockResolvedValue({ importId: 'batch-1', count: 840, createdCategories: 2, from: null, to: null, historyLimited: false })
+    vi.mocked(commitImport).mockResolvedValue({ importId: 'batch-1', count: 840, createdCategories: 2, from: null, to: null })
     vi.mocked(undoImport).mockResolvedValue(undefined)
     const user = await upload()
 
@@ -98,13 +95,4 @@ describe('ImportScreen', () => {
     expect(await screen.findByRole('button', { name: strings.importGo(840) })).toBeInTheDocument()
   })
 
-  it('shows the free limit when all imports are used', async () => {
-    vi.mocked(previewImport).mockResolvedValue(preview())
-    vi.mocked(commitImport).mockRejectedValue(new ApiRequestError('limit', 422, { code: 'IMPORT_LIMIT_REACHED', message: 'limit', details: { limit: 3 } }))
-    const user = await upload()
-
-    await user.click(await screen.findByRole('button', { name: strings.importGo(840) }))
-
-    expect(await screen.findByText(strings.importLimitBody)).toBeInTheDocument()
-  })
 })

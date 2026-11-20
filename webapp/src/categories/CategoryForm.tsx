@@ -23,7 +23,7 @@ import { CAPTION, ERROR_TEXT, HINT } from '../ui/textStyles'
 import { cn } from '../ui/cn'
 import { ROW_MAIN_WRAP, ROW_TITLE, SWITCH_ROW } from '../ui/rowStyles'
 
-export function CategoryForm({ group, language, type, category, onBack, onSaved, onDeleted, onLimit, onBudgetLimit }: {
+export function CategoryForm({ group, language, type, category, onBack, onSaved, onDeleted }: {
   group: Group
   language: string
   type: CategoryType
@@ -31,8 +31,6 @@ export function CategoryForm({ group, language, type, category, onBack, onSaved,
   onBack: () => void
   onSaved: (category: Category, created: boolean) => void
   onDeleted: (category: Category) => void
-  onLimit: () => void
-  onBudgetLimit: () => void
 }) {
   const [formType, setFormType] = useState(category?.type ?? type)
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -57,17 +55,13 @@ export function CategoryForm({ group, language, type, category, onBack, onSaved,
       () => (category ? updateCategory(group.id, category.id, input) : createCategory(group.id, { ...input, type: formType })),
       strings.saveFailed,
     )
-    if (!result.ok) {
-      if (result.error.code === 'CATEGORY_LIMIT_REACHED') onLimit()
-      return
-    }
+    if (!result.ok) return
     if (formType !== 'EXPENSE' || !limitChanged) {
       onSaved(result.value, category === null)
       return
     }
     const limited = await submit.run(() => setCategoryLimit(group.id, result.value.id, limit, rollover), strings.saveFailed)
     if (limited.ok) onSaved(limited.value, category === null)
-    else if (limited.error.code === 'BUDGET_LIMIT_REACHED') onBudgetLimit()
   }
 
   const nameError = name.missingError ?? (submit.error?.code === 'CATEGORY_DUPLICATE' ? submit.error.message : null)

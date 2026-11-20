@@ -281,9 +281,9 @@ describe('VoiceFlow', () => {
     expect(await screen.findByText(strings.notUnderstoodTitle)).toBeInTheDocument()
   })
 
-  it('shows the daily AI limit from the server and offers manual entry', async () => {
-    const message = 'AI-запросы на сегодня закончились'
-    vi.mocked(parseVoice).mockRejectedValue(new ApiRequestError(message, 429, { code: 'AI_LIMIT_REACHED', message, details: { limit: 10 } }))
+  it('shows the AI limit message from the server and offers manual entry', async () => {
+    const message = 'Бесплатные обращения к ИИ закончились до 4 декабря. В Премиум — до 20 в день'
+    vi.mocked(parseVoice).mockRejectedValue(new ApiRequestError(message, 429, { code: 'AI_LIMIT_REACHED', message, details: { limit: 3, resetDate: '2026-12-04' } }))
 
     const user = await recordPhrase()
 

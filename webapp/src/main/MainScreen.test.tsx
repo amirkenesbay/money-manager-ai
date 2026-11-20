@@ -270,8 +270,7 @@ describe('MainScreen dashboard', () => {
     await userEvent.click(screen.getByRole('button', { name: strings.premiumButton }))
 
     expect(await screen.findByRole('button', { name: strings.subscribePremium })).toBeInTheDocument()
-    expect(screen.getByText(formatMoney('4.41', 'USD', LANGUAGE), { normalizer: (text) => text })).toBeInTheDocument()
-    expect(screen.getByText(formatMoney('49.69', 'USD', LANGUAGE), { normalizer: (text) => text })).toBeInTheDocument()
+    expect(screen.getByText(strings.premiumTagline)).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: strings.tabBarLabel })).not.toBeInTheDocument()
   })
 

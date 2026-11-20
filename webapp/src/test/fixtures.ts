@@ -1,11 +1,9 @@
-import { APP_HINTS, type AppHint, type Balance, type Category, type Group, type Limits, type Me, type MonthSummary, type Operation, type OperationsPage, type Reminder } from '../api/types'
+import { APP_HINTS, type AppHint, type Balance, type Category, type Group, type Me, type MonthSummary, type Operation, type OperationsPage, type Reminder } from '../api/types'
 
 export const PERSONAL_GROUP_ID = '6650a1b2c3d4e5f6a7b8c9d0'
 export const FAMILY_GROUP_ID = '6650a1b2c3d4e5f6a7b8c9d1'
+export const AI_REQUESTS_PER_DAY_PAID = 20
 export const SUBSCRIBE_URL = 'https://t.me/tribute/app?startapp=test'
-
-const FREE_LIMITS: Limits = { aiRequestsPerDay: 10, categoriesPerType: 10, ownedSharedGroups: 3, activeNotifications: 3, historyDaysBack: 30, budgets: 3, recurringPayments: 3, imports: 3 }
-const PAID_LIMITS: Limits = { aiRequestsPerDay: 100, categoriesPerType: 1000, ownedSharedGroups: null, activeNotifications: null, historyDaysBack: null, budgets: null, recurringPayments: null, imports: null }
 
 export const EVERY_HINT: AppHint[] = [...APP_HINTS]
 
@@ -24,11 +22,8 @@ export const me = (overrides: Partial<Me> = {}): Me => ({
   subscription: {
     tier: 'FREE',
     expiresAt: null,
-    limits: FREE_LIMITS,
-    freeLimits: FREE_LIMITS,
-    paidLimits: PAID_LIMITS,
-    prices: [{ period: 'MONTH', amount: '4.41', currency: 'USD' }, { period: 'YEAR', amount: '49.69', currency: 'USD' }],
     subscribeUrl: SUBSCRIBE_URL,
+    aiRequestsPerDayPaid: AI_REQUESTS_PER_DAY_PAID,
   },
   ...overrides,
 })

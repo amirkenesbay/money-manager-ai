@@ -20,13 +20,12 @@ import { cn } from '../ui/cn'
 const MAX_REMINDER_NAME_LENGTH = 100
 const ICON_PRESETS = ['🔔', '💸', '📝', '💳', '📊', '🧾', '🏠', '📱', '💡', '🎯']
 
-export function ReminderForm({ reminder, language, onBack, onSaved, onDeleted, onLimit }: {
+export function ReminderForm({ reminder, language, onBack, onSaved, onDeleted }: {
   reminder: Reminder | null
   language: string
   onBack: () => void
   onSaved: (reminder: Reminder, created: boolean) => void
   onDeleted: (reminder: Reminder) => void
-  onLimit: () => void
 }) {
   const name = useNameInput(reminder?.name ?? '')
   const [icon, setIcon] = useState(reminder?.icon ?? ICON_PRESETS[0])
@@ -43,7 +42,6 @@ export function ReminderForm({ reminder, language, onBack, onSaved, onDeleted, o
     const input = toReminderInput(trimmed, icon, draft)
     const result = await submit.run(() => (reminder ? replaceReminder(reminder.id, input) : createReminder(input)), strings.saveFailed)
     if (result.ok) onSaved(result.value, reminder === null)
-    else if (result.error.code === 'NOTIFICATION_LIMIT_REACHED') onLimit()
   }
 
   return (

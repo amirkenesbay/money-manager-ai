@@ -25,7 +25,6 @@ export interface ReportContext {
   group: Group
   month: string
   onAddOperation: () => void
-  onBackToCurrentMonth: () => void
 }
 
 export function ReportsScreen({ me, group, initialMonth = null, onAddOperation, onAsk }: {
@@ -42,7 +41,7 @@ export function ReportsScreen({ me, group, initialMonth = null, onAddOperation, 
     selectionTick()
     setMonth(next)
   }
-  const context: ReportContext = { me, group, month, onAddOperation, onBackToCurrentMonth: () => setMonth(currentMonth) }
+  const context: ReportContext = { me, group, month, onAddOperation }
   const swipe = useHorizontalSwipe(
     () => tab !== 'category' && month < currentMonth && changeMonth(shiftMonth(month, 1)),
     () => tab !== 'category' && changeMonth(shiftMonth(month, -1)),

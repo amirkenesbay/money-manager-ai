@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiRequestError } from '../api/client'
 import type { Budget } from '../api/types'
 import { CategoryForm } from '../categories/CategoryForm'
 import { createCategory, setCategoryLimit, updateCategory } from '../categories/categoriesApi'
@@ -53,8 +52,8 @@ describe('BudgetNote', () => {
 describe('CategoryForm limit', () => {
   beforeEach(() => vi.resetAllMocks())
 
-  const renderForm = (onSaved = vi.fn(), onBudgetLimit = vi.fn()) => render(
-    <CategoryForm group={group()} language={LANGUAGE} type="EXPENSE" category={category()} onBack={vi.fn()} onSaved={onSaved} onDeleted={vi.fn()} onLimit={vi.fn()} onBudgetLimit={onBudgetLimit} />,
+  const renderForm = (onSaved = vi.fn()) => render(
+    <CategoryForm group={group()} language={LANGUAGE} type="EXPENSE" category={category()} onBack={vi.fn()} onSaved={onSaved} onDeleted={vi.fn()} />,
   )
 
   it('saves a monthly limit together with the category', async () => {
@@ -84,20 +83,8 @@ describe('CategoryForm limit', () => {
     expect(setCategoryLimit).toHaveBeenCalledWith(group().id, 'cat-1', '90000', true)
   })
 
-  it('shows the free budget limit instead of an error', async () => {
-    vi.mocked(updateCategory).mockResolvedValue(category())
-    vi.mocked(setCategoryLimit).mockRejectedValue(new ApiRequestError('limit', 422, { code: 'BUDGET_LIMIT_REACHED', message: 'limit', details: { limit: 3 } }))
-    const onBudgetLimit = vi.fn()
-    renderForm(vi.fn(), onBudgetLimit)
-
-    await userEvent.type(screen.getByRole('textbox', { name: strings.budgetLimitLabel }), '5000')
-    await userEvent.click(screen.getByRole('button', { name: strings.saveChanges }))
-
-    expect(onBudgetLimit).toHaveBeenCalled()
-  })
-
   it('hides the limit for income categories', () => {
-    render(<CategoryForm group={group()} language={LANGUAGE} type="INCOME" category={null} onBack={vi.fn()} onSaved={vi.fn()} onDeleted={vi.fn()} onLimit={vi.fn()} onBudgetLimit={vi.fn()} />)
+    render(<CategoryForm group={group()} language={LANGUAGE} type="INCOME" category={null} onBack={vi.fn()} onSaved={vi.fn()} onDeleted={vi.fn()} />)
 
     expect(screen.queryByRole('textbox', { name: strings.budgetLimitLabel })).not.toBeInTheDocument()
   })

@@ -1,10 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiRequestError } from '../api/client'
 import { periodRange } from '../operations/periods'
 import { strings } from '../strings'
-import { group, me } from '../test/fixtures'
+import { group } from '../test/fixtures'
 import { exportOperations } from './exportApi'
 import { ExportSheet } from './ExportSheet'
 
@@ -12,7 +11,7 @@ vi.mock('./exportApi', () => ({ exportOperations: vi.fn() }))
 vi.mock('../telegram/telegramEnv', () => ({ openExternalLink: vi.fn(), rawInitData: () => undefined }))
 
 const onSent = vi.fn()
-const renderSheet = () => render(<ExportSheet me={me()} group={group()} onSent={onSent} onClose={vi.fn()} />)
+const renderSheet = () => render(<ExportSheet group={group()} onSent={onSent} onClose={vi.fn()} />)
 
 describe('ExportSheet', () => {
   beforeEach(() => {
@@ -50,13 +49,4 @@ describe('ExportSheet', () => {
     expect(onSent).not.toHaveBeenCalled()
   })
 
-  it('offers Premium for history beyond the free limit', async () => {
-    vi.mocked(exportOperations).mockRejectedValue(new ApiRequestError('limit', 422, { code: 'PREMIUM_REQUIRED', message: 'limit', details: { historyDaysBack: 30 } }))
-    renderSheet()
-
-    await userEvent.click(screen.getByRole('radio', { name: strings.period('allTime') }))
-    await userEvent.click(screen.getByRole('button', { name: strings.exportSend }))
-
-    expect(await screen.findByText(strings.premiumHistoryTitle(30))).toBeInTheDocument()
-  })
 })

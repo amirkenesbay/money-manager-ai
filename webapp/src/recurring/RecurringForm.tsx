@@ -30,13 +30,12 @@ const CATEGORY_SKELETON_ROWS = 3
 const MIN_INTERVAL = 1
 const MAX_INTERVAL = 365
 
-export function RecurringForm({ group, payment, onBack, onSaved, onDeleted, onLimit }: {
+export function RecurringForm({ group, payment, onBack, onSaved, onDeleted }: {
   group: Group
   payment: RecurringPayment | null
   onBack: () => void
   onSaved: (payment: RecurringPayment, created: boolean) => void
   onDeleted: (payment: RecurringPayment) => void
-  onLimit: () => void
 }) {
   const categories = useCategories(group.id)
   const [type, setType] = useState<CategoryType>(payment?.type ?? 'EXPENSE')
@@ -67,7 +66,6 @@ export function RecurringForm({ group, payment, onBack, onSaved, onDeleted, onLi
     }
     const result = await submit.run(() => (payment ? updateRecurring(group.id, payment.id, input) : createRecurring(group.id, input)), strings.saveFailed)
     if (result.ok) onSaved(result.value, payment === null)
-    else if (result.error.code === 'RECURRING_LIMIT_REACHED') onLimit()
   }
 
   return (
@@ -108,7 +106,7 @@ export function RecurringForm({ group, payment, onBack, onSaved, onDeleted, onLi
         <Segmented label={strings.recurringModeLabel} options={MODES} value={mode} optionKey={(option) => option} optionLabel={(option) => strings.recurringModes[option]} onChange={setMode} />
       </fieldset>
       {payment && <button type="button" className={cn(LINK_BUTTON, 'self-center text-negative')} onClick={() => setDeleteOpen(true)}>{strings.deleteRecurring}</button>}
-      {submit.error && submit.error.code !== 'RECURRING_LIMIT_REACHED' && <p className={ERROR_TEXT} role="alert">{submit.error.message}</p>}
+      {submit.error && <p className={ERROR_TEXT} role="alert">{submit.error.message}</p>}
       <BottomBar>
         <Button disabled={submit.pending || !ready} onClick={save}>{submit.pending ? strings.saving : payment ? strings.saveChanges : strings.save}</Button>
       </BottomBar>

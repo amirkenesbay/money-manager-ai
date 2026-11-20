@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { serverErrorCode, serverMessage } from '../api/client'
+import { serverMessage } from '../api/client'
 import type { Group, ImportPreview, ImportResult, Me } from '../api/types'
 import { strings } from '../strings'
 import { notifyOutcome } from '../telegram/haptics'
-import { openExternalLink } from '../telegram/telegramEnv'
-import { Button } from '../ui/Button'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { SkeletonRows } from '../ui/Skeleton'
-import { StateView } from '../ui/StateView'
 import type { Notify } from '../ui/useToast'
 import { ImportColumns } from './ImportColumns'
 import { ImportDone } from './ImportDone'
@@ -18,7 +15,6 @@ import { HINT } from '../ui/textStyles'
 import { cn } from '../ui/cn'
 
 const SKELETON_ROWS = 3
-const LIMIT_ICON = '📦'
 
 type Step =
   | { kind: 'pick' }
@@ -26,12 +22,8 @@ type Step =
   | { kind: 'summary'; preview: ImportPreview }
   | { kind: 'columns'; preview: ImportPreview }
   | { kind: 'done'; result: ImportResult }
-  | { kind: 'limit' }
 
-const stepOf = (preview: ImportPreview): Step => {
-  if (preview.importsLeft === 0) return { kind: 'limit' }
-  return preview.needsColumns ? { kind: 'columns', preview } : { kind: 'summary', preview }
-}
+const stepOf = (preview: ImportPreview): Step => (preview.needsColumns ? { kind: 'columns', preview } : { kind: 'summary', preview })
 
 export function ImportScreen({ me, group, initialToken = null, notify, onBack, onOpenOperations }: {
   me: Me
@@ -46,10 +38,6 @@ export function ImportScreen({ me, group, initialToken = null, notify, onBack, o
 
   const fail = (error: unknown) => {
     notifyOutcome('error')
-    if (serverErrorCode(error) === 'IMPORT_LIMIT_REACHED') {
-      setStep({ kind: 'limit' })
-      return
-    }
     notify({ title: serverMessage(error) ?? strings.saveFailed })
     setStep({ kind: 'pick' })
   }
@@ -87,7 +75,6 @@ export function ImportScreen({ me, group, initialToken = null, notify, onBack, o
         <ImportSummary
           group={group}
           language={me.language}
-          importLimit={me.subscription.limits.imports}
           preview={step.preview}
           onBack={() => setStep({ kind: 'pick' })}
           onColumns={() => setStep({ kind: 'columns', preview: step.preview })}
@@ -98,7 +85,7 @@ export function ImportScreen({ me, group, initialToken = null, notify, onBack, o
           onFailed={fail}
         />
       )
-    case 'done':
+    default:
       return (
         <ImportDone
           group={group}
@@ -112,15 +99,6 @@ export function ImportScreen({ me, group, initialToken = null, notify, onBack, o
           }}
           onFailed={fail}
         />
-      )
-    default:
-      return (
-        <>
-          <ScreenHeader title={strings.importTitle} onBack={onBack} />
-          <StateView icon={LIMIT_ICON} title={strings.importLimitTitle(me.subscription.limits.imports ?? 0)} body={strings.importLimitBody}>
-            <Button onClick={() => openExternalLink(me.subscription.subscribeUrl)}>{strings.learnPremium}</Button>
-          </StateView>
-        </>
       )
   }
 }

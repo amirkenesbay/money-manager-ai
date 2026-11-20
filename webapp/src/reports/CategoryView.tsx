@@ -20,7 +20,7 @@ export function CategoryView({ context }: { context: ReportContext }) {
   const [selected, setSelected] = useState<string | null>(null)
 
   if (categories.state.status !== 'ready') {
-    return <ReportFrame report={categories} context={context}>{() => null}</ReportFrame>
+    return <ReportFrame report={categories}>{() => null}</ReportFrame>
   }
   const expenseCategories = categories.state.data.filter((category) => category.type === 'EXPENSE')
   if (expenseCategories.length === 0) return <p className={CAPTION}>{strings.noExpenseCategories}</p>
@@ -43,7 +43,7 @@ function CategoryHistory({ categoryId, context }: { categoryId: string; context:
   const load = useCallback((signal: AbortSignal) => fetchCategoryReport(group.id, categoryId, signal), [group.id, categoryId])
   const report = useAsync(load, `report:category:${group.id}:${categoryId}`)
   return (
-    <ReportFrame report={report} context={context}>
+    <ReportFrame report={report}>
       {(data) => <CategoryMonths months={data.months} title={`${data.icon} ${data.name}`} currency={data.currency} language={me.language} />}
     </ReportFrame>
   )

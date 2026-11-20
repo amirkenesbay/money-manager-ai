@@ -1,12 +1,10 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiRequestError } from '../api/client'
 import { formatSignedMoney } from '../format'
 import { strings } from '../strings'
 import { asRendered } from '../test/text'
-import { openExternalLink } from '../telegram/telegramEnv'
-import { category, group, me, operation, operationsPage, PERSONAL_GROUP_ID, SUBSCRIBE_URL } from '../test/fixtures'
+import { category, group, me, operation, operationsPage, PERSONAL_GROUP_ID } from '../test/fixtures'
 import { fetchCategories } from '../categories/categoriesApi'
 import { fetchMembers } from '../groups/groupsApi'
 import { fetchOperations } from './operationsApi'
@@ -24,7 +22,6 @@ vi.mock('../telegram/telegramEnv', () => ({ openExternalLink: vi.fn(), rawInitDa
 
 const PAGE_SIZE = 20
 const firstPage = Array.from({ length: PAGE_SIZE }, (_, index) => operation({ id: `op-${index}`, categoryName: `Покупка ${index}` }))
-const premiumRequired = new ApiRequestError('limit', 422, { code: 'PREMIUM_REQUIRED', message: 'limit', details: { historyDaysBack: 30 } })
 
 const onSelectOperation = vi.fn()
 const renderScreen = () => render(<OperationsScreen me={me()} group={group()} onSelectOperation={onSelectOperation} />)
@@ -140,28 +137,6 @@ describe('OperationsScreen', () => {
     expect(await screen.findByRole('button', { name: /^Зарплата/ })).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByText('Последняя')).not.toBeInTheDocument())
     expect(screen.queryByText('Покупка 0')).not.toBeInTheDocument()
-  })
-
-  it('offers Premium instead of an empty list when the period is beyond the free history', async () => {
-    renderScreen()
-    await screen.findByText('Продукты')
-    vi.mocked(fetchOperations).mockRejectedValue(premiumRequired)
-
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: strings.periodFilterLabel }), 'lastMonth')
-
-    await userEvent.click(await screen.findByRole('button', { name: new RegExp(strings.premiumHistoryTitle(30)) }))
-    expect(openExternalLink).toHaveBeenCalledWith(SUBSCRIBE_URL)
-  })
-
-  it('offers Premium for the whole history without asking the server on Free', async () => {
-    renderScreen()
-    await screen.findByText('Продукты')
-    vi.mocked(fetchOperations).mockClear()
-
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: strings.periodFilterLabel }), 'allTime')
-
-    expect(await screen.findByText(strings.premiumHistoryTitle(30))).toBeInTheDocument()
-    expect(fetchOperations).not.toHaveBeenCalled()
   })
 
   it('explains an empty result and resets the filters', async () => {

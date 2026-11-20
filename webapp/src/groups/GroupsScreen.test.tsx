@@ -39,13 +39,12 @@ describe('GroupsScreen', () => {
     vi.mocked(fetchBans).mockResolvedValue([])
   })
 
-  it('lists groups with the active mark and the shared counter', () => {
+  it('lists groups with the active mark', () => {
     renderScreen()
 
     expect(screen.getByText('Личное')).toBeInTheDocument()
     expect(screen.getByText('Семья')).toBeInTheDocument()
     expect(screen.getByText(strings.activeBadge)).toBeInTheDocument()
-    expect(screen.getByText(strings.groupsFreeCounter(0, 3))).toBeInTheDocument()
   })
 
   it('creates a group with the chosen currency and opens it', async () => {
@@ -62,16 +61,6 @@ describe('GroupsScreen', () => {
     expect(createGroup).toHaveBeenCalledWith(strings.groupTemplates[1], 'EUR')
     expect(actions.created).toHaveBeenCalledWith(created)
     expect(notify).toHaveBeenCalledWith({ title: strings.groupCreatedToast('Квартира') })
-  })
-
-  it('offers premium at the shared groups limit', async () => {
-    const user = userEvent.setup()
-    const owned = [1, 2, 3].map((index) => group({ id: `g-${index}`, name: `Группа ${index}`, type: 'SHARED', isActive: false }))
-    renderScreen([personal, ...owned])
-
-    await user.click(screen.getByRole('button', { name: strings.createGroup }))
-
-    expect(screen.getByText(strings.groupLimitTitle)).toBeInTheDocument()
   })
 
   it('shows members and the invite link but hides owner actions from a member', async () => {

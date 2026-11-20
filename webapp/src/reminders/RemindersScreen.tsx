@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { tourTarget } from '../onboarding/tourTarget'
 import { ScreenTour } from '../onboarding/ScreenTour'
-import { serverErrorCode } from '../api/client'
 import type { Me, Reminder } from '../api/types'
 import { REMINDERS_CACHE_KEY } from '../api/cacheKeys'
 import { useAsync } from '../api/useAsync'
@@ -11,7 +10,6 @@ import { BottomBar } from '../ui/BottomBar'
 import { Button } from '../ui/Button'
 import { EmptyCard } from '../ui/EmptyCard'
 import { BellIcon } from '../ui/icons'
-import { LimitScreen } from '../ui/LimitScreen'
 import { LoadError } from '../ui/LoadError'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { SkeletonRows } from '../ui/Skeleton'
@@ -23,12 +21,11 @@ import { describeSchedule } from './schedule'
 import { cn } from '../ui/cn'
 import { REMINDER_OPEN, REMINDER_ROW } from './reminderStyles'
 import { CAPTION } from '../ui/textStyles'
-import { COUNTER_CHIP, ICON_CIRCLE, ROWS, ROW_MAIN, ROW_TITLE } from '../ui/rowStyles'
+import { ICON_CIRCLE, ROWS, ROW_MAIN, ROW_TITLE } from '../ui/rowStyles'
 
 const SKELETON_ROWS = 3
 
-type Mode = { kind: 'list' } | { kind: 'form'; reminder: Reminder | null } | { kind: 'limit' }
-
+type Mode = { kind: 'list' } | { kind: 'form'; reminder: Reminder | null }
 
 export function RemindersScreen({ me, notify, onBack }: {
   me: Me
@@ -39,11 +36,7 @@ export function RemindersScreen({ me, notify, onBack }: {
   const [patched, setPatched] = useState<Record<string, Reminder>>({})
   const [toggling, setToggling] = useState<string | null>(null)
   const [mode, setMode] = useState<Mode>({ kind: 'list' })
-  const { subscription } = me
-  const limit = subscription.limits.activeNotifications
   const list = reminders.state.status === 'ready' ? reminders.state.data.map((reminder) => patched[reminder.id] ?? reminder) : []
-  const activeCount = list.filter((reminder) => reminder.isActive).length
-  const atLimit = limit !== null && activeCount >= limit
 
   const refresh = (title: string, reminder: Reminder) => {
     setPatched({})
@@ -53,18 +46,13 @@ export function RemindersScreen({ me, notify, onBack }: {
   }
 
   const toggle = async (reminder: Reminder, active: boolean) => {
-    if (active && atLimit) {
-      setMode({ kind: 'limit' })
-      return
-    }
     setToggling(reminder.id)
     try {
       const updated = await setReminderActive(reminder.id, active)
       setPatched((current) => ({ ...current, [updated.id]: updated }))
-    } catch (failure) {
+    } catch {
       notifyOutcome('error')
-      if (serverErrorCode(failure) === 'NOTIFICATION_LIMIT_REACHED') setMode({ kind: 'limit' })
-      else notify({ title: strings.toggleFailed })
+      notify({ title: strings.toggleFailed })
     } finally {
       setToggling(null)
     }
@@ -78,33 +66,12 @@ export function RemindersScreen({ me, notify, onBack }: {
         onBack={() => setMode({ kind: 'list' })}
         onSaved={(reminder, created) => refresh(created ? strings.reminderCreatedToast : strings.reminderSavedToast, reminder)}
         onDeleted={(reminder) => refresh(strings.reminderDeletedToast, reminder)}
-        onLimit={() => setMode({ kind: 'limit' })}
       />
     )
   }
-  if (mode.kind === 'limit' && limit !== null) {
-    return (
-      <LimitScreen
-        header={strings.remindersTitle}
-        title={strings.reminderLimitTitle}
-        body={strings.reminderLimitBody(limit)}
-        meterLabel={strings.reminderLimitMeter}
-        used={activeCount}
-        limit={limit}
-        subscribeUrl={subscription.subscribeUrl}
-        backLabel={strings.backToReminders}
-        onBack={() => setMode({ kind: 'list' })}
-      />
-    )
-  }
-
   return (
     <>
-      <ScreenHeader
-        title={strings.remindersTitle}
-        onBack={onBack}
-        action={limit !== null && reminders.state.status === 'ready' ? <span className={COUNTER_CHIP}>{strings.limitCounter(activeCount, limit)}</span> : undefined}
-      />
+      <ScreenHeader title={strings.remindersTitle} onBack={onBack} />
       {reminders.state.status === 'loading' && <SkeletonRows count={SKELETON_ROWS} />}
       {reminders.state.status === 'error' && <LoadError message={reminders.state.message} onRetry={reminders.reload} />}
       {reminders.state.status === 'ready' && (list.length === 0
@@ -131,7 +98,7 @@ export function RemindersScreen({ me, notify, onBack }: {
           </ul>
         ))}
       <BottomBar>
-        <Button {...tourTarget('reminders-add')} onClick={() => setMode(atLimit ? { kind: 'limit' } : { kind: 'form', reminder: null })}>{strings.addReminder}</Button>
+        <Button {...tourTarget('reminders-add')} onClick={() => setMode({ kind: 'form', reminder: null })}>{strings.addReminder}</Button>
         <ScreenTour hint="REMINDERS" />
       </BottomBar>
     </>

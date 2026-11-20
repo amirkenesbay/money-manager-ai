@@ -21,7 +21,7 @@ const EMPTY_REPORT_ICON = '📊'
 
 export function AnalyticsView({ context }: { context: ReportContext }) {
   const report = useMonthReport('analytics', fetchAnalytics, context)
-  return <ReportFrame report={report} context={context}>{(data) => <Analytics report={data} context={context} />}</ReportFrame>
+  return <ReportFrame report={report}>{(data) => <Analytics report={data} context={context} />}</ReportFrame>
 }
 
 function Analytics({ report, context }: { report: AnalyticsReport; context: ReportContext }) {

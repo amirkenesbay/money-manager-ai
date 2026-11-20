@@ -8,7 +8,6 @@ import { ScreenHeader } from '../ui/ScreenHeader'
 import { StateView } from '../ui/StateView'
 import { undoImport } from './importApi'
 import { burstConfetti } from '../ui/celebrate'
-import { HINT } from '../ui/textStyles'
 
 const DONE_ICON = '🎉'
 const PART_SEPARATOR = ', '
@@ -46,9 +45,7 @@ export function ImportDone({ group, language, result, onBack, onOpenOperations, 
   return (
     <>
       <ScreenHeader title={strings.importTitle} onBack={onBack} />
-      <StateView icon={DONE_ICON} title={strings.importDone(result.count)} body={details || undefined}>
-        {result.historyLimited && <p className={HINT}>{strings.importHistoryNote}</p>}
-      </StateView>
+      <StateView icon={DONE_ICON} title={strings.importDone(result.count)} body={details || undefined} />
       <BottomBar>
         <Button variant="secondary" disabled={undoing} onClick={undo}>{strings.importUndo}</Button>
         <Button onClick={onOpenOperations}>{strings.importOpenOperations}</Button>

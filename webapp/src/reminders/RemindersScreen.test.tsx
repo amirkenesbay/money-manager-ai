@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiRequestError } from '../api/client'
 import { strings } from '../strings'
 import { me, reminder } from '../test/fixtures'
 import { createReminder, fetchReminders, setReminderActive } from './remindersApi'
@@ -29,12 +28,11 @@ describe('RemindersScreen', () => {
     vi.mocked(fetchReminders).mockResolvedValue([evening, weekly])
   })
 
-  it('lists reminders with their schedule and the active counter', async () => {
+  it('lists reminders with their schedule', async () => {
     renderScreen()
 
     expect(await screen.findByText('каждый день, 21:00')).toBeInTheDocument()
     expect(screen.getByText('каждую неделю, вс, 20:00')).toBeInTheDocument()
-    expect(screen.getByText(strings.limitCounter(1, 3))).toBeInTheDocument()
     expect(screen.getByRole('switch', { name: strings.reminderToggleLabel('Итоги недели') })).not.toBeChecked()
   })
 
@@ -46,17 +44,7 @@ describe('RemindersScreen', () => {
     await user.click(await screen.findByRole('switch', { name: strings.reminderToggleLabel('Итоги недели') }))
 
     expect(setReminderActive).toHaveBeenCalledWith('rem-2', true)
-    expect(await screen.findByText(strings.limitCounter(2, 3))).toBeInTheDocument()
-  })
-
-  it('offers premium when the server refuses to turn on one more', async () => {
-    const user = userEvent.setup()
-    vi.mocked(setReminderActive).mockRejectedValue(new ApiRequestError('limit', 422, { code: 'NOTIFICATION_LIMIT_REACHED', message: 'limit', details: { limit: 3 } }))
-    renderScreen()
-
-    await user.click(await screen.findByRole('switch', { name: strings.reminderToggleLabel('Итоги недели') }))
-
-    expect(await screen.findByText(strings.reminderLimitTitle)).toBeInTheDocument()
+    expect(await screen.findByRole('switch', { name: strings.reminderToggleLabel('Итоги недели') })).toBeChecked()
   })
 
   it('creates a monthly reminder on the chosen day', async () => {

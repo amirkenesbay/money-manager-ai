@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { tourTarget } from '../onboarding/tourTarget'
 import { ScreenTour } from '../onboarding/ScreenTour'
 import type { CategoryType, Group, Me, Operation, OperationTotals } from '../api/types'
@@ -11,7 +11,6 @@ import { ChipSelect } from '../ui/ChipSelect'
 import { CalendarIcon, CloseIcon, SearchIcon, UserIcon } from '../ui/icons'
 import { useDebounced } from '../ui/useDebounced'
 import { LoadError } from '../ui/LoadError'
-import { PremiumOffer } from '../ui/PremiumOffer'
 import { Segmented } from '../ui/Segmented'
 import { SkeletonRows } from '../ui/Skeleton'
 import { StateView } from '../ui/StateView'
@@ -48,10 +47,6 @@ export function OperationsScreen({ me, group, initialSearch = null, actions, onS
   const query = useMemo<OperationsQuery>(
     () => ({ ...periodRange(period, new Date(), group.monthStartDay), type, categoryId, creatorId, search: search || null }),
     [period, type, categoryId, creatorId, search, group.monthStartDay],
-  )
-  const historyLimited = me.subscription.limits.historyDaysBack !== null
-  const premiumOffer = (
-    <PremiumOffer historyDaysBack={me.subscription.limits.historyDaysBack} subscribeUrl={me.subscription.subscribeUrl} />
   )
 
   const selectType = (next: CategoryType | null) => {
@@ -103,29 +98,23 @@ export function OperationsScreen({ me, group, initialSearch = null, actions, onS
         )}
         {group.type === 'SHARED' && <MemberFilter groupId={group.id} value={creatorId} onChange={setCreatorId} />}
       </div>
-      {period === 'allTime' && historyLimited
-        ? premiumOffer
-        : <OperationsFeed me={me} group={group} query={query} premiumOffer={premiumOffer} actions={actions} onResetFilters={resetFilters} onSelectOperation={onSelectOperation} />}
+      <OperationsFeed me={me} group={group} query={query} actions={actions} onResetFilters={resetFilters} onSelectOperation={onSelectOperation} />
     </>
   )
 }
 
-function OperationsFeed({ me, group, query, premiumOffer, actions, onResetFilters, onSelectOperation }: {
+function OperationsFeed({ me, group, query, actions, onResetFilters, onSelectOperation }: {
   me: Me
   group: Group
   query: OperationsQuery
   actions?: OperationActions
-  premiumOffer: ReactNode
   onResetFilters: () => void
   onSelectOperation: (operation: Operation) => void
 }) {
   const feed = useOperationsFeed(group.id, query)
 
   if (feed.state.status === 'loading' && !feed.refreshing) return <SkeletonRows count={FEED_SKELETON_ROWS} label={strings.operationsLoading} />
-  if (feed.state.status === 'error') {
-    if (feed.state.code === 'PREMIUM_REQUIRED') return premiumOffer
-    return <LoadError message={feed.state.message} onRetry={feed.reload} />
-  }
+  if (feed.state.status === 'error') return <LoadError message={feed.state.message} onRetry={feed.reload} />
   if (feed.items.length === 0 && !feed.refreshing) {
     return (
       <StateView icon={strings.operationsEmptyIcon} title={strings.operationsEmptyTitle} body={strings.operationsEmptyHint}>

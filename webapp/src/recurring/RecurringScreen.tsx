@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react'
 import { tourTarget } from '../onboarding/tourTarget'
 import { ScreenTour } from '../onboarding/ScreenTour'
-import { serverErrorCode } from '../api/client'
 import type { Group, Me, RecurringPayment } from '../api/types'
 import { useAsync } from '../api/useAsync'
 import { formatDayLabel, formatSignedMoney, joinMeta } from '../format'
@@ -12,7 +11,6 @@ import { BottomBar } from '../ui/BottomBar'
 import { Button } from '../ui/Button'
 import { EmptyCard } from '../ui/EmptyCard'
 import { RepeatIcon } from '../ui/icons'
-import { LimitScreen } from '../ui/LimitScreen'
 import { LoadError } from '../ui/LoadError'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { SkeletonRows } from '../ui/Skeleton'
@@ -25,11 +23,11 @@ import { cn } from '../ui/cn'
 import { REMINDER_OPEN, REMINDER_ROW } from '../reminders/reminderStyles'
 import { TOTALS_LINE } from '../ui/styles'
 import { AMOUNT, CAPTION } from '../ui/textStyles'
-import { COUNTER_CHIP, ICON_CIRCLE, ROWS, ROW_MAIN, ROW_MAIN_WRAP, ROW_TITLE, SWITCH_ROW } from '../ui/rowStyles'
+import { ICON_CIRCLE, ROWS, ROW_MAIN, ROW_MAIN_WRAP, ROW_TITLE, SWITCH_ROW } from '../ui/rowStyles'
 
 const SKELETON_ROWS = 3
 
-type Mode = { kind: 'list' } | { kind: 'form'; payment: RecurringPayment | null } | { kind: 'limit' }
+type Mode = { kind: 'list' } | { kind: 'form'; payment: RecurringPayment | null }
 
 const paymentName = (payment: RecurringPayment): string => payment.description ?? payment.categoryName
 
@@ -44,16 +42,8 @@ export function RecurringScreen({ me, group, onMeChanged, notify, onBack }: {
   const recurring = useAsync(load, `recurring:${group.id}`)
   const [mode, setMode] = useState<Mode>({ kind: 'list' })
   const [toggling, setToggling] = useState<string | null>(null)
-  const limit = me.subscription.limits.recurringPayments
   const items = recurring.state.status === 'ready' ? recurring.state.data.items : []
-  const activeCount = recurring.state.status === 'ready' ? recurring.state.data.activeByMe : 0
-  const atLimit = limit !== null && activeCount >= limit
   const money = (type: RecurringPayment['type'], amount: string) => formatSignedMoney(type, amount, group.currency, me.language)
-
-  const showLimit = () => {
-    recurring.reload()
-    setMode({ kind: 'limit' })
-  }
 
   const done = (title: string, payment: RecurringPayment) => {
     recurring.reload()
@@ -66,10 +56,9 @@ export function RecurringScreen({ me, group, onMeChanged, notify, onBack }: {
     try {
       await setRecurringActive(group.id, payment.id, active)
       recurring.reload()
-    } catch (failure) {
+    } catch {
       notifyOutcome('error')
-      if (serverErrorCode(failure) === 'RECURRING_LIMIT_REACHED') showLimit()
-      else notify({ title: strings.toggleFailed })
+      notify({ title: strings.toggleFailed })
     } finally {
       setToggling(null)
     }
@@ -87,33 +76,12 @@ export function RecurringScreen({ me, group, onMeChanged, notify, onBack }: {
         onBack={() => setMode({ kind: 'list' })}
         onSaved={(payment, created) => done(created ? strings.recurringCreatedToast : strings.recurringSavedToast, payment)}
         onDeleted={(payment) => done(strings.recurringDeletedToast, payment)}
-        onLimit={showLimit}
       />
     )
   }
-  if (mode.kind === 'limit' && limit !== null) {
-    return (
-      <LimitScreen
-        header={strings.recurringTitle}
-        title={strings.recurringLimitTitle}
-        body={strings.recurringLimitBody(limit)}
-        meterLabel={strings.recurringLimitMeter}
-        used={activeCount}
-        limit={limit}
-        subscribeUrl={me.subscription.subscribeUrl}
-        backLabel={strings.backToRecurring}
-        onBack={() => setMode({ kind: 'list' })}
-      />
-    )
-  }
-
   return (
     <>
-      <ScreenHeader
-        title={strings.recurringTitle}
-        onBack={onBack}
-        action={limit !== null && recurring.state.status === 'ready' ? <span className={COUNTER_CHIP}>{strings.limitCounter(activeCount, limit)}</span> : undefined}
-      />
+      <ScreenHeader title={strings.recurringTitle} onBack={onBack} />
       {recurring.state.status === 'loading' && <SkeletonRows count={SKELETON_ROWS} />}
       {recurring.state.status === 'error' && <LoadError message={recurring.state.message} onRetry={recurring.reload} />}
       {recurring.state.status === 'ready' && (items.length === 0
@@ -155,7 +123,7 @@ export function RecurringScreen({ me, group, onMeChanged, notify, onBack }: {
         <Switch checked={me.recurringHeadsUp} label={strings.recurringHeadsUpLabel} onChange={toggleHeadsUp} />
       </div>
       <BottomBar>
-        <Button {...tourTarget('recurring-add')} onClick={() => setMode(atLimit ? { kind: 'limit' } : { kind: 'form', payment: null })}>{strings.addRecurring}</Button>
+        <Button {...tourTarget('recurring-add')} onClick={() => setMode({ kind: 'form', payment: null })}>{strings.addRecurring}</Button>
         <ScreenTour hint="RECURRING" />
       </BottomBar>
     </>

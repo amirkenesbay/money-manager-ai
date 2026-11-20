@@ -15,11 +15,10 @@ import { CAPTION, ERROR_TEXT } from '../ui/textStyles'
 
 export const MAX_GROUP_NAME_LENGTH = 50
 
-export function GroupForm({ defaultCurrency, onBack, onCreated, onLimit }: {
+export function GroupForm({ defaultCurrency, onBack, onCreated }: {
   defaultCurrency: Currency
   onBack: () => void
   onCreated: (group: Group) => void
-  onLimit: () => void
 }) {
   const [currency, setCurrency] = useState(defaultCurrency)
   const submit = useSubmit()
@@ -32,7 +31,6 @@ export function GroupForm({ defaultCurrency, onBack, onCreated, onLimit }: {
     if (trimmed === null) return
     const result = await submit.run(() => createGroup(trimmed, currency), strings.saveFailed)
     if (result.ok) onCreated(result.value)
-    else if (result.error.code === 'GROUP_LIMIT_REACHED') onLimit()
   }
 
   const nameError = name.missingError ?? (submit.error?.code === 'GROUP_DUPLICATE' ? submit.error.message : null)

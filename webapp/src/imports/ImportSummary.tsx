@@ -14,10 +14,9 @@ import { CARD, LINK_BUTTON } from '../ui/styles'
 import { AMOUNT, CAPTION, SECTION_TITLE, SHEET_TITLE } from '../ui/textStyles'
 import { ROW_TITLE } from '../ui/rowStyles'
 
-export function ImportSummary({ group, language, importLimit, preview, onBack, onColumns, onDone, onFailed }: {
+export function ImportSummary({ group, language, preview, onBack, onColumns, onDone, onFailed }: {
   group: Group
   language: string
-  importLimit: number | null
   preview: ImportPreview
   onBack: () => void
   onColumns: () => void
@@ -73,7 +72,6 @@ export function ImportSummary({ group, language, importLimit, preview, onBack, o
           </ul>
         </>
       )}
-      {preview.importsLeft !== null && importLimit !== null && <p className={cn(CAPTION, 'text-center')}>{strings.importLeft(preview.importsLeft, importLimit)}</p>}
       <BottomBar>
         <Button disabled={count === 0 || saving} onClick={save}>{saving ? strings.saving : count === 0 ? strings.importNothing : strings.importGo(count)}</Button>
       </BottomBar>

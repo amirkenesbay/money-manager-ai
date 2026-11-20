@@ -6,7 +6,6 @@ import { strings } from '../strings'
 import { BottomBar } from '../ui/BottomBar'
 import { Button } from '../ui/Button'
 import { ChevronRightIcon, UserIcon, UsersIcon } from '../ui/icons'
-import { LimitScreen } from '../ui/LimitScreen'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import type { Notify } from '../ui/useToast'
 import { GroupDetail } from './GroupDetail'
@@ -14,9 +13,9 @@ import { GroupForm } from './GroupForm'
 import { groupMeta } from './groupMeta'
 import { cn } from '../ui/cn'
 import { BADGE, CAPTION } from '../ui/textStyles'
-import { COUNTER_CHIP, ICON_CIRCLE, ROWS, ROW_BUTTON, ROW_MAIN, ROW_TITLE } from '../ui/rowStyles'
+import { ICON_CIRCLE, ROWS, ROW_BUTTON, ROW_MAIN, ROW_TITLE } from '../ui/rowStyles'
 
-type Mode = { kind: 'list' } | { kind: 'create' } | { kind: 'detail'; groupId: string } | { kind: 'limit' }
+type Mode = { kind: 'list' } | { kind: 'create' } | { kind: 'detail'; groupId: string }
 
 export interface GroupActions {
   created: (group: Group) => void
@@ -33,10 +32,6 @@ export function GroupsScreen({ me, groups, actions, notify, onBack }: {
   onBack: () => void
 }) {
   const [mode, setMode] = useState<Mode>({ kind: 'list' })
-  const { subscription } = me
-  const limit = subscription.limits.ownedSharedGroups
-  const ownedShared = groups.filter((group) => group.type === 'SHARED' && group.isOwner).length
-  const atLimit = limit !== null && ownedShared >= limit
   const toList = () => setMode({ kind: 'list' })
   const selected = mode.kind === 'detail' ? groups.find((group) => group.id === mode.groupId) : undefined
 
@@ -50,22 +45,6 @@ export function GroupsScreen({ me, groups, actions, notify, onBack }: {
           notify({ title: strings.groupCreatedToast(group.name) })
           setMode({ kind: 'detail', groupId: group.id })
         }}
-        onLimit={() => setMode({ kind: 'limit' })}
-      />
-    )
-  }
-  if (mode.kind === 'limit' && limit !== null) {
-    return (
-      <LimitScreen
-        header={strings.groupsTitle}
-        title={strings.groupLimitTitle}
-        body={strings.groupLimitBody(limit)}
-        meterLabel={strings.groupLimitMeter}
-        used={ownedShared}
-        limit={limit}
-        subscribeUrl={subscription.subscribeUrl}
-        backLabel={strings.backToGroups}
-        onBack={toList}
       />
     )
   }
@@ -92,11 +71,7 @@ export function GroupsScreen({ me, groups, actions, notify, onBack }: {
 
   return (
     <>
-      <ScreenHeader
-        title={strings.groupsTitle}
-        onBack={onBack}
-        action={limit !== null ? <span className={COUNTER_CHIP}>{strings.groupsFreeCounter(ownedShared, limit)}</span> : undefined}
-      />
+      <ScreenHeader title={strings.groupsTitle} onBack={onBack} />
       <ScreenTour hint="GROUPS" />
       <ul className={ROWS} {...tourTarget('groups-list')}>
         {groups.map((group) => (
@@ -115,7 +90,7 @@ export function GroupsScreen({ me, groups, actions, notify, onBack }: {
       </ul>
       {!groups.some((group) => group.type === 'SHARED') && <p className={CAPTION}>{strings.noSharedGroupsHint}</p>}
       <BottomBar>
-        <Button {...tourTarget('groups-create')} onClick={() => setMode(atLimit ? { kind: 'limit' } : { kind: 'create' })}>{strings.createGroup}</Button>
+        <Button {...tourTarget('groups-create')} onClick={() => setMode({ kind: 'create' })}>{strings.createGroup}</Button>
       </BottomBar>
     </>
   )
