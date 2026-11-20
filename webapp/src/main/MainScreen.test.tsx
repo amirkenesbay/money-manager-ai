@@ -9,12 +9,12 @@ import { balance, category, FAMILY_GROUP_ID, group, me, operation, operationsPag
 import { MainScreen } from './MainScreen'
 import { fetchCategories } from '../categories/categoriesApi'
 import { fetchBalance, fetchMonthSummary, fetchRecentOperations } from '../dashboard/dashboardApi'
-import { activateGroup, createGroup, fetchGroups, fetchInvite, fetchMembers } from '../groups/groupsApi'
+import { activateGroup, createGroup, fetchBans, fetchGroups, fetchInvite, fetchMembers } from '../groups/groupsApi'
 import { fetchReminders } from '../reminders/remindersApi'
 import { createOperation, deleteOperation, fetchOperations } from '../operations/operationsApi'
 import { markHintSeen } from '../me/meApi'
 
-vi.mock('../groups/groupsApi', () => ({ fetchGroups: vi.fn(), activateGroup: vi.fn(), createGroup: vi.fn(), fetchMembers: vi.fn(), fetchInvite: vi.fn() }))
+vi.mock('../groups/groupsApi', () => ({ fetchGroups: vi.fn(), activateGroup: vi.fn(), createGroup: vi.fn(), fetchMembers: vi.fn(), fetchBans: vi.fn(() => Promise.resolve([])), fetchInvite: vi.fn() }))
 vi.mock('../reminders/remindersApi', () => ({ fetchReminders: vi.fn() }))
 vi.mock('../me/meApi', async (importOriginal) => ({ ...await importOriginal<object>(), markHintSeen: vi.fn() }))
 vi.mock('../categories/categoriesApi', () => ({ fetchCategories: vi.fn() }))
@@ -63,6 +63,7 @@ describe('MainScreen dashboard', () => {
     vi.mocked(fetchMembers).mockResolvedValue([])
   })
 
+    vi.mocked(fetchBans).mockResolvedValue([])
   it('shows the month spending, the income left and the balance', async () => {
     renderDashboard()
 
@@ -278,6 +279,7 @@ describe('MainScreen dashboard', () => {
     expect(await screen.findByText(strings.remindersOn(1))).toBeInTheDocument()
     expect(screen.getByText(strings.tierFree)).toBeInTheDocument()
 
+    vi.mocked(fetchBans).mockResolvedValue([])
     await userEvent.click(screen.getByRole('button', { name: strings.premiumButton }))
 
     expect(await screen.findByRole('button', { name: strings.subscribePremium })).toBeInTheDocument()

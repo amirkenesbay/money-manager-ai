@@ -5,7 +5,7 @@ import { ApiRequestError } from '../api/client'
 import type { Group } from '../api/types'
 import { strings } from '../strings'
 import { FAMILY_GROUP_ID, group, me } from '../test/fixtures'
-import { createGroup, deleteGroup, fetchInvite, fetchMembers } from './groupsApi'
+import { createGroup, deleteGroup, fetchBans, fetchInvite, fetchMembers, leaveGroup, removeMember } from './groupsApi'
 import { type GroupActions, GroupsScreen } from './GroupsScreen'
 import { confirmBySlide } from '../test/slide'
 
@@ -14,6 +14,9 @@ vi.mock('./groupsApi', () => ({
   updateGroup: vi.fn(),
   deleteGroup: vi.fn(),
   fetchMembers: vi.fn(),
+  fetchBans: vi.fn(() => Promise.resolve([])),
+  removeMember: vi.fn(),
+  leaveGroup: vi.fn(),
   fetchInvite: vi.fn(),
 }))
 vi.mock('../telegram/telegramEnv', () => ({ openExternalLink: vi.fn(), rawInitData: () => undefined }))
@@ -33,6 +36,7 @@ describe('GroupsScreen', () => {
       { userId: 42, name: 'Амир', isOwner: false },
     ])
     vi.mocked(fetchInvite).mockResolvedValue({ inviteToken: 'ABC', url: INVITE_URL })
+    vi.mocked(fetchBans).mockResolvedValue([])
   })
 
   it('lists groups with the active mark and the shared counter', () => {
@@ -107,6 +111,39 @@ describe('GroupsScreen', () => {
 
     expect(deleteGroup).toHaveBeenCalledWith(FAMILY_GROUP_ID)
     expect(actions.deleted).toHaveBeenCalledWith(owned)
+  })
+
+  it('lets the owner remove a member and close the invite link for them', async () => {
+    const user = userEvent.setup()
+    vi.mocked(fetchMembers).mockResolvedValue([
+      { userId: 42, name: 'Амир', isOwner: true },
+      { userId: 7, name: 'Айгерим', isOwner: false },
+    ])
+    vi.mocked(removeMember).mockResolvedValue(undefined)
+    renderScreen([personal, { ...family, isOwner: true }])
+
+    await user.click(screen.getByRole('button', { name: /Семья/ }))
+    await user.click(await screen.findByRole('button', { name: `Айгерим, ${strings.removeMember}` }))
+    await user.click(screen.getByRole('switch', { name: strings.banMember }))
+    await confirmBySlide(screen.getByRole('dialog'), strings.removeMember)
+
+    expect(removeMember).toHaveBeenCalledWith(FAMILY_GROUP_ID, 7, true)
+    expect(notify).toHaveBeenCalledWith({ title: strings.memberBannedToast, detail: 'Айгерим' })
+    expect(screen.queryByRole('button', { name: `Амир, ${strings.removeMember}` })).not.toBeInTheDocument()
+  })
+
+  it('lets a member leave a shared group', async () => {
+    const user = userEvent.setup()
+    vi.mocked(leaveGroup).mockResolvedValue(undefined)
+    renderScreen()
+
+    await user.click(screen.getByRole('button', { name: /Семья/ }))
+    expect(screen.queryByRole('button', { name: /Айгерим/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: strings.leaveGroup }))
+    await confirmBySlide(screen.getByRole('dialog'), strings.leaveGroup)
+
+    expect(leaveGroup).toHaveBeenCalledWith(FAMILY_GROUP_ID)
+    expect(actions.deleted).toHaveBeenCalledWith(family)
   })
 
   it('never offers to delete the personal group', async () => {

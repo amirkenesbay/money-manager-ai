@@ -10,7 +10,7 @@ import { Moment } from '../three/Moment'
 import { MAX_GROUP_BALLS } from '../three/moments'
 import { Button } from '../ui/Button'
 import { ConfirmSheet } from '../ui/ConfirmSheet'
-import { BellIcon, CoinIcon, CopyIcon, EditIcon, SendIcon, TrashIcon } from '../ui/icons'
+import { BellIcon, CoinIcon, CopyIcon, EditIcon, LogOutIcon, SendIcon, TrashIcon } from '../ui/icons'
 import { LoadError } from '../ui/LoadError'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { SettingsRow } from '../ui/SettingsRow'
@@ -19,19 +19,20 @@ import type { Notify } from '../ui/useToast'
 import { currencyBadge } from './currencies'
 import { CurrencySheet, type UndoAction } from './CurrencySheet'
 import { groupMeta } from './groupMeta'
-import { deleteGroup, fetchInvite } from './groupsApi'
+import { deleteGroup, fetchInvite, leaveGroup } from './groupsApi'
+import { BannedList, MemberList } from './GroupMembers'
 import { useMembers } from './useMembers'
 import { NoticesSheet } from './NoticesSheet'
 import { RenameSheet } from './RenameSheet'
 import { SplitSwitch } from './SplitSwitch'
-import { AVATAR, WELL } from '../ui/styles'
-import { BADGE, CAPTION, HINT, SECTION_TITLE } from '../ui/textStyles'
+import { WELL } from '../ui/styles'
+import { CAPTION, HINT, SECTION_TITLE } from '../ui/textStyles'
 import { cn } from '../ui/cn'
-import { ROW_TITLE, SETTINGS_LIST } from '../ui/rowStyles'
+import { SETTINGS_LIST } from '../ui/rowStyles'
 
 const MEMBER_SKELETON_ROWS = 2
 
-type SheetKind = 'rename' | 'currency' | 'delete' | 'notices'
+type SheetKind = 'rename' | 'currency' | 'delete' | 'notices' | 'leave'
 
 export function GroupDetail({ me, group, onBack, onActivate, onUpdated, onDeleted, notify }: {
   me: Me
@@ -72,9 +73,25 @@ export function GroupDetail({ me, group, onBack, onActivate, onUpdated, onDelete
           </ul>
         )
         : <p className={cn(CAPTION, 'text-center')}>{strings.ownerOnlyHint}</p>}
+      {shared && !group.isOwner && (
+        <ul className={SETTINGS_LIST}>
+          <li><SettingsRow icon={<LogOutIcon />} label={strings.leaveGroup} danger onClick={() => setSheet('leave')} /></li>
+        </ul>
+      )}
       {sheet === 'rename' && <RenameSheet group={group} onSaved={(next) => updated(next, strings.groupRenamedToast)} onClose={() => setSheet(null)} />}
       {sheet === 'notices' && <NoticesSheet group={group} onSaved={(next) => updated(next, strings.groupNoticesSavedToast)} onClose={() => setSheet(null)} />}
       {sheet === 'currency' && <CurrencySheet group={group} language={me.language} onSaved={(next, undo) => updated(next, strings.currencyChangedToast, undo)} onClose={() => setSheet(null)} />}
+      {sheet === 'leave' && (
+        <ConfirmSheet
+          title={strings.leaveGroupQuestion(group.name)}
+          confirmLabel={strings.leaveGroup}
+          onConfirm={() => leaveGroup(group.id)}
+          onDone={() => onDeleted(group)}
+          onClose={() => setSheet(null)}
+        >
+          <p className={HINT}>{strings.leaveGroupHint}</p>
+        </ConfirmSheet>
+      )}
       {sheet === 'delete' && (
         <ConfirmSheet
           title={strings.deleteGroupQuestion(group.name)}
@@ -95,6 +112,12 @@ function SharedGroupPanels({ me, group, notify }: { me: Me; group: Group; notify
   const loadInvite = useCallback((signal: AbortSignal) => fetchInvite(group.id, signal), [group.id])
   const members = useMembers(group.id)
   const invite = useAsync(loadInvite)
+  const [removals, setRemovals] = useState(0)
+
+  const removed = () => {
+    members.reload()
+    setRemovals((count) => count + 1)
+  }
 
   return (
     <>
@@ -103,18 +126,8 @@ function SharedGroupPanels({ me, group, notify }: { me: Me; group: Group; notify
         {members.state.status === 'loading' && <SkeletonRows count={MEMBER_SKELETON_ROWS} />}
         {members.state.status === 'error' && <LoadError message={members.state.message} onRetry={members.reload} />}
         {members.state.status === 'ready' && <MembersMoment members={members.state.data} userId={me.userId} />}
-        {members.state.status === 'ready' && (
-          <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
-            {members.state.data.map((member) => (
-              <li key={member.userId} className="flex items-center gap-2.5">
-                <span className={AVATAR} aria-hidden="true">{initialOf(member.name)}</span>
-                <span className={cn(ROW_TITLE, 'min-w-0 grow truncate')}>{member.name}</span>
-                {member.userId === me.userId && <span className={CAPTION}>{strings.youMark}</span>}
-                {member.isOwner && <span className={BADGE}>{strings.ownerMark}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
+        {members.state.status === 'ready' && <MemberList group={group} members={members.state.data} userId={me.userId} onRemoved={removed} notify={notify} />}
+        {group.isOwner && <BannedList key={removals} group={group} notify={notify} />}
       </section>
       <section className={cn(WELL, 'gap-3 p-[1.125rem]')} {...tourTarget('group-invite')}>
         <h2 className={SECTION_TITLE}>{strings.inviteTitle(group.name)}</h2>

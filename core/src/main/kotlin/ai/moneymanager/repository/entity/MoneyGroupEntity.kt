@@ -25,6 +25,7 @@ data class MoneyGroupEntity(
     val monthStartDay: Int = DEFAULT_MONTH_START_DAY,
     val splitExpenses: Boolean = false,
     val splitDefault: SplitDefault = SplitDefault.MINE,
+    val bannedIds: Set<Long> = emptySet(),
     val defaultCategoriesVersion: Int = CURRENT_DEFAULTS_VERSION,
     val auditInfo: AuditInfo = AuditInfo()
 )

@@ -55,6 +55,14 @@ class GroupNoticeFormatter(
 
     fun memberJoined(language: String?): String = t("group.notice.joined", language)
 
+    fun memberLeft(language: String?): String = t("group.notice.left", language)
+
+    fun memberRemoved(language: String?): String = t("group.notice.removed", language)
+
+    fun memberBanned(language: String?): String = t("group.notice.banned", language)
+
+    fun otherMemberRemoved(memberName: String, language: String?): String = t("group.notice.member_removed", language, escapeHtml(memberName))
+
     fun operations(changes: List<OperationChange>, currency: Currency, language: String?): String {
         val lines = changes.take(MAX_OPERATION_LINES).map { operationLine(it, currency, language) }
         val more = (changes.size - MAX_OPERATION_LINES).takeIf { it > 0 }?.let { t("group.notice.operation.more", language, it) }

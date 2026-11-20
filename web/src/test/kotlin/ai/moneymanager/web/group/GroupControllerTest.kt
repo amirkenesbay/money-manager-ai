@@ -209,6 +209,44 @@ class GroupControllerTest {
     }
 
     @Test
+    fun `lets the owner remove or ban a member but never the owner`() {
+        mockMvc.perform(delete("/api/v1/groups/${ownedGroup.id}/members/$OTHER_OWNER_ID?ban=true").withTelegramAuth())
+            .andExpect(status().isNoContent)
+        verify(groupService).removeMember(TEST_USER_ID, ownedGroup.id!!, OTHER_OWNER_ID, true)
+
+        mockMvc.perform(delete("/api/v1/groups/${ownedGroup.id}/members/$TEST_USER_ID").withTelegramAuth())
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.message").value("Владельца нельзя удалить из группы."))
+        mockMvc.perform(delete("/api/v1/groups/${familyGroup.id}/members/$OTHER_OWNER_ID").withTelegramAuth())
+            .andExpect(status().isForbidden)
+    }
+
+    @Test
+    fun `lets a member leave but asks the owner to delete the group`() {
+        mockMvc.perform(post("/api/v1/groups/${familyGroup.id}/leave").withTelegramAuth())
+            .andExpect(status().isNoContent)
+        verify(groupService).leaveGroup(TEST_USER_ID, familyGroup.id!!)
+
+        mockMvc.perform(post("/api/v1/groups/${ownedGroup.id}/leave").withTelegramAuth())
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.message").value("Владелец не может выйти — можно только удалить группу."))
+    }
+
+    @Test
+    fun `shows banned people to the owner and lets them back`() {
+        val banned = ownedGroup.copy(memberIds = setOf(TEST_USER_ID), bannedIds = setOf(OTHER_OWNER_ID))
+        `when`(groupService.getGroup(ownedGroup.id!!)).thenReturn(banned)
+        `when`(userInfoService.displayNames(setOf(OTHER_OWNER_ID))).thenReturn(mapOf(OTHER_OWNER_ID to OTHER_OWNER_NAME))
+
+        mockMvc.perform(get("/api/v1/groups/${ownedGroup.id}/bans").withTelegramAuth())
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$[0].name").value(OTHER_OWNER_NAME))
+        mockMvc.perform(delete("/api/v1/groups/${ownedGroup.id}/bans/$OTHER_OWNER_ID").withTelegramAuth())
+            .andExpect(status().isNoContent)
+        verify(groupService).unbanMember(ownedGroup.id!!, OTHER_OWNER_ID)
+    }
+
+    @Test
     fun `shares an invite link only for shared groups`() {
         mockMvc.perform(get("/api/v1/groups/${familyGroup.id}/invite").withTelegramAuth())
             .andExpect(status().isOk)

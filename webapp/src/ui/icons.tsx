@@ -64,6 +64,7 @@ export const CopyIcon = () => <Icon size={16}><rect x="9" y="9" width="11" heigh
 export const SendIcon = () => <Icon size={16}><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z" /></Icon>
 
 export const TrashIcon = () => <Icon size={16}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></Icon>
+export const LogOutIcon = () => <Icon size={16}><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M14 17l5-5-5-5M19 12H8" /></Icon>
 
 export const EditIcon = () => <Icon size={16}><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" /></Icon>
 

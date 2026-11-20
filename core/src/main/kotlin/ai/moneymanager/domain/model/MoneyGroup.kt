@@ -17,6 +17,7 @@ data class MoneyGroup(
     val monthStartDay: Int = DEFAULT_MONTH_START_DAY,
     val splitExpenses: Boolean = false,
     val splitDefault: SplitDefault = SplitDefault.MINE,
+    val bannedIds: Set<Long> = emptySet(),
 ) {
     val splitsExpenses: Boolean
         get() = splitExpenses && type == GroupType.SHARED

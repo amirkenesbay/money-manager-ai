@@ -20,6 +20,18 @@ export const deleteGroup = (groupId: string): Promise<void> =>
 export const fetchMembers = (groupId: string, signal?: AbortSignal): Promise<Member[]> =>
   apiRequest<Member[]>(`${groupPath(groupId)}/members`, {}, signal)
 
+export const removeMember = (groupId: string, userId: number, ban: boolean): Promise<void> =>
+  apiRequest<void>(`${groupPath(groupId)}/members/${userId}?ban=${ban}`, { method: 'DELETE' })
+
+export const fetchBans = (groupId: string, signal?: AbortSignal): Promise<Member[]> =>
+  apiRequest<Member[]>(`${groupPath(groupId)}/bans`, {}, signal)
+
+export const unbanMember = (groupId: string, userId: number): Promise<void> =>
+  apiRequest<void>(`${groupPath(groupId)}/bans/${userId}`, { method: 'DELETE' })
+
+export const leaveGroup = (groupId: string): Promise<void> =>
+  apiRequest<void>(`${groupPath(groupId)}/leave`, { method: 'POST' })
+
 export const fetchInvite = (groupId: string, signal?: AbortSignal): Promise<Invite> =>
   apiRequest<Invite>(`${groupPath(groupId)}/invite`, {}, signal)
 

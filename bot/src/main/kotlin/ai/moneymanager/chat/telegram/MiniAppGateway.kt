@@ -28,6 +28,7 @@ private const val OPEN_BUTTON_KEY = "mini_app.button.open"
 private const val INTRO_KEY = "mini_app.intro"
 private const val HINT_KEY = "mini_app.hint"
 private const val JOINED_KEY = "mini_app.joined"
+private const val BANNED_KEY = "mini_app.banned"
 
 @Service
 class MiniAppGateway(
@@ -67,6 +68,10 @@ class MiniAppGateway(
 
     fun sendJoined(chatId: Long, telegramUserId: Long, groupName: String) {
         replyWithOpenButton(chatId, telegramUserId) { language -> localizationService.t(JOINED_KEY, language, groupName) }
+    }
+
+    fun sendBanned(chatId: Long, telegramUserId: Long, groupName: String) {
+        replyWithOpenButton(chatId, telegramUserId) { language -> localizationService.t(BANNED_KEY, language, groupName) }
     }
 
     @EventListener(ApplicationReadyEvent::class)

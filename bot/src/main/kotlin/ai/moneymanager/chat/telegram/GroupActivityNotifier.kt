@@ -13,6 +13,8 @@ import ai.moneymanager.domain.event.CategoryUpdated
 import ai.moneymanager.domain.event.GroupDeleted
 import ai.moneymanager.domain.event.GroupSettingChanged
 import ai.moneymanager.domain.event.MemberJoined
+import ai.moneymanager.domain.event.MemberLeft
+import ai.moneymanager.domain.event.MemberRemoved
 import ai.moneymanager.domain.event.OperationChanged
 import ai.moneymanager.domain.event.OperationsChanged
 import ai.moneymanager.domain.model.BudgetThreshold
@@ -104,6 +106,26 @@ class GroupActivityNotifier(
     fun onMemberJoined(event: MemberJoined) {
         notifyOthers(event.groupId, event.memberId, NoticeTopic.MEMBERS, GROUPS_BUTTON) { _, language ->
             noticeFormatter.memberJoined(language)
+        }
+    }
+
+    @EventListener
+    fun onMemberRemoved(event: MemberRemoved) {
+        val actorName = actorName(event.actorId)
+        userInfoService.getUserInfoByTelegramId(event.memberId)?.let { member ->
+            val body = if (event.banned) noticeFormatter.memberBanned(member.language) else noticeFormatter.memberRemoved(member.language)
+            send(member, event.groupId, noticeFormatter.notice(NoticeTopic.MEMBERS, event.groupName, actorName, body, member.language), null)
+        }
+        val removedName = actorName(event.memberId)
+        notifyOthers(event.groupId, event.actorId, NoticeTopic.MEMBERS, GROUPS_BUTTON) { _, language ->
+            noticeFormatter.otherMemberRemoved(removedName, language)
+        }
+    }
+
+    @EventListener
+    fun onMemberLeft(event: MemberLeft) {
+        notifyOthers(event.groupId, event.memberId, NoticeTopic.MEMBERS, GROUPS_BUTTON) { _, language ->
+            noticeFormatter.memberLeft(language)
         }
     }
 

@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
@@ -37,6 +38,8 @@ private const val PERSONAL_GROUP_INVITE_KEY = "${API_ERROR_KEY_PREFIX}personal_g
 private const val NEGATIVE_BALANCE_KEY = "${API_ERROR_KEY_PREFIX}negative_balance"
 private const val MONTH_START_DAY_KEY = "${API_ERROR_KEY_PREFIX}month_start_day"
 private const val CURRENCY_RATE_UNAVAILABLE_KEY = "${API_ERROR_KEY_PREFIX}currency_rate_unavailable"
+private const val OWNER_NOT_REMOVABLE_KEY = "${API_ERROR_KEY_PREFIX}owner_not_removable"
+private const val OWNER_CANNOT_LEAVE_KEY = "${API_ERROR_KEY_PREFIX}owner_cannot_leave"
 
 @RestController
 @RequestMapping("$API_V1_PREFIX/groups")
@@ -113,10 +116,42 @@ class GroupController(
     @GetMapping("/{groupId}/members")
     fun members(user: UserInfo, @PathVariable groupId: ObjectId): List<MemberResponse> {
         val group = groupAccessGuard.requireMember(user, groupId)
-        val names = userInfoService.displayNames(group.memberIds)
-        return group.memberIds
-            .sortedByDescending { it == group.ownerId }
-            .map { memberId -> MemberResponse(memberId, names.getValue(memberId), memberId == group.ownerId) }
+        return memberResponses(group, group.memberIds.sortedByDescending { it == group.ownerId })
+    }
+
+    @DeleteMapping("/{groupId}/members/{memberId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun removeMember(user: UserInfo, @PathVariable groupId: ObjectId, @PathVariable memberId: Long, @RequestParam(defaultValue = "false") ban: Boolean) {
+        val group = groupAccessGuard.requireOwner(user, groupId)
+        if (memberId == group.ownerId) throw badRequest(OWNER_NOT_REMOVABLE_KEY)
+        groupService.removeMember(group.ownerId, groupId, memberId, ban)
+    }
+
+    @GetMapping("/{groupId}/bans")
+    fun bans(user: UserInfo, @PathVariable groupId: ObjectId): List<MemberResponse> {
+        val group = groupAccessGuard.requireOwner(user, groupId)
+        return memberResponses(group, group.bannedIds.toList())
+    }
+
+    @DeleteMapping("/{groupId}/bans/{memberId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun unban(user: UserInfo, @PathVariable groupId: ObjectId, @PathVariable memberId: Long) {
+        groupAccessGuard.requireOwner(user, groupId)
+        groupService.unbanMember(groupId, memberId)
+    }
+
+    @PostMapping("/{groupId}/leave")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun leave(user: UserInfo, @PathVariable groupId: ObjectId) {
+        val group = groupAccessGuard.requireMember(user, groupId)
+        val userId = checkNotNull(user.telegramUserId)
+        if (userId == group.ownerId) throw badRequest(OWNER_CANNOT_LEAVE_KEY)
+        groupService.leaveGroup(userId, groupId)
+    }
+
+    private fun memberResponses(group: MoneyGroup, memberIds: List<Long>): List<MemberResponse> {
+        val names = userInfoService.displayNames(memberIds.toSet())
+        return memberIds.map { memberId -> MemberResponse(memberId, names.getValue(memberId), memberId == group.ownerId) }
     }
 
     @GetMapping("/{groupId}/invite")

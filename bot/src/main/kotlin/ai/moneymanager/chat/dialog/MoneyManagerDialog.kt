@@ -178,7 +178,10 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.startMoneyMana
             val token = inviteTokenOf(messageText)
             if (token != null) {
                 context.pendingInviteToken = token
-                val group = groupService.getGroupByToken(token)
+                val foundGroup = groupService.getGroupByToken(token)
+                val bannedFrom = foundGroup?.takeIf { user.id in it.bannedIds }
+                if (bannedFrom != null && miniAppGateway.enabled) miniAppGateway.sendBanned(chat.id, user.id, bannedFrom.name)
+                val group = foundGroup.takeIf { bannedFrom == null }
                 context.pendingGroup = group
 
                 if (group != null) {

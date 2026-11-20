@@ -4,6 +4,8 @@ import ai.moneymanager.domain.event.GroupDeleted
 import ai.moneymanager.domain.event.GroupSettingChange
 import ai.moneymanager.domain.event.GroupSettingChanged
 import ai.moneymanager.domain.event.MemberJoined
+import ai.moneymanager.domain.event.MemberLeft
+import ai.moneymanager.domain.event.MemberRemoved
 import org.springframework.context.ApplicationEventPublisher
 import ai.moneymanager.domain.model.Currency
 import ai.moneymanager.domain.model.CurrencyUpdateResult
@@ -69,6 +71,7 @@ class GroupService(
 
     fun joinGroup(userId: Long, inviteToken: String): MoneyGroup? {
         val groupEntity = groupRepository.findByInviteToken(inviteToken) ?: return null
+        if (userId in groupEntity.bannedIds) return null
 
         if (groupEntity.memberIds.contains(userId)) {
             return mapToModel(groupEntity)
@@ -190,21 +193,52 @@ class GroupService(
         groupRepository.delete(groupEntity)
         eventPublisher.publishEvent(GroupDeleted(groupId, userId, groupEntity.name, groupEntity.memberIds))
 
-        groupEntity.memberIds.forEach { memberId ->
-            updateUserGroupInfo(memberId) { entity ->
-                val updatedGroupIds = entity.groupIds - groupId
-                entity.copy(
-                    groupIds = updatedGroupIds,
-                    activeGroupId = if (entity.activeGroupId == groupId) {
-                        updatedGroupIds.firstOrNull()
-                    } else {
-                        entity.activeGroupId
-                    }
-                )
-            }
-        }
+        groupEntity.memberIds.forEach { memberId -> detachUser(memberId, groupId) }
 
         return true
+    }
+
+    fun removeMember(actorId: Long, groupId: ObjectId, memberId: Long, ban: Boolean): MoneyGroup? {
+        val groupEntity = groupRepository.findById(groupId).orElse(null) ?: return null
+        require(groupEntity.ownerId == actorId) { "Only the owner removes members" }
+        require(memberId != groupEntity.ownerId) { "The owner cannot be removed" }
+        if (memberId !in groupEntity.memberIds && !ban) return mapToModel(groupEntity)
+
+        val saved = groupRepository.save(
+            groupEntity.copy(
+                memberIds = groupEntity.memberIds - memberId,
+                bannedIds = if (ban) groupEntity.bannedIds + memberId else groupEntity.bannedIds,
+            )
+        )
+        detachUser(memberId, groupId)
+        eventPublisher.publishEvent(MemberRemoved(groupId, actorId, memberId, groupEntity.name, ban))
+        return mapToModel(saved)
+    }
+
+    fun unbanMember(groupId: ObjectId, memberId: Long): MoneyGroup? {
+        val groupEntity = groupRepository.findById(groupId).orElse(null) ?: return null
+        return mapToModel(groupRepository.save(groupEntity.copy(bannedIds = groupEntity.bannedIds - memberId)))
+    }
+
+    fun leaveGroup(userId: Long, groupId: ObjectId): Boolean {
+        val groupEntity = groupRepository.findById(groupId).orElse(null) ?: return false
+        require(userId != groupEntity.ownerId) { "The owner deletes the group instead of leaving" }
+        if (userId !in groupEntity.memberIds) return false
+
+        groupRepository.save(groupEntity.copy(memberIds = groupEntity.memberIds - userId))
+        detachUser(userId, groupId)
+        eventPublisher.publishEvent(MemberLeft(groupId, userId))
+        return true
+    }
+
+    private fun detachUser(userId: Long, groupId: ObjectId) {
+        updateUserGroupInfo(userId) { entity ->
+            val updatedGroupIds = entity.groupIds - groupId
+            entity.copy(
+                groupIds = updatedGroupIds,
+                activeGroupId = if (entity.activeGroupId == groupId) updatedGroupIds.firstOrNull() else entity.activeGroupId,
+            )
+        }
     }
 
     private fun seedDefaultCategories(group: MoneyGroup, language: String) {
@@ -279,6 +313,7 @@ class GroupService(
             monthStartDay = entity.monthStartDay,
             splitExpenses = entity.splitExpenses,
             splitDefault = entity.splitDefault,
+            bannedIds = entity.bannedIds,
         )
     }
 

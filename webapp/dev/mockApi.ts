@@ -17,7 +17,7 @@ const NO_CONTENT_STATUS = 204
 const QUESTION_SCENARIO = 'question'
 const CATEGORY_ORDER = 'order'
 const UNKNOWN_QUESTION = /погод|weather|ауа райы/i
-const GROUP_ROUTE = /^\/groups\/([0-9a-f]{24})(?:\/(balance|summary|operations|activate|categories|category-rules|notices|tags|recurring|export|budgets|members|invite|accounts|initial-balance|voice|ask|debts|loans|imports|reports\/[a-z]+))?(?:\/([^/]+))?(?:\/(limit|repayments|columns|account|reconcile))?(?:\/([^/]+))?$/
+const GROUP_ROUTE = /^\/groups\/([0-9a-f]{24})(?:\/(balance|summary|operations|activate|categories|category-rules|notices|tags|recurring|export|budgets|members|bans|leave|invite|accounts|initial-balance|voice|ask|debts|loans|imports|reports\/[a-z]+))?(?:\/([^/]+))?(?:\/(limit|repayments|columns|account|reconcile))?(?:\/([^/]+))?$/
 const REMINDER_ROUTE = /^\/notifications(?:\/([^/]+))?$/
 const GROUP_ID_PREFIX = '6650a1b2c3d4e5f6a7b8'
 const GROUP_ID_DIGITS = 4
@@ -508,6 +508,31 @@ const MEMBERS: Member[] = [
   { userId: 8, name: 'Данияр', isOwner: false },
 ]
 
+const removedMembers = new Map<string, Set<number>>()
+const bannedMembers = new Map<string, Set<number>>()
+
+const idsIn = (store: Map<string, Set<number>>, groupId: string): Set<number> => {
+  if (!store.has(groupId)) store.set(groupId, new Set())
+  return store.get(groupId) as Set<number>
+}
+
+function membersOf(groupId: string): Member[] {
+  const members = groupOf(groupId).isOwner ? MEMBERS.map((member) => ({ ...member, isOwner: member.userId === 1 })) : MEMBERS
+  return members.filter((member) => !idsIn(removedMembers, groupId).has(member.userId))
+}
+
+function membershipRoute(groupId: string, resource: string, method: string, itemId: string | undefined, query: URLSearchParams): MockResponse {
+  const userId = Number(itemId)
+  if (resource === 'leave') return mutateGroup(groupId, 'DELETE', '')
+  if (resource === 'bans' && method === 'DELETE') idsIn(bannedMembers, groupId).delete(userId)
+  if (resource === 'members' && method === 'DELETE') {
+    idsIn(removedMembers, groupId).add(userId)
+    if (query.get('ban') === 'true') idsIn(bannedMembers, groupId).add(userId)
+  }
+  if (method === 'DELETE') return { status: NO_CONTENT_STATUS, body: null }
+  return ok(MEMBERS.filter((member) => idsIn(bannedMembers, groupId).has(member.userId)).map((member) => ({ ...member, isOwner: false })))
+}
+
 let createdGroups = 0
 
 let debts: Omit<Debts, 'owedToMe' | 'iOwe' | 'loans'> = {
@@ -703,6 +728,7 @@ function groupRoute(path: string, query: URLSearchParams, scenario: string, meth
   if (resource === 'debts') return debtsRoute(groupId, method, itemId, subId, body)
   if (resource === 'loans') return loansRoute(groupId, method, itemId, action, subId, body)
   if (resource === 'imports') return importsRoute(method, itemId, action, body, scenario)
+  if (resource === 'leave' || resource === 'bans' || (resource === 'members' && method === 'DELETE')) return membershipRoute(groupId, resource, method, itemId, query)
   if (resource === 'tags') return ok(['отпуск', 'ремонт', 'подарки'])
   if (resource === 'notices') return ok(replaceGroup(groupId, { noticeLevel: (JSON.parse(body) as { level: GroupNoticeLevel }).level }))
   if (resource === 'voice' && itemId === 'amount') return ok({ amount: '475000' }, VOICE_DELAY_MS)
@@ -724,7 +750,7 @@ function groupRoute(path: string, query: URLSearchParams, scenario: string, meth
     case 'categories':
       return ok(categoriesOf(groupId))
     case 'members':
-      return ok(groupOf(groupId).isOwner ? MEMBERS.map((member) => ({ ...member, isOwner: member.userId === 1 })) : MEMBERS)
+      return ok(membersOf(groupId))
     case 'invite':
       return ok({ inviteToken: `K7Q2${groupId.slice(-5)}`, url: `${BOT_LINK}K7Q2${groupId.slice(-5)}` })
     case 'voice':
