@@ -224,7 +224,7 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
               onOpenOperations={() => switchTab('operations')}
               onOpenBudgets={() => navigation.openSection('categories')}
               onOpenDebts={() => navigation.openSection('debts')}
-              onAddIncome={() => navigation.addOperation('INCOME')}
+              onOpenReports={() => switchTab('reports')}
               onSelectOperation={navigation.selectOperation}
               onAsk={navigation.ask}
               onEditBalance={() => setBalanceOpen(true)}

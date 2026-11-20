@@ -14,7 +14,7 @@ import { ChevronDownIcon, EyeIcon, EyeOffIcon, RefreshIcon } from '../ui/icons'
 import { GlassIcon } from '../ui/GlassIcon'
 import { LoadError } from '../ui/LoadError'
 import { HomeSkeleton } from '../ui/Skeleton'
-import { HomeHero } from './HomeHero'
+import { MonthPulse } from './MonthPulse'
 import { HomeScreenOffer } from './HomeScreenOffer'
 import { HomeBudgets, HomeDebt, HomeRecent, OperationRowBody } from './HomeSections'
 import { type BankDrop, type HomeDrag } from './homeDrag'
@@ -36,7 +36,7 @@ const ASK_HINT_OPERATIONS = 5
 const HOLD_RELEASE_PX = 8
 const OVERLAY_MODIFIERS = [restrictToWindowEdges]
 
-export function Dashboard({ groups, groupId, language, switchError, onSwitchGroup, onOpenOperations, onOpenBudgets, onOpenDebts, onAddIncome, onSelectOperation, onAsk, onEditBalance, onOpenAccounts, onTransfer, onMoveOperation, onPickAccount, onOperationMenu, onDeleteOperation, refreshPulse = 0 }: {
+export function Dashboard({ groups, groupId, language, switchError, onSwitchGroup, onOpenOperations, onOpenBudgets, onOpenDebts, onOpenReports, onSelectOperation, onAsk, onEditBalance, onOpenAccounts, onTransfer, onMoveOperation, onPickAccount, onOperationMenu, onDeleteOperation, refreshPulse = 0 }: {
   groups: Group[]
   groupId: string
   language: string
@@ -45,7 +45,7 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
   onOpenOperations: () => void
   onOpenBudgets: () => void
   onOpenDebts: () => void
-  onAddIncome: () => void
+  onOpenReports: () => void
   onSelectOperation: (operation: Operation) => void
   onAsk: (question: string) => void
   onEditBalance: () => void
@@ -148,7 +148,7 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
             <AccountCarousel banks={banks} total={Number(overview.total)} active={activeSlide} currency={ready.balance.currency} language={language}
               onSelect={setActiveSlide} onOpen={(index) => onOpenAccounts(index === 0 ? null : banks[index - 1]?.name ?? null)} />
           )}
-          <HomeHero key={activeBank?.name ?? ''} summary={view?.summary ?? ready.summary} language={language} onAddIncome={onAddIncome} />
+          <MonthPulse summary={view?.summary ?? ready.summary} language={language} onOpen={onOpenReports} />
           <HomeDebt groupId={groupId} currency={ready.balance.currency} language={language} onOpen={onOpenDebts} />
           <HomeScreenOffer />
           {ready.summary.operationCount >= ASK_HINT_OPERATIONS && <ScreenTour hint="ASK" />}

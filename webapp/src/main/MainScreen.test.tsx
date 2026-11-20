@@ -41,6 +41,8 @@ const familyGroup = group({ id: FAMILY_GROUP_ID, name: 'Семья', type: 'SHAR
 const visible = (elements: HTMLElement[]) => elements.filter((element) => !element.closest('[hidden]'))
 const renderDashboard = () => render(<MainScreen me={me()} activeGroupId={PERSONAL_GROUP_ID} onMeChanged={vi.fn()} />)
 
+const MONTH_NAME = new Date(2026, 9, 31).toLocaleDateString(LANGUAGE, { month: 'long' })
+
 describe('MainScreen dashboard', () => {
   beforeAll(() => {
     Element.prototype.scrollTo = vi.fn()
@@ -61,17 +63,15 @@ describe('MainScreen dashboard', () => {
     vi.mocked(fetchCategories).mockResolvedValue([])
     vi.mocked(fetchReminders).mockResolvedValue([])
     vi.mocked(fetchMembers).mockResolvedValue([])
+    vi.mocked(fetchBans).mockResolvedValue([])
   })
 
-    vi.mocked(fetchBans).mockResolvedValue([])
-  it('shows the month spending, the income left and the balance', async () => {
+  it('shows how much of the month income is spent and the balance', async () => {
     renderDashboard()
 
-    const month = within(await screen.findByRole('group', { name: strings.homeSlideNames[1] }))
+    const pulse = await screen.findByRole('button', { name: new RegExp(strings.homeSpent) })
 
-    expect(month.getByText(asRendered(formatMoney('15000', 'KZT', LANGUAGE)))).toBeInTheDocument()
-    expect(month.getByText(asRendered(formatMoney('300000', 'KZT', LANGUAGE)))).toBeInTheDocument()
-    expect(month.getByText(asRendered(formatMoney('285000', 'KZT', LANGUAGE)))).toBeInTheDocument()
+    expect(within(pulse).getByText(asRendered(strings.homeOfIncome(formatMoney('300000', 'KZT', LANGUAGE), MONTH_NAME)))).toBeInTheDocument()
     expect(screen.getByText(asRendered(formatMoney('169999.5', 'KZT', LANGUAGE)))).toBeInTheDocument()
   })
 
@@ -96,28 +96,16 @@ describe('MainScreen dashboard', () => {
 
     renderDashboard()
 
-    expect(await screen.findByText(strings.homeNoIncome)).toBeInTheDocument()
-    expect(screen.getByText(strings.homeSafeEmpty)).toBeInTheDocument()
+    expect(await screen.findByText(strings.homeForMonth(MONTH_NAME))).toBeInTheDocument()
     expect(screen.getByText(strings.recentOperationsEmpty)).toBeInTheDocument()
   })
 
-  it('opens an income form from the daily allowance when there is no income yet', async () => {
-    vi.mocked(fetchMonthSummary).mockResolvedValue(summary({ income: '0', net: '-15000' }))
+  it('opens reports from the month line', async () => {
     renderDashboard()
 
-    await userEvent.click(await screen.findByRole('button', { name: strings.homeAddIncome }))
+    await userEvent.click(await screen.findByRole('button', { name: new RegExp(strings.homeSpent) }))
 
-    expect(await screen.findByRole('radio', { name: strings.operationType('INCOME') })).toHaveAttribute('aria-checked', 'true')
-  })
-
-  it('remembers the summary slide the user picked', async () => {
-    const { unmount } = renderDashboard()
-
-    await userEvent.click(await screen.findByRole('button', { name: strings.homeSlideNames[1] }))
-    unmount()
-    renderDashboard()
-
-    expect(await screen.findByRole('button', { name: strings.homeSlideNames[1] })).toHaveAttribute('aria-current', 'true')
+    expect(await screen.findByRole('button', { name: strings.reportsTitle })).toHaveAttribute('aria-current', 'page')
   })
 
   it('shows the group name without a picker when there is only one group', async () => {
@@ -279,7 +267,6 @@ describe('MainScreen dashboard', () => {
     expect(await screen.findByText(strings.remindersOn(1))).toBeInTheDocument()
     expect(screen.getByText(strings.tierFree)).toBeInTheDocument()
 
-    vi.mocked(fetchBans).mockResolvedValue([])
     await userEvent.click(screen.getByRole('button', { name: strings.premiumButton }))
 
     expect(await screen.findByRole('button', { name: strings.subscribePremium })).toBeInTheDocument()
@@ -292,6 +279,7 @@ describe('MainScreen dashboard', () => {
     const created = group({ id: 'g-new', name: 'Квартира', type: 'SHARED', isActive: true })
     vi.mocked(createGroup).mockResolvedValue(created)
     vi.mocked(fetchMembers).mockResolvedValue([])
+    vi.mocked(fetchBans).mockResolvedValue([])
     vi.mocked(fetchInvite).mockResolvedValue({ inviteToken: 'ABC', url: 'https://t.me/bot?start=join_ABC' })
     renderDashboard()
 
