@@ -22,6 +22,7 @@ import type { CatalogBank } from './banks/bankCatalog'
 import { catalogBankOf } from './banks/bankLogos'
 import { findStackOf, homeBanksOf } from './banks/bankRegions'
 import { BankSearch } from './banks/BankSearch'
+import { selectionTick } from '../telegram/haptics'
 
 const MAX_NAME_LENGTH = 30
 const DEFAULT_COLOR: AccountColor = 'GREEN'
@@ -150,7 +151,7 @@ export function AccountSheet({ groupId, banks, owners, account, initialBank, cur
       )}
       <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={strings.accountBankLabel}>
         {ACCOUNT_KINDS.map((kind) => (
-          <button key={kind} type="button" role="radio" aria-checked={input.kind === kind} className={cn('glass pressable relative flex h-[76px] flex-col items-center justify-center gap-1.5 rounded-[20px] text-md font-medium text-muted', input.kind === kind && 'font-semibold text-text')} onClick={() => pickKind(kind)}>
+          <button key={kind} type="button" role="radio" aria-checked={input.kind === kind} className={cn('glass pressable relative flex h-[76px] flex-col items-center justify-center gap-1.5 rounded-[20px] text-md font-medium text-muted', input.kind === kind && 'font-semibold text-text')} onClick={() => { selectionTick(); pickKind(kind) }}>
             {input.kind === kind && <motion.span layoutId="acc-kind-ring" className={cn(RING, kindKick)} transition={LIQUID_SPRING} />}
             <AccountIcon shape={kindShape(kind)} tint={tintOf(input.color)} />
             {strings.accountKind(kind)}
@@ -160,7 +161,7 @@ export function AccountSheet({ groupId, banks, owners, account, initialBank, cur
       <span className={FIELD_LABEL}>{strings.accountColorLabel}</span>
       <div className="flex justify-between px-0.5 py-1" role="radiogroup" aria-label={strings.accountColorLabel}>
         {PALETTE.map((color, index) => (
-          <button key={color} type="button" role="radio" aria-checked={input.color === color} aria-label={strings.accountColorName(index)} className="pressable relative size-touch rounded-full border-0 bg-transparent bg-[radial-gradient(circle,var(--t)_0_15px,transparent_16px)] p-0" style={{ '--t': tintOf(color) } as CSSProperties} onClick={() => change({ color })}>
+          <button key={color} type="button" role="radio" aria-checked={input.color === color} aria-label={strings.accountColorName(index)} className="pressable relative size-touch rounded-full border-0 bg-transparent bg-[radial-gradient(circle,var(--t)_0_15px,transparent_16px)] p-0" style={{ '--t': tintOf(color) } as CSSProperties} onClick={() => { selectionTick(); change({ color }) }}>
             {input.color === color && <motion.span layoutId="acc-color-ring" className={cn('pointer-events-none absolute inset-[3px] rounded-full border-[2.5px] border-accent', colorKick)} transition={LIQUID_SPRING} />}
           </button>
         ))}

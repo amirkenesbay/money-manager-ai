@@ -15,6 +15,7 @@ import { REPORT_STACK } from '../ui/styles'
 import { AMOUNT, CAPTION } from '../ui/textStyles'
 import { ROW_TITLE } from '../ui/rowStyles'
 import { useMonthReport } from './useMonthReport'
+import { selectionTick } from '../telegram/haptics'
 
 const EMPTY_REPORT_ICON = '📊'
 
@@ -36,7 +37,10 @@ function Analytics({ report, context }: { report: AnalyticsReport; context: Repo
   ]
   const monthTitle = formatMonthTitle(report.month, language)
   const focused = selected === null ? null : slices[selected]
-  const toggle = (index: number) => setSelected((current) => (current === index ? null : index))
+  const toggle = (index: number) => {
+    selectionTick()
+    setSelected((current) => (current === index ? null : index))
+  }
   return (
     <section className={REPORT_STACK}>
       <RingChart values={slices.map((slice) => slice.value)} label={strings.expensesByCategory(monthTitle)} selected={selected}>

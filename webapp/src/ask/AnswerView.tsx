@@ -8,6 +8,8 @@ import { Chip } from '../ui/Chip'
 import { cn } from '../ui/cn'
 import { CARD } from '../ui/styles'
 import { AMOUNT, CAPTION } from '../ui/textStyles'
+import { useEffect } from 'react'
+import { playHaptic } from '../telegram/haptics'
 
 const ANSWER_CARD = cn(CARD, '*:animate-[appear_0.35s_ease_both] [&>:nth-child(2)]:animate-[appear_0.35s_ease_0.12s_both] [&>:nth-child(3)]:animate-[appear_0.35s_ease_0.24s_both] [&>:nth-child(4)]:animate-[appear_0.35s_ease_0.36s_both] [&>:nth-child(n+5)]:animate-[appear_0.35s_ease_0.48s_both]')
 const ANSWER_LIST = 'm-0 mt-1 flex list-none flex-col gap-2.5 p-0'
@@ -24,6 +26,7 @@ export function AnswerView({ card, currency, language, onAsk, onRecord, onOpenLi
   onClose: () => void
 }) {
   const link = card.link
+  useEffect(() => playHaptic('answer'), [card])
   return (
     <>
       <ScreenHeader title={strings.answerTitle} onBack={onClose} />

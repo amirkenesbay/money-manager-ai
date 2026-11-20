@@ -3,6 +3,7 @@ import { Sheet as ModalSheet } from 'react-modal-sheet'
 import { strings } from '../strings'
 import { LIQUID_TWEEN } from './liquid'
 import { prefersLessMotion } from './motion'
+import { playHaptic } from '../telegram/haptics'
 
 const ESCAPE = 'Escape'
 const DRAG_CLOSE_SHARE = 0.25
@@ -23,6 +24,7 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
   })
 
   useEffect(() => {
+    playHaptic('sheetRise')
     const previousFocus = document.activeElement as HTMLElement | null
     dialog.current?.focus()
     const closeOnEscape = (event: KeyboardEvent) => {

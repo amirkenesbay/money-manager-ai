@@ -4,6 +4,7 @@ import { EMOJI_GROUPS, searchEmoji } from './emojiCatalog'
 import { FIELD_GROUP, FIELD_LABEL, TEXT_FIELD } from './fieldStyles'
 import { CAPTION } from './textStyles'
 import { cn } from './cn'
+import { selectionTick } from '../telegram/haptics'
 
 const GRID = 'grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-2.5'
 const TILE = 'min-h-12 min-w-0 rounded-2xl border-0 bg-glass p-0 text-center text-[1.25rem] shadow-glass-sm backdrop-glass [transition:box-shadow_var(--press)] aria-pressed:shadow-glass-well aria-pressed:outline-2 aria-pressed:-outline-offset-2 aria-pressed:outline-accent'
@@ -80,7 +81,7 @@ function EmojiLibrary({ value, onChange }: { value: string; onChange: (emoji: st
 
 function EmojiTile({ emoji, selected, onPick }: { emoji: string; selected: boolean; onPick: (emoji: string) => void }) {
   return (
-    <button type="button" className={TILE} aria-label={emoji} aria-pressed={selected} onClick={() => onPick(emoji)}>
+    <button type="button" className={TILE} aria-label={emoji} aria-pressed={selected} onClick={() => { selectionTick(); onPick(emoji) }}>
       {emoji}
     </button>
   )

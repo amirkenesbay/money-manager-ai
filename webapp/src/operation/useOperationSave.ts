@@ -4,7 +4,7 @@ import type { Operation, RecurrenceUnit } from '../api/types'
 import { createOperation, type OperationInput, replaceOperation } from '../operations/operationsApi'
 import { startRepeating } from '../recurring/repeatOperation'
 import { strings } from '../strings'
-import { notifyOutcome } from '../telegram/haptics'
+import { notifyOutcome, playHaptic } from '../telegram/haptics'
 import { useShake } from '../ui/useShake'
 import type { SaveResult } from './OperationForm'
 
@@ -28,7 +28,7 @@ export function useOperationSave({ groupId, operation, onSaved }: {
     setSaveError(null)
     try {
       const saved = operation ? await replaceOperation(groupId, operation.id, input) : await createOperation(groupId, input)
-      notifyOutcome('success')
+      playHaptic('coinDrop')
       afterSave()
       const note = repeat === null ? undefined : await startRepeating(groupId, saved, { unit: repeat, interval: 1 })
       onSaved({ operation: saved, created: operation === null, note })

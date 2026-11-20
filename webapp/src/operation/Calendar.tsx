@@ -6,6 +6,7 @@ import { cn } from '../ui/cn'
 import { ChevronLeftIcon, ChevronRightIcon } from '../ui/icons'
 import { MONTH_ARROW, MONTH_TITLE } from '../ui/styles'
 import { CAPTION } from '../ui/textStyles'
+import { selectionTick } from '../telegram/haptics'
 
 const MONDAY = 1
 const LOCALES: Record<string, Partial<DayPickerLocale>> = { ru, kk, en: enUS }
@@ -48,7 +49,8 @@ export function Calendar({ value, max, language, onChange }: {
       animate
       selected={parseLocalDate(value)}
       defaultMonth={parseLocalDate(value)}
-      onSelect={(date) => onChange(toIsoDate(date))}
+      onSelect={(date) => { selectionTick(); onChange(toIsoDate(date)) }}
+      onMonthChange={selectionTick}
       endMonth={latest}
       disabled={{ after: latest }}
       weekStartsOn={MONDAY}

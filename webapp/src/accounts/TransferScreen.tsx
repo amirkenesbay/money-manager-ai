@@ -31,6 +31,7 @@ import { cn } from '../ui/cn'
 import { BAR_AFTER_ENTRY, ENTRY, ENTRY_AMOUNT, ENTRY_AMOUNT_ROW, ENTRY_BALANCE, ENTRY_BAR, ENTRY_CURRENCY, ENTRY_FIGURE, ENTRY_HEAD, FORM_KEYPAD } from '../operation/operationStyles'
 import { ROW, ROW_MAIN, ROW_NAME, ROW_NOTE, ROW_SUM, SPACER } from './accountStyles'
 import { AMOUNT, ERROR_TEXT, SHEET_TITLE } from '../ui/textStyles'
+import { playHaptic, selectionTick } from '../telegram/haptics'
 
 const SKELETON_ROWS = 2
 const HALF_TURN_DEG = 180
@@ -108,6 +109,7 @@ function TransferFields({ group, owners, language, overview, initialFromId, init
     setError(null)
     try {
       await createTransfer(group.id, { fromAccountId: from.id, toAccountId: to.id, amount, date, note: note.trim() || null })
+      playHaptic('liquidMerge')
       onDone(`${from.name} → ${to.name}, ${money(amount)}`)
     } catch (failure) {
       setError(serverMessage(failure) ?? strings.saveFailed)
@@ -155,7 +157,14 @@ function TransferFields({ group, owners, language, overview, initialFromId, init
           excludedId={sheet === 'to' ? fromId : undefined}
           currency={group.currency}
           language={language}
-          onPick={(account) => (sheet === 'from' ? pickFrom(account) : (setToId(account.id), setSheet(null)))}
+          onPick={(account) => {
+            selectionTick()
+            if (sheet === 'from') pickFrom(account)
+            else {
+              setToId(account.id)
+              setSheet(null)
+            }
+          }}
           onClose={() => setSheet(null)}
         />
       )}

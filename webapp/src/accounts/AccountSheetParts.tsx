@@ -13,13 +13,14 @@ import { CARD_TEXT_SHADOW, RING } from './accountStyles'
 import { FIELD_LABEL } from '../ui/fieldStyles'
 import { AMOUNT } from '../ui/textStyles'
 import { BANK_PRESET } from './accountStyles'
+import { selectionTick } from '../telegram/haptics'
 
 const TICK_SPRING = { type: 'spring', stiffness: 600, damping: 22 } as const
 
 export function BankChoice({ preset, count, selected, onPick }: { preset: PresetBank; count: number; selected: boolean; onPick: () => void }) {
   const cash = isCashBank(preset.bank)
   return (
-    <button type="button" className={cn(BANK_PRESET, selected && 'shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_0_0_2px_var(--bg),0_0_0_4px_var(--accent),0_10px_22px_var(--glass-accent-glow)]')} aria-pressed={selected} style={{ '--t': tintOf(preset.color) } as CSSProperties} onClick={onPick}>
+    <button type="button" className={cn(BANK_PRESET, selected && 'shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_0_0_2px_var(--bg),0_0_0_4px_var(--accent),0_10px_22px_var(--glass-accent-glow)]')} aria-pressed={selected} style={{ '--t': tintOf(preset.color) } as CSSProperties} onClick={() => { selectionTick(); onPick() }}>
       <AccountGlows place="bank" />
       <AccountIcon shape={cash ? 'cash' : 'card'} tint={tintOf(preset.color)} bank={preset.bank} size="mini" onCard />
       <AnimatePresence>
@@ -49,7 +50,7 @@ export function OwnerChoice({ owners, value, onChange }: { owners: Owners; value
       <span className={FIELD_LABEL}>{strings.accountOwnerLabel}</span>
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={strings.accountOwnerLabel}>
         {ownerOrder(owners).map((ownerId) => (
-          <button key={String(ownerId)} type="button" role="radio" aria-checked={value === ownerId} className={cn('glass pressable relative flex min-h-touch flex-none items-center gap-2 rounded-[22px] py-0 pr-4 pl-2 text-lg font-semibold text-muted', value === ownerId && 'text-text')} onClick={() => onChange(ownerId)}>
+          <button key={String(ownerId)} type="button" role="radio" aria-checked={value === ownerId} className={cn('glass pressable relative flex min-h-touch flex-none items-center gap-2 rounded-[22px] py-0 pr-4 pl-2 text-lg font-semibold text-muted', value === ownerId && 'text-text')} onClick={() => { selectionTick(); onChange(ownerId) }}>
             {value === ownerId && <motion.span layoutId="acc-owner-ring" className={cn(RING, kick)} transition={LIQUID_SPRING} />}
             <OwnerAvatars owners={owners} ownerIds={[ownerId]} />
             {ownerId === owners.userId ? strings.accountOwnerMine : ownerId === null ? strings.accountOwnerShared : ownerName(owners, ownerId)}

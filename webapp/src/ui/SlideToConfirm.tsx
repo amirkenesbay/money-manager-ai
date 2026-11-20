@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { animate, motion, useMotionTemplate, useMotionValue } from 'motion/react'
-import { notifyOutcome } from '../telegram/haptics'
+import { playHaptic } from '../telegram/haptics'
 import { TrashIcon } from './icons'
 import { LIQUID_SPRING } from './liquid'
 
@@ -24,7 +24,7 @@ export function SlideToConfirm({ label, disabled, onConfirm }: { label: string; 
     const max = maxOffset()
     if (max > 0 && x.get() >= max * CONFIRM_RATIO) {
       void animate(x, max, LIQUID_SPRING)
-      notifyOutcome('warning')
+      playHaptic('riseUp')
       onConfirm()
       return
     }

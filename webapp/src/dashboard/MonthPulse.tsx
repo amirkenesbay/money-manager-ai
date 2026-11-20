@@ -6,6 +6,7 @@ import { cn } from '../ui/cn'
 import { ChevronRightIcon } from '../ui/icons'
 import { MoneyFlow } from '../ui/MoneyFlow'
 import { AMOUNT, CAPTION } from '../ui/textStyles'
+import { tapImpact } from '../telegram/haptics'
 
 const RING_SIZE = 44
 const RING_RADIUS = 17
@@ -33,7 +34,7 @@ export function MonthPulse({ summary, language, onOpen }: { summary: MonthSummar
   const over = Number(summary.net) < 0 && Number(summary.income) > 0
   const share = over ? 1 : spentShare(summary)
   return (
-    <button type="button" className={PULSE} onClick={onOpen} {...tourTarget('summary')}>
+    <button type="button" className={PULSE} onClick={() => { tapImpact(); onOpen() }} {...tourTarget('summary')}>
       <svg className="flex-none -rotate-90" width={RING_SIZE} height={RING_SIZE} viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`} aria-hidden="true">
         <circle cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={RING_RADIUS} fill="none" strokeWidth={RING_STROKE} className="stroke-(--tint)" />
         <circle cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={RING_RADIUS} fill="none" strokeWidth={RING_STROKE} strokeLinecap="round"

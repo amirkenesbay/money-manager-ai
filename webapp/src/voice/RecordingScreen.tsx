@@ -3,7 +3,7 @@ import { hintItems } from '../ask/hintItems'
 import { RotatingHint } from '../ask/RotatingHint'
 import { useAskSuggestions } from '../ask/useAskSuggestions'
 import { strings } from '../strings'
-import { notifyOutcome } from '../telegram/haptics'
+import { playHaptic } from '../telegram/haptics'
 import { Button } from '../ui/Button'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { prefersLessMotion } from '../ui/motion'
@@ -46,6 +46,7 @@ export function RecordingScreen({ groupId, onAsk, onRecorded, onPaused, onSilenc
     if (!active) return
     recorder.current = null
     const recording = active.stop()
+    playHaptic('recordStop')
     if (recording.kind === 'silence') onSilence()
     else deliver(recording.wav)
   }, [onSilence])
@@ -69,7 +70,7 @@ export function RecordingScreen({ groupId, onAsk, onRecorded, onPaused, onSilenc
         }
         recorder.current = started
         setReady(true)
-        notifyOutcome('success')
+        playHaptic('recordStart')
       })
       .catch((error: unknown) => {
         if (!cancelled) onMicrophoneError(microphoneErrorOf(error))

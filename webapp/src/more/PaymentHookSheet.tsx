@@ -11,6 +11,7 @@ import { CAPTION, ERROR_TEXT, HINT, SHEET_TITLE } from '../ui/textStyles'
 import type { Notify } from '../ui/useToast'
 import { useSubmit } from '../ui/useSubmit'
 import { fetchPaymentHook, issuePaymentHook, paymentHookUrl, revokePaymentHook } from './paymentHookApi'
+import { notifyOutcome } from '../telegram/haptics'
 
 const BEARER = 'Bearer '
 const VALUE = 'min-w-0 grow truncate rounded-[0.875rem] bg-glass px-3.5 py-3 font-num text-xs text-muted shadow-glass-sm backdrop-glass'
@@ -19,8 +20,10 @@ function CopyRow({ label, value, notify }: { label: string; value: string; notif
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(value)
+      notifyOutcome('success')
       notify({ title: strings.paymentHookCopied, detail: label })
     } catch {
+      notifyOutcome('error')
       notify({ title: strings.copyFailed })
     }
   }

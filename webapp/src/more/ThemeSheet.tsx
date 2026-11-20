@@ -7,6 +7,7 @@ import { Sheet } from '../ui/Sheet'
 import { cn } from '../ui/cn'
 import { RADIO_MARK } from './moreStyles'
 import { SHEET_TITLE } from '../ui/textStyles'
+import { selectionTick } from '../telegram/haptics'
 
 const PREVIEW = 'relative flex h-26 w-18 flex-col gap-1.5 overflow-hidden rounded-2xl px-2 py-3 shadow-[inset_0_0_0_1px_var(--line)] *:h-5 *:rounded-[0.4375rem] *:first:h-8'
 
@@ -26,6 +27,7 @@ export function ThemeSheet({ me, onChanged, onFailed, onClose }: {
 }) {
   const pick = (theme: AppTheme) => {
     if (theme === me.theme) return
+    selectionTick()
     applyThemePreference(theme)
     updateMe({ theme }).then(onChanged).catch(() => {
       applyThemePreference(me.theme)

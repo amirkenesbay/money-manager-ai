@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { ChevronDownIcon } from './icons'
 import { CHIP } from './chipStyles'
 import { cn } from './cn'
+import { selectionTick } from '../telegram/haptics'
 
 export function ChipSelect({ label, value, options, icon, onChange }: {
   label: string
@@ -16,7 +17,7 @@ export function ChipSelect({ label, value, options, icon, onChange }: {
       {icon}
       <span aria-hidden="true">{selected?.label}</span>
       <ChevronDownIcon />
-      <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
+      <select aria-label={label} value={value} onChange={(event) => { selectionTick(); onChange(event.target.value) }}>
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
     </span>

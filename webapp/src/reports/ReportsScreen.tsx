@@ -16,6 +16,7 @@ import { MembersView } from './MembersView'
 import { currentPeriodMonth, isCalendarMonth, monthRange } from '../operations/periods'
 import { MONTH_ARROW, MONTH_TITLE } from '../ui/styles'
 import { TITLE } from '../ui/textStyles'
+import { selectionTick } from '../telegram/haptics'
 
 const REPORT_TABS: ReportTab[] = ['analytics', 'comparison', 'members', 'category']
 
@@ -37,10 +38,14 @@ export function ReportsScreen({ me, group, initialMonth = null, onAddOperation, 
   const currentMonth = currentPeriodMonth(new Date(), group.monthStartDay)
   const [tab, setTab] = useState<ReportTab>('analytics')
   const [month, setMonth] = useState(() => (initialMonth !== null && initialMonth <= currentMonth ? initialMonth : currentMonth))
+  const changeMonth = (next: string) => {
+    selectionTick()
+    setMonth(next)
+  }
   const context: ReportContext = { me, group, month, onAddOperation, onBackToCurrentMonth: () => setMonth(currentMonth) }
   const swipe = useHorizontalSwipe(
-    () => tab !== 'category' && month < currentMonth && setMonth(shiftMonth(month, 1)),
-    () => tab !== 'category' && setMonth(shiftMonth(month, -1)),
+    () => tab !== 'category' && month < currentMonth && changeMonth(shiftMonth(month, 1)),
+    () => tab !== 'category' && changeMonth(shiftMonth(month, -1)),
   )
 
   return (
@@ -54,7 +59,7 @@ export function ReportsScreen({ me, group, initialMonth = null, onAddOperation, 
         ? <p className={MONTH_TITLE}>{strings.categoryPeriod}</p>
         : (
           <>
-            <MonthNav tab={tab} month={month} currentMonth={currentMonth} startDay={group.monthStartDay} language={me.language} onChange={setMonth} />
+            <MonthNav tab={tab} month={month} currentMonth={currentMonth} startDay={group.monthStartDay} language={me.language} onChange={changeMonth} />
           </>
         )}
       <div className="flex touch-pan-y flex-col gap-3.5" {...tourTarget('reports-body')} {...swipe}>

@@ -29,6 +29,7 @@ import { WELL } from '../ui/styles'
 import { CAPTION, HINT, SECTION_TITLE } from '../ui/textStyles'
 import { cn } from '../ui/cn'
 import { SETTINGS_LIST } from '../ui/rowStyles'
+import { notifyOutcome } from '../telegram/haptics'
 
 const MEMBER_SKELETON_ROWS = 2
 
@@ -158,8 +159,10 @@ function InviteActions({ url, groupName, notify }: { url: string; groupName: str
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url)
+      notifyOutcome('success')
       notify({ title: strings.linkCopiedToast })
     } catch {
+      notifyOutcome('error')
       notify({ title: strings.copyFailed })
     }
   }

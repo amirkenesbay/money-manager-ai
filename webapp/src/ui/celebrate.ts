@@ -1,5 +1,5 @@
 import confetti from 'canvas-confetti'
-import { notifyOutcome } from '../telegram/haptics'
+import { playHaptic } from '../telegram/haptics'
 import { prefersLessMotion } from './motion'
 
 const COIN = 'pointer-events-none fixed z-20 size-[1.375rem] rounded-full bg-[radial-gradient(circle_at_35%_30%,#ffe08a,#e0a800)] shadow-[0_2px_4px_rgba(0,0,0,0.25)]'
@@ -14,7 +14,7 @@ const COIN_STAGGER_MS = 90
 const COIN_FLIGHT_MS = 700
 
 export function burstConfetti(): void {
-  notifyOutcome('success')
+  playHaptic('celebration')
   if (prefersLessMotion()) return
   void confetti({ particleCount: PIECES, spread: SPREAD_DEG, startVelocity: START_VELOCITY, origin: CONFETTI_ORIGIN, colors: COLORS, disableForReducedMotion: true })
 }

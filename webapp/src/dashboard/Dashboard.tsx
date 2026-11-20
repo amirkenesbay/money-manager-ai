@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { playHaptic } from '../telegram/haptics'
 import type { Account, Group, Operation } from '../api/types'
 import { restrictToWindowEdges } from '@dnd-kit/modifiers'
-import { DndContext, type DragEndEvent, DragOverlay, type DragStartEvent } from '@dnd-kit/core'
+import { DndContext, type DragEndEvent, type DragOverEvent, DragOverlay, type DragStartEvent } from '@dnd-kit/core'
 import { AccountCarousel, CarouselCardGhost } from '../accounts/AccountCarousel'
 import { AccountDock } from './AccountDock'
 import { bankIds, banksOf, primaryAccountOf } from '../accounts/accountLook'
@@ -78,11 +79,20 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
   const transferBetween = (fromBank: string, toBank: string) => {
     const from = primaryOf(fromBank)
     const to = primaryOf(toBank)
-    if (from && to) onTransfer(from.id, to.id)
+    if (!from || !to) return
+    playHaptic('liquidMerge')
+    onTransfer(from.id, to.id)
   }
   const moveTo = (operation: Operation, bankName: string) => {
     const account = primaryOf(bankName)
-    if (account && account.id !== operation.accountId) onMoveOperation(operation, account)
+    if (!account || account.id === operation.accountId) return
+    playHaptic('liquidMerge')
+    onMoveOperation(operation, account)
+  }
+
+  const toggleAmounts = () => {
+    playHaptic('heartbeat')
+    amounts.toggle()
   }
 
   const endDrag = () => {
@@ -103,6 +113,12 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
     else if (drag.bank !== target) transferBetween(drag.bank, target)
   }
 
+  const hovered = ({ over }: DragOverEvent) => {
+    const bank = (over?.data.current as BankDrop | undefined)?.bank ?? null
+    if (bank && bank !== overBank) playHaptic('bubblePop')
+    setOverBank(bank)
+  }
+
   const lifted = ({ active }: DragStartEvent) => {
     const drag = active.data.current as HomeDrag | undefined
     liftFeedback()
@@ -111,7 +127,7 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
   }
 
   return (
-    <DndContext sensors={sensors} measuring={DND_MEASURING} onDragStart={lifted} onDragOver={({ over }) => setOverBank((over?.data.current as BankDrop | undefined)?.bank ?? null)} onDragEnd={dropped} onDragCancel={endDrag}>
+    <DndContext sensors={sensors} measuring={DND_MEASURING} onDragStart={lifted} onDragOver={hovered} onDragEnd={dropped} onDragCancel={endDrag}>
     <div className={cn(HOME, amounts.hidden && HIDDEN_AMOUNTS, dragging && DRAGGING)}>
       {refreshPulse > 0 && <span key={refreshPulse} className="glass pointer-events-none top-[calc(var(--inset-top,0px)+0.75rem)] left-1/2 z-30 -ml-5 grid size-10 animate-[home-refresh_1s_ease-out_both] place-items-center rounded-full text-accent motion-reduce:[animation-name:home-refresh-fade] [&_svg]:animate-[home-refresh-spin_0.8s_linear_1] motion-reduce:[&_svg]:animate-none" role="status" aria-label={strings.refreshing}><RefreshIcon /></span>}
       <header className="flex items-center gap-2">
@@ -133,7 +149,7 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
             className="glass pressable grid size-touch flex-none place-items-center rounded-full p-0 text-text"
             aria-label={amounts.hidden ? strings.showAmounts : strings.hideAmounts}
             aria-pressed={amounts.hidden}
-            onClick={amounts.toggle}
+            onClick={toggleAmounts}
           >
             {amounts.hidden ? <EyeOffIcon /> : <EyeIcon />}
           </button>
