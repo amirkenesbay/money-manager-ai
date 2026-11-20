@@ -2,6 +2,8 @@ package ai.moneymanager.service
 
 import org.springframework.context.MessageSource
 import org.springframework.stereotype.Service
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Service
@@ -27,3 +29,8 @@ class LocalizationService(
 }
 
 fun localeFor(language: String?): Locale = Locale.of(language ?: LocalizationService.FALLBACK_LANGUAGE)
+
+private const val DAY_MONTH_PATTERN = "d MMMM"
+
+fun formatDayMonth(date: LocalDate, language: String?): String =
+    date.format(DateTimeFormatter.ofPattern(DAY_MONTH_PATTERN, localeFor(language)))

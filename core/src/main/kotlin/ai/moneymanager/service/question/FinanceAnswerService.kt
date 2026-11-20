@@ -47,7 +47,6 @@ private data class Scope(
     val categories: List<Category>,
     val members: Map<Long, String>,
     val today: LocalDate,
-    val earliest: LocalDate?,
     val text: AnswerText,
 )
 
@@ -60,7 +59,7 @@ private data class Selection(
     val tag: String?,
 )
 
-private data class Slice(val range: QuestionRange, val operations: List<FinanceOperationEntity>, val limited: Boolean) {
+private data class Slice(val range: QuestionRange, val operations: List<FinanceOperationEntity>) {
     val total: BigDecimal
         get() = operations.fold(BigDecimal.ZERO) { sum, operation -> sum + operation.amount }
 }
@@ -75,13 +74,12 @@ class FinanceAnswerService(
     private val userInfoService: UserInfoService,
     private val localizationService: LocalizationService,
 ) {
-    fun answer(question: FinanceQuestion, group: MoneyGroup, language: String?, today: LocalDate, earliest: LocalDate?): AnswerCard {
+    fun answer(question: FinanceQuestion, group: MoneyGroup, language: String?, today: LocalDate): AnswerCard {
         val scope = Scope(
             group = group,
             categories = categoryService.getCategoriesByGroup(checkNotNull(group.id)),
             members = userInfoService.displayNames(group.memberIds),
             today = today,
-            earliest = earliest,
             text = AnswerText(localizationService, language, group.currency, today),
         )
         val selection = select(question, scope)
@@ -115,13 +113,13 @@ class FinanceAnswerService(
         val text = scope.text
         val slice = slice(question, selection, scope)
         val title = subject(selection, scope) + DESCRIPTION_SEPARATOR + text.period(slice.range)
-        if (slice.operations.isEmpty()) return AnswerCard(title, lines = limitedNote(slice, scope, listOf(text.t("empty"))), followUps = commonFollowUps(text), link = link(slice, selection))
+        if (slice.operations.isEmpty()) return AnswerCard(title, lines = listOf(text.t("empty")), followUps = commonFollowUps(text), link = link(slice, selection))
         val lastDate = slice.operations.maxOf { it.operationDate }
         val lines = listOfNotNull(
             text.t("count", slice.operations.size),
             text.t("last", text.date(lastDate)).takeIf { selection.place != null || selection.tag != null },
         )
-        return AnswerCard(title, text.money(slice.total), limitedNote(slice, scope, lines), followUps = commonFollowUps(text), link = link(slice, selection))
+        return AnswerCard(title, text.money(slice.total), lines, followUps = commonFollowUps(text), link = link(slice, selection))
     }
 
     private fun compare(question: FinanceQuestion, selection: Selection, scope: Scope): AnswerCard {
@@ -136,7 +134,7 @@ class FinanceAnswerService(
         return AnswerCard(
             title = subject(selection, scope) + DESCRIPTION_SEPARATOR + text.period(current.range),
             headline = text.money(current.total),
-            lines = limitedNote(previous, scope, listOf(text.change(current.total, previous.total))),
+            lines = listOf(text.change(current.total, previous.total)),
             bars = bars,
             followUps = listOf(text.t("follow.where"), text.t("follow.largest"), text.t("follow.trends")),
             link = link(current, selection),
@@ -152,7 +150,7 @@ class FinanceAnswerService(
         return AnswerCard(
             title = text.t("breakdown.title", text.period(slice.range)),
             headline = text.money(slice.total),
-            lines = limitedNote(slice, scope, emptyList()),
+            lines = emptyList(),
             rows = rows,
             followUps = listOf(text.t("follow.previous"), text.t("follow.trends"), text.t("follow.largest")),
             link = link(slice, selection),
@@ -173,7 +171,7 @@ class FinanceAnswerService(
         return AnswerCard(
             title = text.t("largest.title", text.period(slice.range)),
             headline = rows.firstOrNull()?.value,
-            lines = limitedNote(slice, scope, lines),
+            lines = lines,
             rows = rows,
             followUps = listOf(text.t("follow.where"), text.t("follow.previous")),
             link = link(slice, selection),
@@ -233,7 +231,7 @@ class FinanceAnswerService(
         return AnswerCard(
             title = text.t("members.title", text.period(slice.range)),
             headline = text.money(slice.total),
-            lines = limitedNote(slice, scope, emptyList()),
+            lines = emptyList(),
             rows = rows,
             followUps = listOf(text.t("follow.where"), text.t("follow.previous")),
             link = link(slice, selection),
@@ -266,7 +264,7 @@ class FinanceAnswerService(
         return AnswerCard(
             title = subject(selection, scope) + DESCRIPTION_SEPARATOR + text.period(slice.range),
             headline = text.t("average.per_day", text.money(perDay(slice.total, days))),
-            lines = limitedNote(slice, scope, listOf(text.t("average.count", slice.operations.size, perWeek))),
+            lines = listOf(text.t("average.count", slice.operations.size, perWeek)),
             followUps = listOf(text.t("follow.previous"), text.t("follow.trends")),
             link = link(slice, selection),
         )
@@ -277,7 +275,7 @@ class FinanceAnswerService(
         val rows = growth(scope).map { (category, current, change) -> AnswerRow(text.icon(category.icon), category.name, text.money(current), "+$change%") }
         val headline = rows.firstOrNull()?.let { "${it.icon} ${it.label} ${it.note}" }
         val lines = if (rows.isEmpty()) listOf(text.t("trends.none")) else listOf(text.t("trends.hint"))
-        return AnswerCard(text.t("trends.title"), headline, limitedNote(Slice(QuestionRange(trendStart(scope), scope.today), emptyList(), scope.earliest != null && scope.earliest > trendStart(scope)), scope, lines),
+        return AnswerCard(text.t("trends.title"), headline, lines,
             rows = rows, followUps = listOf(text.t("follow.savings"), text.t("follow.where")), link = AnswerLink(AnswerScreen.REPORTS))
     }
 
@@ -345,17 +343,15 @@ class FinanceAnswerService(
         slice(resolvePeriod(question.period, scope.today, scope.group.monthStartDay, fallbackOf(question)), selection, scope)
 
     private fun slice(range: QuestionRange, selection: Selection, scope: Scope): Slice {
-        val limited = scope.earliest != null && (range.from == null || range.from.isBefore(scope.earliest))
-        val from = if (limited) scope.earliest else range.from
         val ids = selection.categories.mapNotNull { it.id }.toSet()
-        val operations = financeOperationRepository.findAll(OperationFilter(checkNotNull(scope.group.id), from, range.to)).filter { operation ->
+        val operations = financeOperationRepository.findAll(OperationFilter(checkNotNull(scope.group.id), range.from, range.to)).filter { operation ->
             operation.type == selection.type &&
                 (ids.isEmpty() || operation.categoryId in ids) &&
                 (selection.member == null || operation.creatorId == selection.member) &&
                 (selection.place == null || matchesSearch(operation, selection.place)) &&
                 (selection.tag == null || matchesSearch(operation, TAG_MARK + selection.tag))
         }
-        return Slice(range, operations, limited)
+        return Slice(range, operations)
     }
 
     private data class MonthTotals(val period: MonthPeriod, val income: BigDecimal, val expense: BigDecimal, val expenses: List<FinanceOperationEntity>)
@@ -371,7 +367,7 @@ class FinanceAnswerService(
     private fun growth(scope: Scope): List<Triple<Category, BigDecimal, Int>> {
         val current = currentMonthPeriod(scope.today, scope.group.monthStartDay)
         val start = trendStart(scope)
-        val before = financeOperationRepository.findAll(OperationFilter(checkNotNull(scope.group.id), maxOf(start, scope.earliest ?: start), current.start.minusDays(1)))
+        val before = financeOperationRepository.findAll(OperationFilter(checkNotNull(scope.group.id), start, current.start.minusDays(1)))
             .filter { it.type == CategoryType.EXPENSE }
         val now = monthTotals(scope).expenses
         val previousAverage = before.groupBy { it.categoryId }.mapValues { (_, operations) -> operations.fold(BigDecimal.ZERO) { sum, operation -> sum + operation.amount }.divide(BigDecimal(TREND_MONTHS), 0, RoundingMode.HALF_UP) }
@@ -405,9 +401,6 @@ class FinanceAnswerService(
         }
         return selection.member?.let { base + DESCRIPTION_SEPARATOR + (scope.members[it] ?: it.toString()) } ?: base
     }
-
-    private fun limitedNote(slice: Slice, scope: Scope, lines: List<String>): List<String> =
-        if (slice.limited && scope.earliest != null) lines + scope.text.t("premium_limited", scope.text.date(scope.earliest)) else lines
 
     private fun link(slice: Slice, selection: Selection): AnswerLink {
         val search = selection.place ?: selection.tag?.let { TAG_MARK + it }

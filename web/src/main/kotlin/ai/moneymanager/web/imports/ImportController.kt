@@ -3,7 +3,6 @@ package ai.moneymanager.web.imports
 import ai.moneymanager.domain.model.MoneyGroup
 import ai.moneymanager.domain.model.UserInfo
 import ai.moneymanager.domain.model.imports.CategoryDecision
-import ai.moneymanager.domain.model.imports.ImportPreview
 import ai.moneymanager.service.SubscriptionLimitsService
 import ai.moneymanager.service.imports.ImportCommit
 import ai.moneymanager.service.imports.ImportService
@@ -15,7 +14,6 @@ import ai.moneymanager.web.error.API_ERROR_KEY_PREFIX
 import ai.moneymanager.web.error.ApiErrorCode
 import ai.moneymanager.web.error.ApiException
 import ai.moneymanager.web.error.badRequest
-import ai.moneymanager.web.error.limitReached
 import org.bson.types.ObjectId
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -52,33 +50,29 @@ class ImportController(
         } else {
             read
         }
-        return respond(user, preview)
+        return preview.toResponse()
     }
 
     @GetMapping("/{token}")
     fun find(user: UserInfo, @PathVariable groupId: ObjectId, @PathVariable token: String): ImportPreviewResponse {
         val group = groupAccessGuard.requireMember(user, groupId)
-        return respond(user, importService.find(token, userIdOf(user), group) ?: throw expired())
+        return (importService.find(token, userIdOf(user), group) ?: throw expired()).toResponse()
     }
 
     @PutMapping("/{token}/columns")
     fun columns(user: UserInfo, @PathVariable groupId: ObjectId, @PathVariable token: String, @RequestBody request: ImportColumnsRequest): ImportPreviewResponse {
         val group = groupAccessGuard.requireMember(user, groupId)
         val preview = importService.remap(token, userIdOf(user), group, request.roles) ?: throw expired()
-        return respond(user, preview)
+        return preview.toResponse()
     }
 
     @PostMapping("/{token}")
     @ResponseStatus(HttpStatus.CREATED)
     fun commit(user: UserInfo, @PathVariable groupId: ObjectId, @PathVariable token: String, @RequestBody request: ImportCommitRequest): ImportResultResponse {
         val group = groupAccessGuard.requireMember(user, groupId)
-        val paid = user.hasActivePaidSubscription()
         val decisions = request.categories.mapValues { (_, choice) -> decisionOf(choice) }
-        return when (val result = importService.commit(token, userIdOf(user), group, decisions, subscriptionLimitsService.maxImports(paid), subscriptionLimitsService.maxCategoriesPerType(paid))) {
-            is ImportCommit.Done -> with(result.result) {
-                ImportResultResponse(importId, count, createdCategories, from, to, historyLimited = from?.let { subscriptionLimitsService.isBeyondHistoryLimit(it, paid) } ?: false)
-            }
-            is ImportCommit.LimitReached -> throw limitReached(ApiErrorCode.IMPORT_LIMIT_REACHED, result.limit)
+        return when (val result = importService.commit(token, userIdOf(user), group, decisions, subscriptionLimitsService.maxCategoriesPerType)) {
+            is ImportCommit.Done -> with(result.result) { ImportResultResponse(importId, count, createdCategories, from, to) }
             ImportCommit.Expired -> throw expired()
         }
     }
@@ -88,11 +82,6 @@ class ImportController(
     fun undo(user: UserInfo, @PathVariable groupId: ObjectId, @PathVariable importId: ObjectId) {
         val group = groupAccessGuard.requireMember(user, groupId)
         if (!importService.undo(userIdOf(user), group, importId)) throw ApiException(ApiErrorCode.NOT_FOUND)
-    }
-
-    private fun respond(user: UserInfo, preview: ImportPreview): ImportPreviewResponse {
-        val left = subscriptionLimitsService.maxImports(user.hasActivePaidSubscription())?.let { (it - importService.importsUsed(userIdOf(user))).coerceAtLeast(0) }
-        return preview.toResponse(left)
     }
 
     private fun decisionOf(choice: CategoryChoiceRequest): CategoryDecision = when (choice.action) {

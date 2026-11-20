@@ -9,7 +9,6 @@ import ai.moneymanager.domain.model.MoneyGroup
 import ai.moneymanager.domain.model.UserInfo
 import ai.moneymanager.domain.model.buildInviteLink
 import ai.moneymanager.service.GroupService
-import ai.moneymanager.service.SubscriptionLimitsService
 import ai.moneymanager.service.UserInfoService
 import ai.moneymanager.web.API_V1_PREFIX
 import ai.moneymanager.web.access.GroupAccessGuard
@@ -17,7 +16,6 @@ import ai.moneymanager.web.error.API_ERROR_KEY_PREFIX
 import ai.moneymanager.web.error.ApiErrorCode
 import ai.moneymanager.web.error.ApiException
 import ai.moneymanager.web.error.badRequest
-import ai.moneymanager.web.error.limitReached
 import ai.moneymanager.web.input.requireName
 import org.bson.types.ObjectId
 import org.springframework.http.HttpStatus
@@ -46,7 +44,6 @@ private const val OWNER_CANNOT_LEAVE_KEY = "${API_ERROR_KEY_PREFIX}owner_cannot_
 class GroupController(
     private val groupService: GroupService,
     private val groupAccessGuard: GroupAccessGuard,
-    private val subscriptionLimitsService: SubscriptionLimitsService,
     private val userInfoService: UserInfoService,
 ) {
     @GetMapping
@@ -60,11 +57,9 @@ class GroupController(
     fun create(user: UserInfo, @RequestBody request: CreateGroupRequest): GroupResponse {
         val userId = checkNotNull(user.telegramUserId)
         val name = requireName(request.name, MAX_GROUP_NAME_LENGTH)
-        val maxOwned = subscriptionLimitsService.maxOwnedSharedGroups(user.hasActivePaidSubscription())
-        return when (val result = groupService.createGroup(userId, name, request.currency, maxOwned)) {
+        return when (val result = groupService.createGroup(userId, name, request.currency)) {
             is GroupCreationResult.Created -> result.group.toResponse(user, result.group.id)
             GroupCreationResult.Duplicate -> throw duplicate(name)
-            is GroupCreationResult.LimitReached -> throw limitReached(ApiErrorCode.GROUP_LIMIT_REACHED, result.limit)
         }
     }
 

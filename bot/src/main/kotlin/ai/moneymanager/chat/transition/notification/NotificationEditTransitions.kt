@@ -7,13 +7,11 @@ import ai.moneymanager.chat.state.MoneyManagerContext
 import ai.moneymanager.chat.state.MoneyManagerState
 import ai.moneymanager.domain.model.NotificationToggleResult
 import ai.moneymanager.service.NotificationService
-import ai.moneymanager.service.SubscriptionLimitsService
 import kz.rmr.chatmachinist.api.transition.DialogBuilder
 import kz.rmr.chatmachinist.model.EventType
 
 fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.notificationEditTransitions(
-    notificationService: NotificationService,
-    subscriptionLimitsService: SubscriptionLimitsService
+    notificationService: NotificationService
 ) {
     simpleTransition(
         "Open edit menu",
@@ -118,10 +116,8 @@ fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.notificationEditTransi
             val notification = context.currentNotification ?: return@action
             val id = notification.id ?: return@action
             val timezone = context.userInfo?.timezone ?: FALLBACK_TIMEZONE
-            val maxActive = subscriptionLimitsService.maxActiveNotifications(context.userInfo?.hasActivePaidSubscription() == true)
-            when (val result = notificationService.setActive(id, !notification.isActive, timezone, maxActive)) {
+            when (val result = notificationService.setActive(id, !notification.isActive, timezone)) {
                 is NotificationToggleResult.Updated -> context.currentNotification = result.notification
-                is NotificationToggleResult.LimitReached -> context.notifLimitReached = result.limit
                 NotificationToggleResult.NotFound -> context.currentNotification = null
             }
         }

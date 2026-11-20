@@ -98,11 +98,9 @@ fun RepliesBuilder<MoneyManagerState, MoneyManagerContext>.notificationListReply
             val notifications = context.notifications
             val title = localizationService.t("notification.list.title", lang)
 
-            val limitBanner = context.consumeLimitBanner(localizationService, lang)
-
             text = if (notifications.isEmpty()) {
                 """
-                    |$limitBanner$title
+                    |$title
                     |
                     |${localizationService.t("notification.list.empty", lang)}
                 """.trimMargin()
@@ -115,7 +113,7 @@ fun RepliesBuilder<MoneyManagerState, MoneyManagerContext>.notificationListReply
                 }.joinToString("\n\n")
 
                 """
-                    |$limitBanner$title
+                    |$title
                     |
                     |$list
                 """.trimMargin()
@@ -166,10 +164,8 @@ fun RepliesBuilder<MoneyManagerState, MoneyManagerContext>.notificationActionsRe
             val freq = if (n != null) formatFrequencyFull(n, localizationService, lang) else ""
             val name = n?.name ?: localizationService.t("notification.actions.fallback_name", lang)
 
-            val limitBanner = context.consumeLimitBanner(localizationService, lang)
-
             text = """
-                |$limitBanner$icon $name
+                |$icon $name
                 |
                 |$statusText
                 |$freq
@@ -770,10 +766,3 @@ private fun dowShort(dow: DayOfWeek, locale: Locale): String =
 
 private fun monthFull(month: Month, locale: Locale): String =
     month.getDisplayName(TextStyle.FULL_STANDALONE, locale).replaceFirstChar { it.uppercaseChar() }
-
-
-private fun MoneyManagerContext.consumeLimitBanner(localizationService: LocalizationService, lang: String?): String {
-    val limit = notifLimitReached ?: return ""
-    notifLimitReached = null
-    return localizationService.t("notification.create.error.limit_reached", lang, limit) + "\n\n"
-}

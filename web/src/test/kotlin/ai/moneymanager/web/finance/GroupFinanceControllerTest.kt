@@ -5,7 +5,6 @@ import ai.moneymanager.domain.model.BalanceBreakdown
 import ai.moneymanager.domain.model.CategoryType
 import ai.moneymanager.domain.model.OperationFilter
 import ai.moneymanager.domain.model.OperationTotals
-import ai.moneymanager.domain.model.SubscriptionTier
 import ai.moneymanager.domain.model.UserInfo
 import ai.moneymanager.repository.entity.FinanceOperationEntity
 import ai.moneymanager.domain.model.report.CategoryTotal
@@ -14,11 +13,9 @@ import ai.moneymanager.domain.model.report.HistoryReport
 import ai.moneymanager.service.FinanceHistoryService
 import ai.moneymanager.service.FinanceOperationService
 import ai.moneymanager.service.GroupService
-import ai.moneymanager.service.SubscriptionLimitsService
 import ai.moneymanager.service.UserInfoService
 import ai.moneymanager.web.ApiWebLayerSetup
 import ai.moneymanager.web.access.GroupAccessGuard
-import ai.moneymanager.web.access.HistoryAccessPolicy
 import ai.moneymanager.testing.TEST_USER_ID
 import ai.moneymanager.web.security.TestInitData
 import ai.moneymanager.testing.testGroup
@@ -45,7 +42,6 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.math.BigDecimal
 import java.time.Clock
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.YearMonth
 import java.time.ZoneOffset
 
@@ -58,13 +54,10 @@ private val SUMMARY_MONTH: YearMonth = YearMonth.from(SUMMARY_TODAY)
 
 @WebMvcTest(controllers = [GroupFinanceController::class])
 @ApiWebLayerSetup
-@Import(GroupAccessGuard::class, HistoryAccessPolicy::class, FinanceResponseFactory::class, SubscriptionLimitsService::class)
+@Import(GroupAccessGuard::class, FinanceResponseFactory::class)
 class GroupFinanceControllerTest {
     @Autowired
     private lateinit var mockMvc: MockMvc
-
-    @Autowired
-    private lateinit var limits: SubscriptionLimitsService
 
     @MockitoBean
     private lateinit var userInfoService: UserInfoService
@@ -179,9 +172,9 @@ class GroupFinanceControllerTest {
     }
 
     @Test
-    fun `lists free user operations from the start of the allowed history by default`() {
+    fun `lists operations of the whole history by default`() {
         val operation = operation(icon = null)
-        givenOperations(OperationFilter(groupId, from = limits.earliestHistoryDate(false)), listOf(operation), total = 43)
+        givenOperations(OperationFilter(groupId), listOf(operation), total = 43)
 
         mockMvc.perform(get("/api/v1/groups/$groupId/operations").withTelegramAuth())
             .andExpect(status().isOk)
@@ -198,7 +191,7 @@ class GroupFinanceControllerTest {
 
     @Test
     fun `searches by text and author and sums what it found`() {
-        val filter = OperationFilter(groupId, from = limits.earliestHistoryDate(false), creatorId = TEST_USER_ID, query = "#отпуск")
+        val filter = OperationFilter(groupId, creatorId = TEST_USER_ID, query = "#отпуск")
         givenOperations(filter, emptyList())
         `when`(financeOperationService.totals(filter)).thenReturn(OperationTotals(BigDecimal.ZERO, BigDecimal("12500"), 3))
 
@@ -234,20 +227,7 @@ class GroupFinanceControllerTest {
     }
 
     @Test
-    fun `asks free user for premium when the period starts beyond the history limit`() {
-        val tooEarly = checkNotNull(limits.earliestHistoryDate(false)).minusDays(1)
-
-        mockMvc.perform(get("/api/v1/groups/$groupId/operations").withTelegramAuth().param("from", tooEarly.toString()))
-            .andExpect(status().isUnprocessableContent)
-            .andExpect(jsonPath("$.code").value("PREMIUM_REQUIRED"))
-            .andExpect(jsonPath("$.details.historyDaysBack").value(limits.maxHistoryDaysBack(false)))
-
-        assertNoOperationsQueried()
-    }
-
-    @Test
-    fun `lets premium user read the whole history`() {
-        givenCurrentUser(testUser().copy(subscriptionTier = SubscriptionTier.PAID, subscriptionExpiresAt = LocalDateTime.now().plusDays(1)))
+    fun `lets any user read the whole history`() {
         val longAgo = LocalDate.of(2020, 1, 1)
         givenOperations(OperationFilter(groupId, from = longAgo), emptyList())
 

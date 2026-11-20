@@ -7,7 +7,6 @@ import ai.moneymanager.service.CategoryService
 
 fun MoneyManagerContext.handleGroupCreated(result: GroupCreationResult) {
     groupNameDuplicateError = false
-    groupCreationLimitReached = null
 
     when (result) {
         is GroupCreationResult.Created -> {
@@ -18,7 +17,6 @@ fun MoneyManagerContext.handleGroupCreated(result: GroupCreationResult) {
             )
         }
         is GroupCreationResult.Duplicate -> groupNameDuplicateError = true
-        is GroupCreationResult.LimitReached -> groupCreationLimitReached = result.limit
     }
 }
 

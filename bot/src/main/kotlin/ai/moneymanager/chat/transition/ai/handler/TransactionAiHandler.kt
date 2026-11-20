@@ -121,8 +121,7 @@ class TransactionAiHandler(
         context: MoneyManagerContext,
         lang: String?
     ): String {
-        val hasPaidSubscription = context.userInfo?.hasActivePaidSubscription() == true
-        val maxPerType = subscriptionLimitsService.maxCategoriesPerType(hasPaidSubscription)
+        val maxPerType = subscriptionLimitsService.maxCategoriesPerType
 
         return when (val ensured = ensureCategory(action, maxPerType)) {
             is EnsureCategoryResult.LimitReached -> localizationService.t("ai.category.create.limit_reached", lang, ensured.limit)

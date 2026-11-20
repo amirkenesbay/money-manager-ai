@@ -2,12 +2,9 @@ package ai.moneymanager.web.me
 
 import ai.moneymanager.domain.model.AppHint
 import ai.moneymanager.domain.model.AppTheme
-import ai.moneymanager.domain.model.Currency
 import ai.moneymanager.domain.model.DigestKind
-import ai.moneymanager.domain.model.SubscriptionPeriod
 import ai.moneymanager.domain.model.SubscriptionTier
 import org.bson.types.ObjectId
-import java.math.BigDecimal
 import java.time.Instant
 
 data class MeResponse(
@@ -28,28 +25,8 @@ data class MeResponse(
 data class SubscriptionResponse(
     val tier: SubscriptionTier,
     val expiresAt: Instant?,
-    val limits: LimitsResponse,
-    val freeLimits: LimitsResponse,
-    val paidLimits: LimitsResponse,
-    val prices: List<PriceResponse>,
     val subscribeUrl: String,
-)
-
-data class PriceResponse(
-    val period: SubscriptionPeriod,
-    val amount: BigDecimal,
-    val currency: Currency,
-)
-
-data class LimitsResponse(
-    val aiRequestsPerDay: Int,
-    val categoriesPerType: Int,
-    val ownedSharedGroups: Int?,
-    val activeNotifications: Int?,
-    val historyDaysBack: Int?,
-    val budgets: Int?,
-    val recurringPayments: Int?,
-    val imports: Int?,
+    val aiRequestsPerDayPaid: Int,
 )
 
 data class DigestSettingRequest(

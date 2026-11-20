@@ -1,6 +1,5 @@
 package ai.moneymanager.web.me
 
-import ai.moneymanager.domain.model.PREMIUM_PRICES
 import ai.moneymanager.domain.model.PREMIUM_SUBSCRIBE_LINK
 import ai.moneymanager.domain.model.SubscriptionTier
 import ai.moneymanager.domain.model.UserInfo
@@ -34,22 +33,8 @@ class MeResponseFactory(
         return SubscriptionResponse(
             tier = if (paid) SubscriptionTier.PAID else SubscriptionTier.FREE,
             expiresAt = user.subscriptionExpiresAt?.takeIf { paid }?.atZone(ZoneId.systemDefault())?.toInstant(),
-            limits = limitsOf(paid),
-            freeLimits = limitsOf(false),
-            paidLimits = limitsOf(true),
-            prices = PREMIUM_PRICES.map { PriceResponse(it.period, it.amount, it.currency) },
             subscribeUrl = PREMIUM_SUBSCRIBE_LINK,
+            aiRequestsPerDayPaid = subscriptionLimitsService.paidAiRequestsPerDay,
         )
     }
-
-    private fun limitsOf(paid: Boolean) = LimitsResponse(
-        aiRequestsPerDay = subscriptionLimitsService.maxAiRequestsPerDay(paid),
-        categoriesPerType = subscriptionLimitsService.maxCategoriesPerType(paid),
-        ownedSharedGroups = subscriptionLimitsService.maxOwnedSharedGroups(paid),
-        activeNotifications = subscriptionLimitsService.maxActiveNotifications(paid),
-        historyDaysBack = subscriptionLimitsService.maxHistoryDaysBack(paid),
-        budgets = subscriptionLimitsService.maxBudgets(paid),
-        recurringPayments = subscriptionLimitsService.maxRecurringPayments(paid),
-        imports = subscriptionLimitsService.maxImports(paid),
-    )
 }

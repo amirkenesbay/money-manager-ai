@@ -11,7 +11,6 @@ import ai.moneymanager.service.UserInfoService
 import ai.moneymanager.web.API_V1_PREFIX
 import ai.moneymanager.web.access.GroupAccessGuard
 import ai.moneymanager.web.access.GroupCategoryLookup
-import ai.moneymanager.web.access.HistoryAccessPolicy
 import ai.moneymanager.web.error.ApiErrorCode
 import ai.moneymanager.web.error.ApiException
 import org.bson.types.ObjectId
@@ -33,7 +32,6 @@ private const val PREVIOUS_MONTH = 1L
 @RequestMapping("$API_V1_PREFIX/groups/{groupId}/reports")
 class ReportController(
     private val groupAccessGuard: GroupAccessGuard,
-    private val historyAccessPolicy: HistoryAccessPolicy,
     private val financeReportService: FinanceReportService,
     private val groupCategoryLookup: GroupCategoryLookup,
     private val userInfoService: UserInfoService,
@@ -85,7 +83,6 @@ class ReportController(
         val monthCount = months ?: CATEGORY_REPORT_DEFAULT_MONTHS
         if (monthCount !in 1..MAX_CATEGORY_MONTHS) throw ApiException(ApiErrorCode.BAD_REQUEST)
         val category = groupCategoryLookup.requireCategory(groupId, categoryId)
-        historyAccessPolicy.requireWithinHistory(user, financeReportService.categoryReportStart(monthCount))
         val report = financeReportService.buildCategoryReport(groupId, categoryId, category.icon, category.name, monthCount, user.language)
         return reportResponseFactory.category(report, categoryId, group.currency)
     }
@@ -94,7 +91,6 @@ class ReportController(
         val group = groupAccessGuard.requireMember(user, groupId)
         val period = month?.let { monthPeriod(it, group.monthStartDay) } ?: currentMonthPeriod(LocalDate.now(clock), group.monthStartDay)
         val historyStart = monthPeriod(period.month.minusMonths(monthsBack), group.monthStartDay).start
-        historyAccessPolicy.requireWithinHistory(user, historyStart)
         return MonthScope(group, period, historyStart)
     }
 }

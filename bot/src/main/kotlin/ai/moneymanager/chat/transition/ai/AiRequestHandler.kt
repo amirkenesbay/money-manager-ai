@@ -35,7 +35,6 @@ private const val KEY_FEEDBACK_RATE_LIMIT = "ai.feedback.rate_limit"
 private const val KEY_FEEDBACK_SERVICE_ERROR = "ai.feedback.service_error"
 private const val KEY_ERROR_VOICE_TOO_LONG = "ai.error.voice_too_long"
 private const val KEY_ERROR_VOICE_DOWNLOAD = "ai.error.voice_download"
-private const val KEY_ERROR_DAILY_LIMIT = "ai.error.daily_limit"
 
 @Component
 class AiRequestHandler(
@@ -96,8 +95,7 @@ class AiRequestHandler(
         val result = aiRateLimitService.tryConsume(userId, hasPaidSubscription)
         if (result is AiRateLimitResult.Exceeded) {
             actionExecutor.clear(context)
-            val resetInHours = (result.resetInSeconds / 3600).coerceAtLeast(1)
-            context.aiResultMessage = localizationService.t(KEY_ERROR_DAILY_LIMIT, lang, result.limit, resetInHours)
+            context.aiResultMessage = localizationService.t(result.messageKey, lang, *result.messageArgs(lang).toTypedArray())
             return false
         }
         return true

@@ -21,8 +21,7 @@ import java.math.BigDecimal
 import java.util.Optional
 
 private const val ACTOR_ID = 42L
-private const val FREE_BUDGETS = 3
-private const val FREE_CATEGORIES = 10
+private const val CATEGORIES_PER_TYPE = 10
 private val TAXI_LIMIT = BigDecimal("20000")
 
 class CategoryServiceTest {
@@ -52,14 +51,14 @@ class CategoryServiceTest {
     }
 
     @Test
-    fun `counts only the user's own categories against the free limit`() {
-        `when`(repository.countByGroupIdAndTypeAndSeedKeyIsNull(groupId, CategoryType.EXPENSE)).thenReturn(FREE_CATEGORIES - 1L)
+    fun `counts only the user's own categories against the limit`() {
+        `when`(repository.countByGroupIdAndTypeAndSeedKeyIsNull(groupId, CategoryType.EXPENSE)).thenReturn(CATEGORIES_PER_TYPE - 1L)
 
-        assertThat(service.createCategory(ACTOR_ID, "Хобби", "🎨", CategoryType.EXPENSE, groupId, FREE_CATEGORIES)).isInstanceOf(CategoryCreationResult.Created::class.java)
+        assertThat(service.createCategory(ACTOR_ID, "Хобби", "🎨", CategoryType.EXPENSE, groupId, CATEGORIES_PER_TYPE)).isInstanceOf(CategoryCreationResult.Created::class.java)
 
-        `when`(repository.countByGroupIdAndTypeAndSeedKeyIsNull(groupId, CategoryType.EXPENSE)).thenReturn(FREE_CATEGORIES.toLong())
+        `when`(repository.countByGroupIdAndTypeAndSeedKeyIsNull(groupId, CategoryType.EXPENSE)).thenReturn(CATEGORIES_PER_TYPE.toLong())
 
-        assertThat(service.createCategory(ACTOR_ID, "Хобби", "🎨", CategoryType.EXPENSE, groupId, FREE_CATEGORIES)).isEqualTo(CategoryCreationResult.LimitReached(FREE_CATEGORIES))
+        assertThat(service.createCategory(ACTOR_ID, "Хобби", "🎨", CategoryType.EXPENSE, groupId, CATEGORIES_PER_TYPE)).isEqualTo(CategoryCreationResult.LimitReached(CATEGORIES_PER_TYPE))
     }
 
     @Test
@@ -72,21 +71,9 @@ class CategoryServiceTest {
 
     @Test
     fun `sets a monthly limit on an expense category`() {
-        `when`(repository.findByGroupIdAndMonthlyLimitIsNotNull(groupId)).thenReturn(emptyList())
-
-        val result = service.setMonthlyLimit(taxi.id!!, TAXI_LIMIT, false, FREE_BUDGETS)
+        val result = service.setMonthlyLimit(taxi.id!!, TAXI_LIMIT, false)
 
         assertThat((result as BudgetLimitResult.Updated).category.monthlyLimit).isEqualTo(TAXI_LIMIT)
-    }
-
-    @Test
-    fun `stops a free user at the budget limit but lets them change an existing one`() {
-        val others = List(FREE_BUDGETS) { CategoryEntity(ObjectId(), "К$it", null, CategoryType.EXPENSE, groupId, BigDecimal.TEN) }
-        `when`(repository.findByGroupIdAndMonthlyLimitIsNotNull(groupId)).thenReturn(others)
-
-        assertThat(service.setMonthlyLimit(taxi.id!!, TAXI_LIMIT, false, FREE_BUDGETS)).isEqualTo(BudgetLimitResult.LimitReached(FREE_BUDGETS))
-        assertThat(service.setMonthlyLimit(taxi.id!!, null, false, FREE_BUDGETS)).isInstanceOf(BudgetLimitResult.Updated::class.java)
-        assertThat(service.setMonthlyLimit(taxi.id!!, TAXI_LIMIT, false, null)).isInstanceOf(BudgetLimitResult.Updated::class.java)
     }
 
     @Test
@@ -94,7 +81,7 @@ class CategoryServiceTest {
         val salary = CategoryEntity(ObjectId(), "Зарплата", "💰", CategoryType.INCOME, groupId)
         `when`(repository.findById(salary.id!!)).thenReturn(Optional.of(salary))
 
-        assertThat(service.setMonthlyLimit(salary.id!!, TAXI_LIMIT, false, FREE_BUDGETS)).isEqualTo(BudgetLimitResult.NotExpense)
+        assertThat(service.setMonthlyLimit(salary.id!!, TAXI_LIMIT, false)).isEqualTo(BudgetLimitResult.NotExpense)
     }
 
     @Test

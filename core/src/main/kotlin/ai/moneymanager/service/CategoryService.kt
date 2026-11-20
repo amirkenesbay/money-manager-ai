@@ -100,11 +100,9 @@ class CategoryService(
         return (updateCategory(actorId, categoryId, category.name, newIcon) as? CategoryUpdateResult.Updated)?.category
     }
 
-    fun setMonthlyLimit(categoryId: ObjectId, limit: BigDecimal?, rollover: Boolean, maxBudgets: Int?): BudgetLimitResult {
+    fun setMonthlyLimit(categoryId: ObjectId, limit: BigDecimal?, rollover: Boolean): BudgetLimitResult {
         val entity = categoryRepository.findById(categoryId).orElse(null) ?: return BudgetLimitResult.NotFound
         if (entity.type != CategoryType.EXPENSE) return BudgetLimitResult.NotExpense
-        val othersWithLimit = categoryRepository.findByGroupIdAndMonthlyLimitIsNotNull(entity.groupId).count { it.id != categoryId }
-        if (limit != null && maxBudgets != null && othersWithLimit >= maxBudgets) return BudgetLimitResult.LimitReached(maxBudgets)
         return BudgetLimitResult.Updated(mapToModel(categoryRepository.save(entity.copy(monthlyLimit = limit, rollover = rollover && limit != null))))
     }
 

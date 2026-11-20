@@ -8,13 +8,11 @@ import ai.moneymanager.domain.model.RecurringSaveResult
 import ai.moneymanager.domain.model.UserInfo
 import ai.moneymanager.repository.entity.RecurringPaymentEntity
 import ai.moneymanager.service.RecurringPaymentService
-import ai.moneymanager.service.SubscriptionLimitsService
 import ai.moneymanager.web.API_V1_PREFIX
 import ai.moneymanager.web.access.GroupAccessGuard
 import ai.moneymanager.web.error.API_ERROR_KEY_PREFIX
 import ai.moneymanager.web.error.ApiErrorCode
 import ai.moneymanager.web.error.ApiException
-import ai.moneymanager.web.error.limitReached
 import ai.moneymanager.web.time.UserCalendar
 import org.bson.types.ObjectId
 import org.springframework.http.HttpStatus
@@ -81,7 +79,6 @@ class RecurringController(
     private val groupAccessGuard: GroupAccessGuard,
     private val recurringPaymentService: RecurringPaymentService,
     private val operationDraftFactory: OperationDraftFactory,
-    private val subscriptionLimitsService: SubscriptionLimitsService,
     private val userCalendar: UserCalendar,
 ) {
     @GetMapping
@@ -101,7 +98,7 @@ class RecurringController(
     fun create(user: UserInfo, @PathVariable groupId: ObjectId, @RequestBody request: RecurringRequest): RecurringResponse {
         groupAccessGuard.requireMember(user, groupId)
         val draft = operationDraftFactory.recurring(groupId, request)
-        return saved(recurringPaymentService.create(actorOf(user), groupId, draft, request.firstRecorded, maxActive(user), userCalendar.today(user)))
+        return saved(recurringPaymentService.create(actorOf(user), groupId, draft, request.firstRecorded, userCalendar.today(user)))
     }
 
     @PutMapping("/{paymentId}")
@@ -114,7 +111,7 @@ class RecurringController(
     @PatchMapping("/{paymentId}")
     fun setActive(user: UserInfo, @PathVariable groupId: ObjectId, @PathVariable paymentId: ObjectId, @RequestBody request: RecurringActiveRequest): RecurringResponse {
         groupAccessGuard.requireMember(user, groupId)
-        return saved(recurringPaymentService.setActive(actorOf(user), groupId, paymentId, request.active, maxActive(user), userCalendar.today(user)))
+        return saved(recurringPaymentService.setActive(groupId, paymentId, request.active, userCalendar.today(user)))
     }
 
     @DeleteMapping("/{paymentId}")
@@ -126,13 +123,10 @@ class RecurringController(
 
     private fun saved(result: RecurringSaveResult): RecurringResponse = when (result) {
         is RecurringSaveResult.Saved -> result.payment.toResponse()
-        is RecurringSaveResult.LimitReached -> throw limitReached(ApiErrorCode.RECURRING_LIMIT_REACHED, result.limit)
         RecurringSaveResult.NotFound -> throw notFound()
     }
 
     private fun actorOf(user: UserInfo): Long = checkNotNull(user.telegramUserId)
-
-    private fun maxActive(user: UserInfo): Int? = subscriptionLimitsService.maxRecurringPayments(user.hasActivePaidSubscription())
 
     private fun notFound() = ApiException(ApiErrorCode.NOT_FOUND, RECURRING_NOT_FOUND_KEY)
 

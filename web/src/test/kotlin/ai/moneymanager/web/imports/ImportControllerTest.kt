@@ -5,6 +5,7 @@ import ai.moneymanager.domain.model.imports.ColumnRole
 import ai.moneymanager.domain.model.imports.ImportCategory
 import ai.moneymanager.domain.model.imports.ImportColumn
 import ai.moneymanager.domain.model.imports.ImportPreview
+import ai.moneymanager.domain.model.imports.ImportResult
 import ai.moneymanager.domain.model.imports.ImportSource
 import ai.moneymanager.domain.model.imports.SkipReason
 import ai.moneymanager.service.AiPromptService
@@ -41,7 +42,6 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.time.LocalDate
 
 private const val TOKEN = "token-1"
-private const val FREE_IMPORTS = 3
 private const val CATEGORY_LIMIT = 10
 
 @WebMvcTest(controllers = [ImportController::class])
@@ -80,13 +80,11 @@ class ImportControllerTest {
     fun givenGroup() {
         `when`(userInfoService.getOrCreate(TestInitData.profile())).thenReturn(testUser())
         `when`(groupService.getGroup(groupId)).thenReturn(group)
-        `when`(subscriptionLimitsService.maxImports(false)).thenReturn(FREE_IMPORTS)
-        `when`(subscriptionLimitsService.maxCategoriesPerType(false)).thenReturn(CATEGORY_LIMIT)
-        `when`(importService.importsUsed(TEST_USER_ID)).thenReturn(1)
+        `when`(subscriptionLimitsService.maxCategoriesPerType).thenReturn(CATEGORY_LIMIT)
     }
 
     @Test
-    fun `sums up an uploaded file and tells how many imports are left`() {
+    fun `sums up an uploaded file`() {
         `when`(importService.read(TEST_USER_ID, group, file)).thenReturn(preview())
 
         mockMvc.perform(post("/api/v1/groups/$groupId/imports/preview").withTelegramAuth().contentType(MediaType.APPLICATION_OCTET_STREAM).content(file))
@@ -95,7 +93,6 @@ class ImportControllerTest {
             .andExpect(jsonPath("$.count").value(1))
             .andExpect(jsonPath("$.needsColumns").value(false))
             .andExpect(jsonPath("$.skipped.TRANSFER").value(2))
-            .andExpect(jsonPath("$.importsLeft").value(2))
     }
 
     @Test
@@ -107,13 +104,13 @@ class ImportControllerTest {
     }
 
     @Test
-    fun `stops at the free number of imports`() {
-        `when`(importService.commit(TOKEN, TEST_USER_ID, group, emptyMap(), FREE_IMPORTS, CATEGORY_LIMIT)).thenReturn(ImportCommit.LimitReached(FREE_IMPORTS))
+    fun `commits an import without any cap on how many a user can make`() {
+        val result = ImportResult(ObjectId(), 1, 0, LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 3))
+        `when`(importService.commit(TOKEN, TEST_USER_ID, group, emptyMap(), CATEGORY_LIMIT)).thenReturn(ImportCommit.Done(result))
 
         mockMvc.perform(post("/api/v1/groups/$groupId/imports/$TOKEN").withTelegramAuth().json("{}"))
-            .andExpect(status().isUnprocessableContent)
-            .andExpect(jsonPath("$.code").value("IMPORT_LIMIT_REACHED"))
-            .andExpect(jsonPath("$.details.limit").value(FREE_IMPORTS))
+            .andExpect(status().isCreated)
+            .andExpect(jsonPath("$.count").value(1))
     }
 
     private fun preview() = ImportPreview(

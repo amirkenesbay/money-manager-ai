@@ -15,7 +15,6 @@ import java.time.LocalDateTime
 import java.util.Optional
 
 private const val OWNER_ID = 42L
-private const val FREE_ACTIVE_LIMIT = 3
 private const val TIMEZONE = "Asia/Almaty"
 
 class NotificationServiceTest {
@@ -40,27 +39,10 @@ class NotificationServiceTest {
 
     @Test
     fun `turns a reminder on and plans its next run`() {
-        `when`(repository.countByTelegramUserIdAndIsActiveTrue(OWNER_ID)).thenReturn(2)
-
-        val result = service.setActive(paused.id!!, true, TIMEZONE, FREE_ACTIVE_LIMIT)
+        val result = service.setActive(paused.id!!, true, TIMEZONE)
 
         val updated = (result as NotificationToggleResult.Updated).notification
         assertThat(updated.isActive).isTrue()
         assertThat(updated.nextFireTime).isAfter(paused.nextFireTime)
-    }
-
-    @Test
-    fun `does not turn on a reminder beyond the free limit`() {
-        `when`(repository.countByTelegramUserIdAndIsActiveTrue(OWNER_ID)).thenReturn(FREE_ACTIVE_LIMIT.toLong())
-
-        assertThat(service.setActive(paused.id!!, true, TIMEZONE, FREE_ACTIVE_LIMIT))
-            .isEqualTo(NotificationToggleResult.LimitReached(FREE_ACTIVE_LIMIT))
-    }
-
-    @Test
-    fun `turns a reminder on without a limit for premium`() {
-        `when`(repository.countByTelegramUserIdAndIsActiveTrue(OWNER_ID)).thenReturn(10)
-
-        assertThat(service.setActive(paused.id!!, true, TIMEZONE, null)).isInstanceOf(NotificationToggleResult.Updated::class.java)
     }
 }

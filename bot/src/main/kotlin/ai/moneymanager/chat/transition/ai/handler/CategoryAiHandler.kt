@@ -148,8 +148,7 @@ class CategoryAiHandler(
     ): String {
         val groupId = context.userInfo?.activeGroupId
             ?: return localizationService.t("ai.error.no_active_group", lang)
-        val hasPaidSubscription = context.userInfo?.hasActivePaidSubscription() == true
-        val maxPerType = subscriptionLimitsService.maxCategoriesPerType(hasPaidSubscription)
+        val maxPerType = subscriptionLimitsService.maxCategoriesPerType
 
         return when (val result = categoryService.createCategory(context.actorId(), action.name, action.icon, action.type, groupId, maxPerType)) {
             is CategoryCreationResult.Duplicate -> localizationService.t(

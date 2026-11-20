@@ -1,7 +1,5 @@
 package ai.moneymanager.chat.transition.finance
 
-import ai.moneymanager.service.CATEGORY_REPORT_DEFAULT_MONTHS
-import ai.moneymanager.service.FinanceReportService
 import ai.moneymanager.chat.reply.common.resolveCurrency
 import ai.moneymanager.domain.model.Currency
 import ai.moneymanager.chat.state.MoneyManagerButtonType
@@ -10,8 +8,6 @@ import ai.moneymanager.chat.state.MoneyManagerState
 import ai.moneymanager.service.CategoryService
 import ai.moneymanager.chat.reply.finance.FinanceReportFormatter
 import ai.moneymanager.service.GroupService
-import ai.moneymanager.service.LocalizationService
-import ai.moneymanager.service.SubscriptionLimitsService
 import ai.moneymanager.service.UserInfoService
 import kz.rmr.chatmachinist.api.transition.DialogBuilder
 import kz.rmr.chatmachinist.model.ActionContext
@@ -19,18 +15,15 @@ import java.time.LocalDate
 
 fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.financeReportTransitions(
     financeReportFormatter: FinanceReportFormatter,
-    financeReportService: FinanceReportService,
     userInfoService: UserInfoService,
     categoryService: CategoryService,
-    groupService: GroupService,
-    subscriptionLimitsService: SubscriptionLimitsService,
-    localizationService: LocalizationService
+    groupService: GroupService
 ) {
     openReportMenuTransition()
-    comparisonTransitions(financeReportFormatter, groupService, subscriptionLimitsService, localizationService)
-    analyticsTransitions(financeReportFormatter, groupService, subscriptionLimitsService, localizationService)
-    membersTransitions(financeReportFormatter, userInfoService, groupService, subscriptionLimitsService, localizationService)
-    categoryReportTransitions(financeReportFormatter, financeReportService, categoryService, groupService, subscriptionLimitsService, localizationService)
+    comparisonTransitions(financeReportFormatter, groupService)
+    analyticsTransitions(financeReportFormatter, groupService)
+    membersTransitions(financeReportFormatter, userInfoService, groupService)
+    categoryReportTransitions(financeReportFormatter, categoryService, groupService)
     reportBackTransitions()
 }
 
@@ -51,9 +44,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.openReportMenu
 
 private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.comparisonTransitions(
     financeReportFormatter: FinanceReportFormatter,
-    groupService: GroupService,
-    subscriptionLimitsService: SubscriptionLimitsService,
-    localizationService: LocalizationService
+    groupService: GroupService
 ) {
     transition {
         name = "Open comparison report"
@@ -65,7 +56,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.comparisonTran
 
         action {
             context.reportMonth = LocalDate.now().minusMonths(1).withDayOfMonth(1)
-            loadComparisonReport(financeReportFormatter, groupService, subscriptionLimitsService, localizationService)
+            loadComparisonReport(financeReportFormatter, groupService)
         }
 
         then {
@@ -83,7 +74,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.comparisonTran
 
         action {
             context.reportMonth = context.reportMonth?.minusMonths(1)
-            loadComparisonReport(financeReportFormatter, groupService, subscriptionLimitsService, localizationService)
+            loadComparisonReport(financeReportFormatter, groupService)
         }
 
         then {
@@ -101,7 +92,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.comparisonTran
 
         action {
             context.reportMonth = context.reportMonth?.plusMonths(1)
-            loadComparisonReport(financeReportFormatter, groupService, subscriptionLimitsService, localizationService)
+            loadComparisonReport(financeReportFormatter, groupService)
         }
 
         then {
@@ -112,27 +103,19 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.comparisonTran
 
 private fun ActionContext<MoneyManagerState, MoneyManagerContext>.loadComparisonReport(
     financeReportFormatter: FinanceReportFormatter,
-    groupService: GroupService,
-    subscriptionLimitsService: SubscriptionLimitsService,
-    localizationService: LocalizationService
+    groupService: GroupService
 ) {
     val groupId = context.userInfo?.activeGroupId ?: return
     val month1Start = context.reportMonth ?: return
     val language = context.userInfo?.language
 
-    subscriptionLimitsService.premiumRequiredText(month1Start, context.userInfo, localizationService)?.let {
-        context.reportText = it
-        return
-    }
 
     context.reportText = financeReportFormatter.generateComparisonReport(groupId, month1Start, resolveCurrency(groupService, groupId), language)
 }
 
 private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.analyticsTransitions(
     financeReportFormatter: FinanceReportFormatter,
-    groupService: GroupService,
-    subscriptionLimitsService: SubscriptionLimitsService,
-    localizationService: LocalizationService
+    groupService: GroupService
 ) {
     transition {
         name = "Open analytics report"
@@ -144,7 +127,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.analyticsTrans
 
         action {
             context.reportMonth = LocalDate.now().withDayOfMonth(1)
-            loadAnalyticsReport(financeReportFormatter, groupService, subscriptionLimitsService, localizationService)
+            loadAnalyticsReport(financeReportFormatter, groupService)
         }
 
         then {
@@ -162,7 +145,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.analyticsTrans
 
         action {
             context.reportMonth = context.reportMonth?.minusMonths(1)
-            loadAnalyticsReport(financeReportFormatter, groupService, subscriptionLimitsService, localizationService)
+            loadAnalyticsReport(financeReportFormatter, groupService)
         }
 
         then {
@@ -180,7 +163,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.analyticsTrans
 
         action {
             context.reportMonth = context.reportMonth?.plusMonths(1)
-            loadAnalyticsReport(financeReportFormatter, groupService, subscriptionLimitsService, localizationService)
+            loadAnalyticsReport(financeReportFormatter, groupService)
         }
 
         then {
@@ -191,18 +174,12 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.analyticsTrans
 
 private fun ActionContext<MoneyManagerState, MoneyManagerContext>.loadAnalyticsReport(
     financeReportFormatter: FinanceReportFormatter,
-    groupService: GroupService,
-    subscriptionLimitsService: SubscriptionLimitsService,
-    localizationService: LocalizationService
+    groupService: GroupService
 ) {
     val groupId = context.userInfo?.activeGroupId ?: return
     val monthStart = context.reportMonth ?: return
     val language = context.userInfo?.language
 
-    subscriptionLimitsService.premiumRequiredText(monthStart, context.userInfo, localizationService)?.let {
-        context.reportText = it
-        return
-    }
 
     context.reportText = financeReportFormatter.generateAnalyticsReport(groupId, monthStart, resolveCurrency(groupService, groupId), language)
 }
@@ -210,9 +187,7 @@ private fun ActionContext<MoneyManagerState, MoneyManagerContext>.loadAnalyticsR
 private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.membersTransitions(
     financeReportFormatter: FinanceReportFormatter,
     userInfoService: UserInfoService,
-    groupService: GroupService,
-    subscriptionLimitsService: SubscriptionLimitsService,
-    localizationService: LocalizationService
+    groupService: GroupService
 ) {
     transition {
         name = "Open members report"
@@ -224,7 +199,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.membersTransit
 
         action {
             context.reportMonth = LocalDate.now().withDayOfMonth(1)
-            loadMembersReport(financeReportFormatter, userInfoService, groupService, subscriptionLimitsService, localizationService)
+            loadMembersReport(financeReportFormatter, userInfoService, groupService)
         }
 
         then {
@@ -242,7 +217,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.membersTransit
 
         action {
             context.reportMonth = context.reportMonth?.minusMonths(1)
-            loadMembersReport(financeReportFormatter, userInfoService, groupService, subscriptionLimitsService, localizationService)
+            loadMembersReport(financeReportFormatter, userInfoService, groupService)
         }
 
         then {
@@ -260,7 +235,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.membersTransit
 
         action {
             context.reportMonth = context.reportMonth?.plusMonths(1)
-            loadMembersReport(financeReportFormatter, userInfoService, groupService, subscriptionLimitsService, localizationService)
+            loadMembersReport(financeReportFormatter, userInfoService, groupService)
         }
 
         then {
@@ -272,18 +247,12 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.membersTransit
 private fun ActionContext<MoneyManagerState, MoneyManagerContext>.loadMembersReport(
     financeReportFormatter: FinanceReportFormatter,
     userInfoService: UserInfoService,
-    groupService: GroupService,
-    subscriptionLimitsService: SubscriptionLimitsService,
-    localizationService: LocalizationService
+    groupService: GroupService
 ) {
     val groupId = context.userInfo?.activeGroupId ?: return
     val monthStart = context.reportMonth ?: return
     val language = context.userInfo?.language
 
-    subscriptionLimitsService.premiumRequiredText(monthStart, context.userInfo, localizationService)?.let {
-        context.reportText = it
-        return
-    }
 
     val group = groupService.getGroup(groupId)
     val memberIds = group?.memberIds ?: setOf(user.id)
@@ -295,11 +264,8 @@ private fun ActionContext<MoneyManagerState, MoneyManagerContext>.loadMembersRep
 
 private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.categoryReportTransitions(
     financeReportFormatter: FinanceReportFormatter,
-    financeReportService: FinanceReportService,
     categoryService: CategoryService,
-    groupService: GroupService,
-    subscriptionLimitsService: SubscriptionLimitsService,
-    localizationService: LocalizationService
+    groupService: GroupService
 ) {
     transition {
         name = "Open category select for report"
@@ -335,11 +301,6 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.categoryReport
             val groupId = context.userInfo?.activeGroupId ?: return@action
             val categoryId = category.id ?: return@action
             val language = context.userInfo?.language
-            val periodStart = financeReportService.categoryReportStart(CATEGORY_REPORT_DEFAULT_MONTHS)
-            subscriptionLimitsService.premiumRequiredText(periodStart, context.userInfo, localizationService)?.let {
-                context.reportText = it
-                return@action
-            }
             context.reportText = financeReportFormatter.generateCategoryReport(
                 groupId, categoryId, category.icon, category.name, resolveCurrency(groupService, groupId), language
             )

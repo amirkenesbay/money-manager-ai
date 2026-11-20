@@ -40,7 +40,7 @@ class NotificationSchedulerServiceTest {
     private val notificationService = mock(NotificationService::class.java)
     private val userInfoService = mock(UserInfoService::class.java)
     private val spendingReminderService = mock(SpendingReminderService::class.java)
-    private val dailyReminderService = DailyReminderService(userInfoService, notificationService, localization, mock(ai.moneymanager.service.SubscriptionLimitsService::class.java))
+    private val dailyReminderService = DailyReminderService(userInfoService, notificationService, localization)
     private val registry = SimpleMeterRegistry()
     private val groupId = ObjectId()
     private val coffee = Category(ObjectId(), "Кофе", "☕", CategoryType.EXPENSE, groupId)

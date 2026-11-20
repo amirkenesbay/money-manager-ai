@@ -7,7 +7,6 @@ import ai.moneymanager.chat.state.MoneyManagerButtonType
 import ai.moneymanager.chat.state.MoneyManagerContext
 import ai.moneymanager.chat.state.MoneyManagerState
 import ai.moneymanager.service.GroupService
-import ai.moneymanager.service.SubscriptionLimitsService
 import kz.rmr.chatmachinist.api.transition.DialogBuilder
 import kz.rmr.chatmachinist.model.EventType
 
@@ -23,11 +22,10 @@ private enum class CurrencyChoice(
 }
 
 fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.currencyDialogTransitions(
-    groupService: GroupService,
-    subscriptionLimitsService: SubscriptionLimitsService
+    groupService: GroupService
 ) {
     CurrencyChoice.entries.forEach { choice ->
-        selectCurrencyTransition(choice, groupService, subscriptionLimitsService)
+        selectCurrencyTransition(choice, groupService)
     }
     routeToSettingsAfterCurrencyTransition()
     routeToOnboardingAfterCurrencyTransition()
@@ -35,8 +33,7 @@ fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.currencyDialogTransiti
 
 private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.selectCurrencyTransition(
     choice: CurrencyChoice,
-    groupService: GroupService,
-    subscriptionLimitsService: SubscriptionLimitsService
+    groupService: GroupService
 ) {
     transition {
         name = "Select currency: ${choice.currency}"
@@ -49,9 +46,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.selectCurrency
         action {
             if (context.currencyForPendingGroupCreation) {
                 val name = context.groupNameInput.orEmpty()
-                val hasPaidSubscription = context.userInfo?.hasActivePaidSubscription() == true
-                val maxOwnedSharedGroups = subscriptionLimitsService.maxOwnedSharedGroups(hasPaidSubscription)
-                context.handleGroupCreated(groupService.createGroup(user.id, name, choice.currency, maxOwnedSharedGroups))
+                context.handleGroupCreated(groupService.createGroup(user.id, name, choice.currency))
             } else {
                 val activeGroupId = groupService.getActiveGroup(user.id)?.id
                 if (activeGroupId != null) {

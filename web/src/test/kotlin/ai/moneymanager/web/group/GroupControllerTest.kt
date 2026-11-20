@@ -8,7 +8,6 @@ import ai.moneymanager.domain.model.GroupType
 import ai.moneymanager.domain.model.UserInfo
 import ai.moneymanager.domain.model.buildInviteLink
 import ai.moneymanager.service.GroupService
-import ai.moneymanager.service.SubscriptionLimitsService
 import ai.moneymanager.service.UserInfoService
 import ai.moneymanager.testing.TEST_USER_ID
 import ai.moneymanager.testing.testGroup
@@ -41,13 +40,12 @@ import java.math.BigDecimal
 private const val OTHER_OWNER_ID = TEST_USER_ID + 1
 private const val SWITCH_ACTIVE_GROUP = "switchActiveGroup"
 private const val DELETE_GROUP = "deleteGroup"
-private const val FREE_SHARED_GROUPS = 3
 private const val OTHER_OWNER_NAME = "Айгерим"
 private const val TEST_USER_NAME = "Amir"
 
 @WebMvcTest(controllers = [GroupController::class])
 @ApiWebLayerSetup
-@Import(GroupAccessGuard::class, SubscriptionLimitsService::class)
+@Import(GroupAccessGuard::class)
 class GroupControllerTest {
     @Autowired
     private lateinit var mockMvc: MockMvc
@@ -106,7 +104,7 @@ class GroupControllerTest {
     @Test
     fun `creates a shared group that becomes active`() {
         val created = testGroup().copy(name = "Квартира", currency = Currency.EUR)
-        `when`(groupService.createGroup(TEST_USER_ID, "Квартира", Currency.EUR, FREE_SHARED_GROUPS)).thenReturn(GroupCreationResult.Created(created))
+        `when`(groupService.createGroup(TEST_USER_ID, "Квартира", Currency.EUR)).thenReturn(GroupCreationResult.Created(created))
 
         mockMvc.perform(post("/api/v1/groups").withTelegramAuth().json("""{"name":" Квартира ","currency":"EUR"}"""))
             .andExpect(status().isCreated)
@@ -116,17 +114,12 @@ class GroupControllerTest {
     }
 
     @Test
-    fun `explains a duplicate group name and the free limit`() {
-        `when`(groupService.createGroup(TEST_USER_ID, "Семья", Currency.KZT, FREE_SHARED_GROUPS)).thenReturn(GroupCreationResult.Duplicate)
-        `when`(groupService.createGroup(TEST_USER_ID, "Работа", Currency.KZT, FREE_SHARED_GROUPS)).thenReturn(GroupCreationResult.LimitReached(FREE_SHARED_GROUPS))
+    fun `explains a duplicate group name`() {
+        `when`(groupService.createGroup(TEST_USER_ID, "Семья", Currency.KZT)).thenReturn(GroupCreationResult.Duplicate)
 
         mockMvc.perform(post("/api/v1/groups").withTelegramAuth().json("""{"name":"Семья","currency":"KZT"}"""))
             .andExpect(status().isConflict)
             .andExpect(jsonPath("$.code").value("GROUP_DUPLICATE"))
-        mockMvc.perform(post("/api/v1/groups").withTelegramAuth().json("""{"name":"Работа","currency":"KZT"}"""))
-            .andExpect(status().isUnprocessableContent)
-            .andExpect(jsonPath("$.code").value("GROUP_LIMIT_REACHED"))
-            .andExpect(jsonPath("$.details.limit").value(FREE_SHARED_GROUPS))
     }
 
     @Test

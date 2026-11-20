@@ -3,7 +3,6 @@ package ai.moneymanager.service
 import ai.moneymanager.domain.event.NewUserRegistered
 import ai.moneymanager.domain.model.FALLBACK_TIMEZONE
 import ai.moneymanager.domain.model.FrequencyType
-import ai.moneymanager.domain.model.NotificationCreationResult
 import ai.moneymanager.domain.model.UserInfo
 import ai.moneymanager.repository.entity.NotificationEntity
 import org.slf4j.LoggerFactory
@@ -21,7 +20,6 @@ class DailyReminderService(
     private val userInfoService: UserInfoService,
     private val notificationService: NotificationService,
     private val localizationService: LocalizationService,
-    private val subscriptionLimitsService: SubscriptionLimitsService,
 ) {
     private val log = LoggerFactory.getLogger(this::class.java)
 
@@ -47,14 +45,14 @@ class DailyReminderService(
         val telegramUserId = user.telegramUserId ?: return false
         if (user.dailyReminderSeeded || user.blocked) return false
         val hasDaily = notificationService.getNotifications(telegramUserId).any { it.isActive && it.frequencyType == FrequencyType.DAILY }
-        val created = !hasDaily && create(user, telegramUserId)
+        if (!hasDaily) create(user, telegramUserId)
         userInfoService.markDailyReminderSeeded(telegramUserId)
-        return created
+        return !hasDaily
     }
 
-    private fun create(user: UserInfo, telegramUserId: Long): Boolean {
+    private fun create(user: UserInfo, telegramUserId: Long) {
         val language = localizationService.resolveLanguage(user.language, user.languageCode)
-        val result = notificationService.createNotification(
+        notificationService.createNotification(
             telegramUserId = telegramUserId,
             name = localizationService.t(REMINDER_NAME_KEY, language),
             icon = REMINDER_ICON,
@@ -65,9 +63,7 @@ class DailyReminderService(
             dayOfWeek = null,
             dayOfMonth = null,
             monthOfYear = null,
-            userTimezone = user.timezone ?: FALLBACK_TIMEZONE,
-            maxActiveNotifications = subscriptionLimitsService.maxActiveNotifications(user.hasActivePaidSubscription()),
+            userTimezone = user.timezone ?: FALLBACK_TIMEZONE
         )
-        return result is NotificationCreationResult.Created
     }
 }

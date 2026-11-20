@@ -23,8 +23,7 @@ class RecurringPaymentService(
 ) {
     fun payments(groupId: ObjectId): List<RecurringPaymentEntity> = recurringPaymentRepository.findByGroupIdOrderByNextDateAsc(groupId)
 
-    fun create(actorId: Long, groupId: ObjectId, draft: RecurringDraft, firstRecorded: Boolean, maxActive: Int?, today: LocalDate): RecurringSaveResult {
-        if (limitReached(actorId, maxActive)) return RecurringSaveResult.LimitReached(checkNotNull(maxActive))
+    fun create(actorId: Long, groupId: ObjectId, draft: RecurringDraft, firstRecorded: Boolean, today: LocalDate): RecurringSaveResult {
         val next = if (firstRecorded) draft.recurrence.nextAfter(draft.startDate, draft.startDate) else draft.recurrence.firstOnOrAfter(draft.startDate, today)
         val payment = RecurringPaymentEntity(
             groupId = groupId,
@@ -64,10 +63,9 @@ class RecurringPaymentService(
         return RecurringSaveResult.Saved(recurringPaymentRepository.save(updated.copy(active = existing.active && !updated.finished)))
     }
 
-    fun setActive(actorId: Long, groupId: ObjectId, paymentId: ObjectId, active: Boolean, maxActive: Int?, today: LocalDate): RecurringSaveResult {
+    fun setActive(groupId: ObjectId, paymentId: ObjectId, active: Boolean, today: LocalDate): RecurringSaveResult {
         val existing = recurringPaymentRepository.findByGroupIdAndId(groupId, paymentId) ?: return RecurringSaveResult.NotFound
         if (active == existing.active) return RecurringSaveResult.Saved(existing)
-        if (active && limitReached(actorId, maxActive)) return RecurringSaveResult.LimitReached(checkNotNull(maxActive))
         val next = if (active) existing.recurrence.firstOnOrAfter(existing.startDate, today) else existing.nextDate
         return RecurringSaveResult.Saved(recurringPaymentRepository.save(existing.copy(active = active, nextDate = next)))
     }
@@ -111,7 +109,4 @@ class RecurringPaymentService(
     }
 
     fun activeCount(actorId: Long): Long = recurringPaymentRepository.countByCreatorIdAndActiveTrue(actorId)
-
-    private fun limitReached(actorId: Long, maxActive: Int?): Boolean =
-        maxActive != null && activeCount(actorId) >= maxActive
 }

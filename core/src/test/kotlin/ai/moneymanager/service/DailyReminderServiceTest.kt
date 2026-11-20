@@ -8,7 +8,6 @@ import ai.moneymanager.repository.UserInfoRepository
 import ai.moneymanager.repository.entity.NotificationEntity
 import ai.moneymanager.testing.TEST_USER_ID
 import ai.moneymanager.testing.testLocalizationService
-import ai.moneymanager.testing.testSubscriptionLimits
 import ai.moneymanager.testing.testUser
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -17,7 +16,6 @@ import org.mockito.ArgumentMatchers.any
 import org.mockito.ArgumentMatchers.anyLong
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
-import java.time.LocalDate
 import java.time.LocalDateTime
 
 private const val EVENING_HOUR = 21
@@ -35,7 +33,6 @@ class DailyReminderServiceTest {
         userInfoService,
         NotificationService(notificationRepository),
         testLocalizationService(),
-        testSubscriptionLimits(LocalDate.now()),
     )
 
     @BeforeEach

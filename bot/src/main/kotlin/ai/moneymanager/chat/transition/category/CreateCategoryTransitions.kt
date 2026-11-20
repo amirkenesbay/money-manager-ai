@@ -146,8 +146,7 @@ private fun createCategoryFromInput(
     log.info("Creating category: name='$name', icon='$icon', type=$categoryType, activeGroupId=$activeGroupId")
 
     if (activeGroupId != null) {
-        val hasPaidSubscription = context.userInfo?.hasActivePaidSubscription() == true
-        val maxPerType = subscriptionLimitsService.maxCategoriesPerType(hasPaidSubscription)
+        val maxPerType = subscriptionLimitsService.maxCategoriesPerType
         context.categoryCreationResult = categoryService.createCategory(checkNotNull(context.userInfo?.telegramUserId), name, icon, categoryType, activeGroupId, maxPerType)
         (context.categoryCreationResult as? CategoryCreationResult.Created)?.let { context.currentCategory = it.category }
     } else {

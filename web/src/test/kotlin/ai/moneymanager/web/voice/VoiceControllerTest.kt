@@ -61,7 +61,9 @@ import java.time.LocalDate
 import ai.moneymanager.domain.model.nlp.enum.AiSurface
 
 private const val GROUP_CONTEXT = "context"
-private const val FREE_AI_LIMIT = 10
+private const val FREE_AI_LIMIT = 3
+private const val PAID_AI_LIMIT = 20
+private val AI_RESET_DATE: LocalDate = LocalDate.of(2026, 12, 4)
 private const val PARSE_VOICE = "parseVoiceCommands"
 
 @WebMvcTest(controllers = [VoiceController::class])
@@ -230,12 +232,13 @@ class VoiceControllerTest {
     }
 
     @Test
-    fun `stops at the daily ai limit like the bot`() {
-        `when`(aiRateLimitService.tryConsume(TEST_USER_ID, false)).thenReturn(AiRateLimitResult.Exceeded(FREE_AI_LIMIT, 7200))
+    fun `stops at the free ai limit like the bot`() {
+        `when`(aiRateLimitService.tryConsume(TEST_USER_ID, false)).thenReturn(AiRateLimitResult.Exceeded(FREE_AI_LIMIT, PAID_AI_LIMIT, AI_RESET_DATE, paid = false))
 
         mockMvc.perform(voice(audio))
             .andExpect(status().isTooManyRequests)
             .andExpect(jsonPath("$.code").value("AI_LIMIT_REACHED"))
+            .andExpect(jsonPath("$.details.resetDate").value(AI_RESET_DATE.toString()))
             .andExpect(jsonPath("$.details.limit").value(FREE_AI_LIMIT))
 
         check(!mockInvoked(commandParserService, PARSE_VOICE)) { "the recording must not reach Gemini over the limit" }

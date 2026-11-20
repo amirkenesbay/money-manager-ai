@@ -33,7 +33,6 @@ private val OTHER_CATEGORY_NAMES = setOf("другое", "other", "басқа", 
 
 sealed interface ImportCommit {
     data class Done(val result: ImportResult) : ImportCommit
-    data class LimitReached(val limit: Int) : ImportCommit
     data object Expired : ImportCommit
 }
 
@@ -73,19 +72,15 @@ class ImportService(
     fun find(token: String, userId: Long, group: MoneyGroup): ImportPreview? =
         importDrafts.find(token, userId, checkNotNull(group.id))?.let { preview(it, group) }
 
-    fun importsUsed(userId: Long): Int = importBatchRepository.countByUserIdAndUndoneFalse(userId).toInt()
-
     fun commit(
         token: String,
         userId: Long,
         group: MoneyGroup,
         decisions: Map<String, CategoryDecision>,
-        maxImports: Int?,
         maxCategoriesPerType: Int,
     ): ImportCommit {
         val groupId = checkNotNull(group.id)
         val draft = importDrafts.find(token, userId, groupId)?.takeIf { it.mapping?.complete == true } ?: return ImportCommit.Expired
-        if (maxImports != null && importsUsed(userId) >= maxImports) return ImportCommit.LimitReached(maxImports)
         val rows = prepare(draft, group).rows
         val categories = categoryService.getCategoriesByGroup(groupId)
         val resolved = resolveCategories(rows, categories, decisions, userId, group, maxCategoriesPerType)

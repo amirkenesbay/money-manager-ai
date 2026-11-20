@@ -145,15 +145,7 @@ class FinanceAnswerServiceTest {
         assertThat(card.rows.map { it.label }).containsExactly("Кафе", "Продукты")
     }
 
-    @Test
-    fun `counts only the history the tariff allows and says so`() {
-        val card = service.answer(FinanceQuestion(FinanceIntent.SUM, categories = listOf("Кафе"), period = PeriodSpec.Preset(PeriodPreset.ALL)), group, RUSSIAN, TODAY, LocalDate.of(2026, 10, 21))
-
-        assertThat(card.headline).isEqualTo("4 000₸")
-        assertThat(card.lines).contains("Учтены операции с 21.10 — раньше доступно в Premium")
-    }
-
-    private fun ask(question: FinanceQuestion) = service.answer(question, group, RUSSIAN, TODAY, null)
+    private fun ask(question: FinanceQuestion) = service.answer(question, group, RUSSIAN, TODAY)
 
     private fun operation(category: Category, amount: String, date: LocalDate, description: String? = null, creator: Long = TEST_USER_ID) = FinanceOperationEntity(
         id = ObjectId(), groupId = groupId, creatorId = creator, type = category.type, amount = BigDecimal(amount),

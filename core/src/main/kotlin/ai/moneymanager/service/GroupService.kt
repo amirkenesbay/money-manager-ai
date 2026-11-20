@@ -42,16 +42,9 @@ class GroupService(
         private const val MAX_TOKEN_RETRIES = 10
     }
 
-    fun createGroup(ownerId: Long, name: String, currency: Currency = Currency.DEFAULT, maxOwnedSharedGroups: Int? = null): GroupCreationResult {
+    fun createGroup(ownerId: Long, name: String, currency: Currency = Currency.DEFAULT): GroupCreationResult {
         if (groupRepository.findByOwnerIdAndName(ownerId, name) != null) {
             return GroupCreationResult.Duplicate
-        }
-
-        if (maxOwnedSharedGroups != null) {
-            val ownedCount = groupRepository.countByOwnerIdAndType(ownerId, GroupType.SHARED)
-            if (ownedCount >= maxOwnedSharedGroups) {
-                return GroupCreationResult.LimitReached(maxOwnedSharedGroups)
-            }
         }
 
         val group = saveGroupAndUpdateUser(name, ownerId, GroupType.SHARED, currency) { existing, newId ->

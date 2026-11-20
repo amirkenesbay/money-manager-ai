@@ -39,10 +39,9 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
-private const val FREE_CATEGORIES_PER_TYPE = 10
+private const val CATEGORIES_PER_TYPE = 1000
 private const val CREATE_CATEGORY = "createCategory"
 private const val DELETE_CATEGORY = "deleteCategory"
-private const val FREE_BUDGETS = 3
 
 @WebMvcTest(controllers = [CategoryController::class])
 @ApiWebLayerSetup
@@ -77,22 +76,12 @@ class CategoryControllerTest {
 
     @Test
     fun `puts a monthly limit on a category`() {
-        `when`(categoryService.setMonthlyLimit(groceries.id!!, BigDecimal("100000"), false, FREE_BUDGETS))
+        `when`(categoryService.setMonthlyLimit(groceries.id!!, BigDecimal("100000"), false))
             .thenReturn(BudgetLimitResult.Updated(groceries.copy(monthlyLimit = BigDecimal("100000"))))
 
         mockMvc.perform(put("/api/v1/groups/$groupId/categories/${groceries.id}/limit").withTelegramAuth().json("""{"amount":"100000"}"""))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.monthlyLimit").value(100000))
-    }
-
-    @Test
-    fun `explains the free budget limit`() {
-        `when`(categoryService.setMonthlyLimit(groceries.id!!, BigDecimal("5000"), false, FREE_BUDGETS)).thenReturn(BudgetLimitResult.LimitReached(FREE_BUDGETS))
-
-        mockMvc.perform(put("/api/v1/groups/$groupId/categories/${groceries.id}/limit").withTelegramAuth().json("""{"amount":"5000"}"""))
-            .andExpect(status().isUnprocessableContent)
-            .andExpect(jsonPath("$.code").value("BUDGET_LIMIT_REACHED"))
-            .andExpect(jsonPath("$.details.limit").value(FREE_BUDGETS))
     }
 
     @Test
@@ -139,7 +128,7 @@ class CategoryControllerTest {
     @Test
     fun `creates a category with a trimmed name`() {
         val cafe = Category(ObjectId(), "Кафе", "☕", CategoryType.EXPENSE, groupId)
-        `when`(categoryService.createCategory(TEST_USER_ID, "Кафе", "☕", CategoryType.EXPENSE, groupId, FREE_CATEGORIES_PER_TYPE))
+        `when`(categoryService.createCategory(TEST_USER_ID, "Кафе", "☕", CategoryType.EXPENSE, groupId, CATEGORIES_PER_TYPE))
             .thenReturn(CategoryCreationResult.Created(cafe))
 
         mockMvc.perform(post(categoriesPath).withTelegramAuth().json(createBody(name = "  Кафе  ")))
@@ -162,7 +151,7 @@ class CategoryControllerTest {
 
     @Test
     fun `explains a duplicate name`() {
-        `when`(categoryService.createCategory(TEST_USER_ID, "Кафе", "☕", CategoryType.EXPENSE, groupId, FREE_CATEGORIES_PER_TYPE))
+        `when`(categoryService.createCategory(TEST_USER_ID, "Кафе", "☕", CategoryType.EXPENSE, groupId, CATEGORIES_PER_TYPE))
             .thenReturn(CategoryCreationResult.Duplicate)
 
         mockMvc.perform(post(categoriesPath).withTelegramAuth().json(createBody()))
@@ -172,14 +161,14 @@ class CategoryControllerTest {
     }
 
     @Test
-    fun `offers premium when the free limit is reached`() {
-        `when`(categoryService.createCategory(TEST_USER_ID, "Кафе", "☕", CategoryType.EXPENSE, groupId, FREE_CATEGORIES_PER_TYPE))
-            .thenReturn(CategoryCreationResult.LimitReached(FREE_CATEGORIES_PER_TYPE))
+    fun `explains that the category limit is reached`() {
+        `when`(categoryService.createCategory(TEST_USER_ID, "Кафе", "☕", CategoryType.EXPENSE, groupId, CATEGORIES_PER_TYPE))
+            .thenReturn(CategoryCreationResult.LimitReached(CATEGORIES_PER_TYPE))
 
         mockMvc.perform(post(categoriesPath).withTelegramAuth().json(createBody()))
             .andExpect(status().isUnprocessableContent)
             .andExpect(jsonPath("$.code").value("CATEGORY_LIMIT_REACHED"))
-            .andExpect(jsonPath("$.details.limit").value(FREE_CATEGORIES_PER_TYPE))
+            .andExpect(jsonPath("$.details.limit").value(CATEGORIES_PER_TYPE))
     }
 
     @Test

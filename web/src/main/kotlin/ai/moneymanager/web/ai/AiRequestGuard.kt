@@ -17,9 +17,8 @@ import ai.moneymanager.web.time.UserCalendar
 import org.springframework.stereotype.Component
 
 private const val LIMIT_DETAIL = "limit"
-private const val RESET_DETAIL = "resetInSeconds"
+private const val RESET_DATE_DETAIL = "resetDate"
 private const val RETRY_DETAIL = "retryAfterSeconds"
-private const val SECONDS_IN_HOUR = 3600L
 
 @Component
 class AiRequestGuard(
@@ -32,11 +31,11 @@ class AiRequestGuard(
     fun requireQuota(user: UserInfo) {
         val result = aiRateLimitService.tryConsume(checkNotNull(user.telegramUserId), user.hasActivePaidSubscription())
         if (result !is AiRateLimitResult.Exceeded) return
-        val resetInHours = (result.resetInSeconds / SECONDS_IN_HOUR).coerceAtLeast(1)
         throw ApiException(
             code = ApiErrorCode.AI_LIMIT_REACHED,
-            messageArgs = listOf(result.limit, resetInHours),
-            details = mapOf(LIMIT_DETAIL to result.limit, RESET_DETAIL to result.resetInSeconds),
+            messageKey = result.messageKey,
+            messageArgs = result.messageArgs(user.language),
+            details = mapOf(LIMIT_DETAIL to result.limit, RESET_DATE_DETAIL to result.resetDate.toString()),
         )
     }
 

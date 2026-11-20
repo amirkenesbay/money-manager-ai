@@ -101,7 +101,7 @@ class CategoryController(
     fun create(user: UserInfo, @PathVariable groupId: ObjectId, @RequestBody request: CreateCategoryRequest): CategoryResponse {
         groupAccessGuard.requireMember(user, groupId)
         val name = requireName(request.name, MAX_CATEGORY_NAME_LENGTH)
-        val maxPerType = subscriptionLimitsService.maxCategoriesPerType(user.hasActivePaidSubscription())
+        val maxPerType = subscriptionLimitsService.maxCategoriesPerType
         return when (val result = categoryService.createCategory(checkNotNull(user.telegramUserId), name, normalizeIcon(request.icon), request.type, groupId, maxPerType)) {
             is CategoryCreationResult.Created -> result.category.toResponse()
             CategoryCreationResult.Duplicate -> throw duplicate(name)
@@ -137,10 +137,8 @@ class CategoryController(
         groupAccessGuard.requireMember(user, groupId)
         groupCategoryLookup.requireCategory(groupId, categoryId)
         if (request.amount != null && request.amount.signum() <= 0) throw badRequest(BUDGET_AMOUNT_KEY)
-        val maxBudgets = subscriptionLimitsService.maxBudgets(user.hasActivePaidSubscription())
-        return when (val result = categoryService.setMonthlyLimit(categoryId, request.amount, request.rollover, maxBudgets)) {
+        return when (val result = categoryService.setMonthlyLimit(categoryId, request.amount, request.rollover)) {
             is BudgetLimitResult.Updated -> result.category.toResponse()
-            is BudgetLimitResult.LimitReached -> throw limitReached(ApiErrorCode.BUDGET_LIMIT_REACHED, result.limit)
             BudgetLimitResult.NotExpense -> throw badRequest(BUDGET_INCOME_KEY)
             BudgetLimitResult.NotFound -> throw groupCategoryLookup.notFound()
         }

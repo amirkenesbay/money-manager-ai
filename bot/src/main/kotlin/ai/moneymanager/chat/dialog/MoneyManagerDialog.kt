@@ -1,7 +1,6 @@
 package ai.moneymanager.chat.dialog
 
 import ai.moneymanager.chat.transition.imports.importFileDialog
-import ai.moneymanager.service.FinanceReportService
 import ai.moneymanager.chat.reply.finance.FinanceHistoryFormatter
 import ai.moneymanager.chat.telegram.toTelegramProfile
 import ai.moneymanager.chat.transition.access.blockedUserDialog
@@ -77,7 +76,6 @@ fun ChatBuilder<MoneyManagerState, MoneyManagerContext>.moneyManagerDialog(
     financeHistoryService: FinanceHistoryService,
     financeHistoryFormatter: FinanceHistoryFormatter,
     financeReportFormatter: FinanceReportFormatter,
-    financeReportService: FinanceReportService,
     notificationService: NotificationService,
     localizationService: LocalizationService,
     aiActionExecutor: AiActionExecutor,
@@ -106,12 +104,12 @@ fun ChatBuilder<MoneyManagerState, MoneyManagerContext>.moneyManagerDialog(
         joinGroupDialogTransitions(groupService, userInfoService, financeOperationService, localizationService, onboardingService, miniAppGateway)
         settingsDialogTransitions()
         languageDialogTransitions(onboardingService)
-        currencyDialogTransitions(groupService, subscriptionLimitsService)
+        currencyDialogTransitions(groupService)
         balanceDialogTransitions(groupService, userInfoService, financeOperationService, miniAppGateway)
         groupDialogTransitions(groupService, categoryService, userInfoService, localizationService)
         categoryDialogTransitions(categoryService, groupService, localizationService, subscriptionLimitsService)
-        financeDialogTransitions(categoryService, financeOperationService, financeHistoryService, financeHistoryFormatter, financeReportFormatter, financeReportService, userInfoService, groupService, subscriptionLimitsService, localizationService)
-        notificationDialogTransitions(notificationService, userInfoService, subscriptionLimitsService)
+        financeDialogTransitions(categoryService, financeOperationService, financeHistoryService, financeHistoryFormatter, financeReportFormatter, userInfoService, groupService)
+        notificationDialogTransitions(notificationService, userInfoService)
         aiDialogTransitions(aiActionExecutor, aiRequestHandler, localizationService)
         repeatButtonOnlyStepTransitions()
         adminDialogTransitions(adminService, userInfoService)

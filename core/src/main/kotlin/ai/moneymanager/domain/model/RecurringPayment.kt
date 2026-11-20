@@ -22,6 +22,5 @@ data class RecurringDraft(
 
 sealed interface RecurringSaveResult {
     data class Saved(val payment: RecurringPaymentEntity) : RecurringSaveResult
-    data class LimitReached(val limit: Int) : RecurringSaveResult
     data object NotFound : RecurringSaveResult
 }

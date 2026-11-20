@@ -80,7 +80,7 @@ class MoneyManagerReplyConfig {
             languageSelectReply(localizationService)
             currencySelectReply(localizationService)
             subscriptionViewReply(localizationService, subscriptionLimitsService)
-            proInfoReply(localizationService)
+            proInfoReply(localizationService, subscriptionLimitsService)
 
             balanceOnboardingPromptReply(localizationService)
             balanceOnboardingEnterAmountReply(localizationService)

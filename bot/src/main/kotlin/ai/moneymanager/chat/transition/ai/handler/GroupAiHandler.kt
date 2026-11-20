@@ -11,7 +11,6 @@ import ai.moneymanager.domain.model.nlp.AiPendingAction
 import ai.moneymanager.domain.model.nlp.BotCommand
 import ai.moneymanager.service.GroupService
 import ai.moneymanager.service.LocalizationService
-import ai.moneymanager.service.SubscriptionLimitsService
 import ai.moneymanager.service.UserInfoService
 import org.springframework.stereotype.Component
 
@@ -23,7 +22,6 @@ private const val LIST_LINE_SEPARATOR = "\n"
 class GroupAiHandler(
     private val groupService: GroupService,
     private val userInfoService: UserInfoService,
-    private val subscriptionLimitsService: SubscriptionLimitsService,
     private val localizationService: LocalizationService
 ) : AiDomainHandler {
     override fun canHandle(command: BotCommand): Boolean = when (command) {
@@ -134,12 +132,8 @@ class GroupAiHandler(
         context: MoneyManagerContext,
         lang: String?
     ): String {
-        val hasPaidSubscription = context.userInfo?.hasActivePaidSubscription() == true
-        val maxOwnedSharedGroups = subscriptionLimitsService.maxOwnedSharedGroups(hasPaidSubscription)
-
-        return when (val result = groupService.createGroup(userId, action.name, maxOwnedSharedGroups = maxOwnedSharedGroups)) {
+        return when (val result = groupService.createGroup(userId, action.name)) {
             is GroupCreationResult.Duplicate -> localizationService.t("ai.group.create.duplicate", lang, escapeHtml(action.name))
-            is GroupCreationResult.LimitReached -> localizationService.t("ai.group.create.limit_reached", lang, result.limit)
             is GroupCreationResult.Created -> {
                 refreshUserInfo(userId, context)
                 val inviteAnchor = link(

@@ -12,7 +12,6 @@ import ai.moneymanager.service.CategoryService
 import ai.moneymanager.service.GroupService
 import ai.moneymanager.service.account.AccountService
 import ai.moneymanager.service.RecurringPaymentService
-import ai.moneymanager.service.SubscriptionLimitsService
 import ai.moneymanager.service.UserInfoService
 import ai.moneymanager.testing.TEST_USER_ID
 import ai.moneymanager.testing.testGroup
@@ -46,11 +45,10 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 private val RECURRING_TODAY: LocalDate = LocalDate.of(2026, 11, 15)
-private const val FREE_RULES = 3
 
 @WebMvcTest(controllers = [RecurringController::class])
 @ApiWebLayerSetup
-@Import(GroupAccessGuard::class, GroupCategoryLookup::class, OperationDraftFactory::class, UserCalendar::class, SubscriptionLimitsService::class)
+@Import(GroupAccessGuard::class, GroupCategoryLookup::class, OperationDraftFactory::class, UserCalendar::class)
 class RecurringControllerTest {
     @Autowired
     private lateinit var mockMvc: MockMvc
@@ -90,24 +88,13 @@ class RecurringControllerTest {
 
     @Test
     fun `creates a recurring payment after the first one is recorded`() {
-        `when`(recurringPaymentService.create(TEST_USER_ID, groupId, draft, true, FREE_RULES, RECURRING_TODAY))
+        `when`(recurringPaymentService.create(TEST_USER_ID, groupId, draft, true, RECURRING_TODAY))
             .thenReturn(RecurringSaveResult.Saved(payment(RecurringMode.AUTO)))
 
         mockMvc.perform(post("/api/v1/groups/$groupId/recurring").withTelegramAuth().json(body(firstRecorded = true)))
             .andExpect(status().isCreated)
             .andExpect(jsonPath("$.nextDate").value("2026-12-15"))
             .andExpect(jsonPath("$.monthlyAmount").value("3500.00"))
-    }
-
-    @Test
-    fun `explains the free limit`() {
-        `when`(recurringPaymentService.create(TEST_USER_ID, groupId, draft, false, FREE_RULES, RECURRING_TODAY))
-            .thenReturn(RecurringSaveResult.LimitReached(FREE_RULES))
-
-        mockMvc.perform(post("/api/v1/groups/$groupId/recurring").withTelegramAuth().json(body()))
-            .andExpect(status().isUnprocessableContent)
-            .andExpect(jsonPath("$.code").value("RECURRING_LIMIT_REACHED"))
-            .andExpect(jsonPath("$.details.limit").value(FREE_RULES))
     }
 
     @Test

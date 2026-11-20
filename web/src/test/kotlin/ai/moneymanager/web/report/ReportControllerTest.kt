@@ -2,7 +2,6 @@ package ai.moneymanager.web.report
 
 import ai.moneymanager.domain.model.Category
 import ai.moneymanager.domain.model.CategoryType
-import ai.moneymanager.domain.model.SubscriptionTier
 import ai.moneymanager.domain.model.UserInfo
 import ai.moneymanager.domain.model.report.AnalyticsReport
 import ai.moneymanager.domain.model.report.CategoryComparison
@@ -14,11 +13,9 @@ import ai.moneymanager.domain.model.report.ExpensiveDay
 import ai.moneymanager.domain.model.report.MaxExpense
 import ai.moneymanager.domain.model.report.MemberTotal
 import ai.moneymanager.domain.model.report.MembersReport
-import ai.moneymanager.service.CATEGORY_REPORT_DEFAULT_MONTHS
 import ai.moneymanager.service.CategoryService
 import ai.moneymanager.service.FinanceReportService
 import ai.moneymanager.service.GroupService
-import ai.moneymanager.service.SubscriptionLimitsService
 import ai.moneymanager.service.UserInfoService
 import ai.moneymanager.testing.TEST_USER_ID
 import ai.moneymanager.testing.testGroup
@@ -26,13 +23,11 @@ import ai.moneymanager.testing.testUser
 import ai.moneymanager.web.ApiWebLayerSetup
 import ai.moneymanager.web.access.GroupAccessGuard
 import ai.moneymanager.web.access.GroupCategoryLookup
-import ai.moneymanager.web.access.HistoryAccessPolicy
 import ai.moneymanager.web.security.TestInitData
 import ai.moneymanager.web.withTelegramAuth
 import org.bson.types.ObjectId
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.mockito.Mockito.mockingDetails
 import org.mockito.Mockito.`when`
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.TestConfiguration
@@ -48,18 +43,16 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.math.BigDecimal
 import java.time.Clock
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.YearMonth
 import java.time.ZoneOffset
 
 private const val SALARY_DAY = 25
 private val TODAY: LocalDate = LocalDate.of(2026, 10, 15)
 private val CURRENT_MONTH: YearMonth = YearMonth.from(TODAY)
-private const val REPORT_METHOD_PREFIX = "build"
 
 @WebMvcTest(controllers = [ReportController::class])
 @ApiWebLayerSetup
-@Import(GroupAccessGuard::class, GroupCategoryLookup::class, HistoryAccessPolicy::class, SubscriptionLimitsService::class, ReportResponseFactory::class)
+@Import(GroupAccessGuard::class, GroupCategoryLookup::class, ReportResponseFactory::class)
 class ReportControllerTest {
     @Autowired
     private lateinit var mockMvc: MockMvc
@@ -96,9 +89,6 @@ class ReportControllerTest {
         `when`(groupService.getGroup(foreignGroupId)).thenReturn(testGroup(foreignGroupId, members = setOf(TEST_USER_ID + 1)))
         `when`(categoryService.getCategory(groceries.id!!)).thenReturn(groceries)
         `when`(categoryService.getCategory(foreignCategory.id!!)).thenReturn(foreignCategory)
-        listOf(1, CATEGORY_REPORT_DEFAULT_MONTHS).forEach { months ->
-            `when`(financeReportService.categoryReportStart(months)).thenReturn(CURRENT_MONTH.minusMonths(months - 1L).atDay(1))
-        }
     }
 
     @Test
@@ -143,25 +133,7 @@ class ReportControllerTest {
     }
 
     @Test
-    fun `analytics of a month beyond free history asks for premium`() {
-        mockMvc.perform(get("/api/v1/groups/$groupId/reports/analytics").withTelegramAuth().param("month", "2026-07"))
-            .andExpect(status().isUnprocessableContent)
-            .andExpect(jsonPath("$.code").value("PREMIUM_REQUIRED"))
-
-        assertNoReportBuilt()
-    }
-
-    @Test
-    fun `comparison needs the previous month, so free users are asked for premium`() {
-        mockMvc.perform(get("/api/v1/groups/$groupId/reports/comparison").withTelegramAuth())
-            .andExpect(status().isUnprocessableContent)
-
-        assertNoReportBuilt()
-    }
-
-    @Test
-    fun `comparison pairs both months for premium users`() {
-        givenCurrentUser(premiumUser())
+    fun `comparison pairs both months`() {
         `when`(financeReportService.buildComparisonReport(groupId, CURRENT_MONTH.minusMonths(1).atDay(1), null)).thenReturn(
             ComparisonReport(
                 previousMonthName = "Сен", currentMonthName = "Окт", year = "2026",
@@ -214,14 +186,6 @@ class ReportControllerTest {
     }
 
     @Test
-    fun `category trend over several months asks free users for premium`() {
-        mockMvc.perform(get("/api/v1/groups/$groupId/reports/category").withTelegramAuth().param("categoryId", groceries.id!!.toHexString()))
-            .andExpect(status().isUnprocessableContent)
-
-        assertNoReportBuilt()
-    }
-
-    @Test
     fun `category of another group is not found`() {
         mockMvc.perform(get("/api/v1/groups/$groupId/reports/category").withTelegramAuth().param("categoryId", foreignCategory.id!!.toHexString()))
             .andExpect(status().isNotFound)
@@ -241,14 +205,7 @@ class ReportControllerTest {
             .andExpect(status().isForbidden)
     }
 
-    private fun premiumUser() = testUser().copy(subscriptionTier = SubscriptionTier.PAID, subscriptionExpiresAt = LocalDateTime.now().plusDays(1))
-
     private fun givenCurrentUser(user: UserInfo) {
         `when`(userInfoService.getOrCreate(TestInitData.profile())).thenReturn(user)
-    }
-
-    private fun assertNoReportBuilt() {
-        val built = mockingDetails(financeReportService).invocations.any { it.method.name.startsWith(REPORT_METHOD_PREFIX) }
-        check(!built) { "report must not be built" }
     }
 }

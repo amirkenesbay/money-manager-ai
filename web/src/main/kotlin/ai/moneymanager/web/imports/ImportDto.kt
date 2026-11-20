@@ -32,7 +32,6 @@ data class ImportPreviewResponse(
     val to: LocalDate?,
     val skipped: Map<SkipReason, Int>,
     val categories: List<ImportCategoryResponse>,
-    val importsLeft: Int?,
 )
 
 data class ImportColumnsRequest(
@@ -60,10 +59,9 @@ data class ImportResultResponse(
     val createdCategories: Int,
     val from: LocalDate?,
     val to: LocalDate?,
-    val historyLimited: Boolean,
 )
 
-fun ImportPreview.toResponse(importsLeft: Int?) = ImportPreviewResponse(
+fun ImportPreview.toResponse() = ImportPreviewResponse(
     token = token,
     source = source,
     columns = columns.map { ImportColumnResponse(it.header, it.samples, it.role) },
@@ -73,5 +71,4 @@ fun ImportPreview.toResponse(importsLeft: Int?) = ImportPreviewResponse(
     to = to,
     skipped = skipped,
     categories = categories.map { ImportCategoryResponse(it.key, it.name, it.type, it.count, it.existingId) },
-    importsLeft = importsLeft,
 )

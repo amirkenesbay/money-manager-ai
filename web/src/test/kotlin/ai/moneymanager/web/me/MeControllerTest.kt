@@ -7,9 +7,7 @@ import ai.moneymanager.metrics.MessageType
 import ai.moneymanager.metrics.MessageMetrics
 import ai.moneymanager.domain.model.AppHint
 import ai.moneymanager.domain.model.DigestKind
-import ai.moneymanager.domain.model.PREMIUM_PRICES
 import ai.moneymanager.domain.model.PREMIUM_SUBSCRIBE_LINK
-import ai.moneymanager.domain.model.SubscriptionPeriod
 import ai.moneymanager.domain.model.SubscriptionTier
 import ai.moneymanager.domain.model.UserAccess
 import ai.moneymanager.domain.model.UserInfo
@@ -105,7 +103,7 @@ class MeControllerTest {
             .andExpect(jsonPath("$.subscription.tier").value("FREE"))
             .andExpect(jsonPath("$.subscription.expiresAt").value(nullValue()))
             .andExpect(jsonPath("$.subscription.subscribeUrl").value(PREMIUM_SUBSCRIBE_LINK))
-            .andExpectLimits(paid = false)
+            .andExpectPaidAiCap()
     }
 
     @Test
@@ -117,7 +115,7 @@ class MeControllerTest {
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.subscription.tier").value("PAID"))
             .andExpect(jsonPath("$.subscription.expiresAt").value(expiresAt.atZone(ZoneId.systemDefault()).toInstant().toString()))
-            .andExpectLimits(paid = true)
+            .andExpectPaidAiCap()
     }
 
     @Test
@@ -128,7 +126,7 @@ class MeControllerTest {
         mockMvc.perform(get(ME_PATH).withTelegramAuth())
             .andExpect(jsonPath("$.subscription.tier").value("FREE"))
             .andExpect(jsonPath("$.subscription.expiresAt").value(nullValue()))
-            .andExpectLimits(paid = false)
+            .andExpectPaidAiCap()
     }
 
     @Test
@@ -213,17 +211,15 @@ class MeControllerTest {
     }
 
     @Test
-    fun `describes premium with its limits and price`() {
+    fun `describes premium with its daily AI cap and no free comparison`() {
         givenCurrentUser(testUser())
 
         mockMvc.perform(get(ME_PATH).withTelegramAuth())
-            .andExpect(jsonPath("$.subscription.freeLimits.categoriesPerType").value(limits.maxCategoriesPerType(false)))
-            .andExpect(jsonPath("$.subscription.paidLimits.categoriesPerType").value(limits.maxCategoriesPerType(true)))
-            .andExpect(jsonPath("$.subscription.paidLimits.ownedSharedGroups").value(nullValue()))
-            .andExpect(jsonPath("$.subscription.prices[0].period").value(PREMIUM_PRICES[0].period.name))
-            .andExpect(jsonPath("$.subscription.prices[0].amount").value(PREMIUM_PRICES[0].amount.toPlainString()))
-            .andExpect(jsonPath("$.subscription.prices[0].currency").value(PREMIUM_PRICES[0].currency.name))
-            .andExpect(jsonPath("$.subscription.prices[1].period").value(SubscriptionPeriod.YEAR.name))
+            .andExpectPaidAiCap()
+            .andExpect(jsonPath("$.subscription.limits").doesNotExist())
+            .andExpect(jsonPath("$.subscription.freeLimits").doesNotExist())
+            .andExpect(jsonPath("$.subscription.paidLimits").doesNotExist())
+            .andExpect(jsonPath("$.subscription.prices").doesNotExist())
     }
 
     @Test
@@ -234,7 +230,7 @@ class MeControllerTest {
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.subscription.tier").value("PAID"))
             .andExpect(jsonPath("$.subscription.expiresAt").value(nullValue()))
-            .andExpectLimits(paid = true)
+            .andExpectPaidAiCap()
     }
 
     @Test
@@ -289,11 +285,6 @@ class MeControllerTest {
         check(mockingDetails(onboardingService).invocations.isEmpty()) { "onboarding must not be called" }
     }
 
-    private fun ResultActions.andExpectLimits(paid: Boolean): ResultActions = this
-        .andExpect(jsonPath("$.subscription.limits.aiRequestsPerDay").value(limits.maxAiRequestsPerDay(paid)))
-        .andExpect(jsonPath("$.subscription.limits.categoriesPerType").value(limits.maxCategoriesPerType(paid)))
-        .andExpect(jsonPath("$.subscription.limits.ownedSharedGroups").value(limits.maxOwnedSharedGroups(paid)))
-        .andExpect(jsonPath("$.subscription.limits.activeNotifications").value(limits.maxActiveNotifications(paid)))
-        .andExpect(jsonPath("$.subscription.limits.historyDaysBack").value(limits.maxHistoryDaysBack(paid)))
-        .andExpect(jsonPath("$.subscription.limits.budgets").value(limits.maxBudgets(paid)))
+    private fun ResultActions.andExpectPaidAiCap(): ResultActions =
+        andExpect(jsonPath("$.subscription.aiRequestsPerDayPaid").value(limits.paidAiRequestsPerDay))
 }

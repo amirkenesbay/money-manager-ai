@@ -6,8 +6,6 @@ import ai.moneymanager.chat.state.MoneyManagerButtonType
 import ai.moneymanager.chat.state.MoneyManagerContext
 import ai.moneymanager.chat.state.MoneyManagerState
 import ai.moneymanager.service.GroupService
-import ai.moneymanager.service.LocalizationService
-import ai.moneymanager.service.SubscriptionLimitsService
 import kz.rmr.chatmachinist.api.transition.DialogBuilder
 import kz.rmr.chatmachinist.model.ActionContext
 import kz.rmr.chatmachinist.widget.CalendarButtonType
@@ -15,13 +13,11 @@ import java.time.LocalDate
 
 fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.financeHistoryTransitions(
     financeHistoryFormatter: FinanceHistoryFormatter,
-    groupService: GroupService,
-    subscriptionLimitsService: SubscriptionLimitsService,
-    localizationService: LocalizationService
+    groupService: GroupService
 ) {
-    openHistoryTransition(financeHistoryFormatter, groupService, subscriptionLimitsService, localizationService)
-    quickDayTransitions(financeHistoryFormatter, groupService, subscriptionLimitsService, localizationService)
-    changePeriodTransitions(financeHistoryFormatter, groupService, subscriptionLimitsService, localizationService)
+    openHistoryTransition(financeHistoryFormatter, groupService)
+    quickDayTransitions(financeHistoryFormatter, groupService)
+    changePeriodTransitions(financeHistoryFormatter, groupService)
     historyCalendarTransitions()
     historyBackTransitions()
 }
@@ -37,9 +33,7 @@ private enum class HistoryQuickDay(
 
 private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.quickDayTransitions(
     financeHistoryFormatter: FinanceHistoryFormatter,
-    groupService: GroupService,
-    subscriptionLimitsService: SubscriptionLimitsService,
-    localizationService: LocalizationService
+    groupService: GroupService
 ) {
     HistoryQuickDay.entries.forEach { quickDay ->
         transition {
@@ -54,7 +48,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.quickDayTransi
                 val day = LocalDate.now().minusDays(quickDay.daysAgo)
                 context.historyStartDate = day
                 context.historyEndDate = day
-                loadReport(financeHistoryFormatter, groupService, subscriptionLimitsService, localizationService)
+                loadReport(financeHistoryFormatter, groupService)
             }
 
             then {
@@ -66,9 +60,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.quickDayTransi
 
 private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.openHistoryTransition(
     financeHistoryFormatter: FinanceHistoryFormatter,
-    groupService: GroupService,
-    subscriptionLimitsService: SubscriptionLimitsService,
-    localizationService: LocalizationService
+    groupService: GroupService
 ) {
     transition {
         name = "Open finance history"
@@ -82,7 +74,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.openHistoryTra
             val now = LocalDate.now()
             context.historyStartDate = now.withDayOfMonth(1)
             context.historyEndDate = now.withDayOfMonth(now.lengthOfMonth())
-            loadReport(financeHistoryFormatter, groupService, subscriptionLimitsService, localizationService)
+            loadReport(financeHistoryFormatter, groupService)
         }
 
         then {
@@ -93,9 +85,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.openHistoryTra
 
 private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.changePeriodTransitions(
     financeHistoryFormatter: FinanceHistoryFormatter,
-    groupService: GroupService,
-    subscriptionLimitsService: SubscriptionLimitsService,
-    localizationService: LocalizationService
+    groupService: GroupService
 ) {
     transition {
         name = "Open period selection"
@@ -122,7 +112,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.changePeriodTr
             val now = LocalDate.now()
             context.historyStartDate = now.withDayOfMonth(1)
             context.historyEndDate = now.withDayOfMonth(now.lengthOfMonth())
-            loadReport(financeHistoryFormatter, groupService, subscriptionLimitsService, localizationService)
+            loadReport(financeHistoryFormatter, groupService)
         }
 
         then {
@@ -142,7 +132,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.changePeriodTr
             val lastMonth = LocalDate.now().minusMonths(1)
             context.historyStartDate = lastMonth.withDayOfMonth(1)
             context.historyEndDate = lastMonth.withDayOfMonth(lastMonth.lengthOfMonth())
-            loadReport(financeHistoryFormatter, groupService, subscriptionLimitsService, localizationService)
+            loadReport(financeHistoryFormatter, groupService)
         }
 
         then {
@@ -162,7 +152,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.changePeriodTr
             val now = LocalDate.now()
             context.historyStartDate = now.withDayOfYear(1)
             context.historyEndDate = now.withMonth(12).withDayOfMonth(31)
-            loadReport(financeHistoryFormatter, groupService, subscriptionLimitsService, localizationService)
+            loadReport(financeHistoryFormatter, groupService)
         }
 
         then {
@@ -225,7 +215,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.changePeriodTr
 
         action {
             context.historyEndDate = LocalDate.now()
-            loadReport(financeHistoryFormatter, groupService, subscriptionLimitsService, localizationService)
+            loadReport(financeHistoryFormatter, groupService)
         }
 
         then {
@@ -243,7 +233,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.changePeriodTr
 
         action {
             context.historyEndDate = LocalDate.now().minusDays(1)
-            loadReport(financeHistoryFormatter, groupService, subscriptionLimitsService, localizationService)
+            loadReport(financeHistoryFormatter, groupService)
         }
 
         then {
@@ -289,7 +279,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.changePeriodTr
                     dayText.toInt()
                 )
             }
-            loadReport(financeHistoryFormatter, groupService, subscriptionLimitsService, localizationService)
+            loadReport(financeHistoryFormatter, groupService)
         }
 
         then {
@@ -532,19 +522,13 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.historyBackTra
 
 private fun ActionContext<MoneyManagerState, MoneyManagerContext>.loadReport(
     financeHistoryFormatter: FinanceHistoryFormatter,
-    groupService: GroupService,
-    subscriptionLimitsService: SubscriptionLimitsService,
-    localizationService: LocalizationService
+    groupService: GroupService
 ) {
     val groupId = context.userInfo?.activeGroupId ?: return
     val startDate = context.historyStartDate ?: return
     val endDate = context.historyEndDate ?: return
     val language = context.userInfo?.language
 
-    subscriptionLimitsService.premiumRequiredText(startDate, context.userInfo, localizationService)?.let {
-        context.historyReport = it
-        return
-    }
 
     val currency = resolveCurrency(groupService, groupId)
     context.historyReport = financeHistoryFormatter.generateReport(groupId, startDate, endDate, currency, language)

@@ -25,7 +25,6 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 private const val OWNER_ID = 42L
-private const val FREE_RULES = 3
 private val TODAY: LocalDate = LocalDate.of(2026, 11, 15)
 
 class RecurringPaymentServiceTest {
@@ -48,16 +47,9 @@ class RecurringPaymentServiceTest {
 
     @Test
     fun `starts from the next date when the first payment is already recorded`() {
-        val saved = service.create(OWNER_ID, groupId, draft.copy(startDate = TODAY), firstRecorded = true, FREE_RULES, TODAY)
+        val saved = service.create(OWNER_ID, groupId, draft.copy(startDate = TODAY), firstRecorded = true, TODAY)
 
         assertThat((saved as RecurringSaveResult.Saved).payment.nextDate).isEqualTo(LocalDate.of(2026, 12, 15))
-    }
-
-    @Test
-    fun `does not let a free user keep more active payments than allowed`() {
-        `when`(repository.countByCreatorIdAndActiveTrue(OWNER_ID)).thenReturn(FREE_RULES.toLong())
-
-        assertThat(service.create(OWNER_ID, groupId, draft, firstRecorded = false, FREE_RULES, TODAY)).isEqualTo(RecurringSaveResult.LimitReached(FREE_RULES))
     }
 
     @Test

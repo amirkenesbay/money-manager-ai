@@ -10,16 +10,13 @@ import ai.moneymanager.domain.model.MAX_NOTIFICATION_NAME_LENGTH
 import ai.moneymanager.chat.state.MoneyManagerButtonType
 import ai.moneymanager.chat.state.MoneyManagerContext
 import ai.moneymanager.chat.state.MoneyManagerState
-import ai.moneymanager.domain.model.NotificationCreationResult
 import ai.moneymanager.chat.state.QuickTemplates
 import ai.moneymanager.service.NotificationService
-import ai.moneymanager.service.SubscriptionLimitsService
 import kz.rmr.chatmachinist.api.transition.DialogBuilder
 import kz.rmr.chatmachinist.model.EventType
 
 fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.notificationCreateTransitions(
-    notificationService: NotificationService,
-    subscriptionLimitsService: SubscriptionLimitsService
+    notificationService: NotificationService
 ) {
     transition {
         name = "Save notification icon"
@@ -400,10 +397,8 @@ fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.notificationCreateTran
         }
         action {
             val timezone = context.userInfo?.timezone ?: FALLBACK_TIMEZONE
-            val hasPaidSubscription = context.userInfo?.hasActivePaidSubscription() == true
-            val maxActiveNotifications = subscriptionLimitsService.maxActiveNotifications(hasPaidSubscription)
 
-            val result = notificationService.createNotification(
+            notificationService.createNotification(
                 telegramUserId = user.id,
                 name = context.notifNameInput!!,
                 icon = context.notifIconInput,
@@ -414,12 +409,8 @@ fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.notificationCreateTran
                 dayOfWeek = context.notifDayOfWeek,
                 dayOfMonth = context.notifDayOfMonth,
                 monthOfYear = context.notifMonthOfYear,
-                userTimezone = timezone,
-                maxActiveNotifications = maxActiveNotifications
+                userTimezone = timezone
             )
-            if (result is NotificationCreationResult.LimitReached) {
-                context.notifLimitReached = result.limit
-            }
             context.clearNotificationInput()
             context.notifications = notificationService.getNotifications(user.id)
         }

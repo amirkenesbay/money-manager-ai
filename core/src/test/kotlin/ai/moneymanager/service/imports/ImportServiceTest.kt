@@ -31,7 +31,6 @@ private const val FILE = """date;categoryName;comment;outcome;income
 2026-11-03;Кафе;капучино;1500;
 2026-11-03;Продукты;Магнум;3500;
 2026-11-02;Зарплата;;;450000"""
-private const val FREE_IMPORTS = 3
 private const val CATEGORY_LIMIT = 10
 
 class ImportServiceTest {
@@ -53,7 +52,6 @@ class ImportServiceTest {
         `when`(batchRepository.save(any(ImportBatchEntity::class.java))).thenAnswer { invocation ->
             invocation.getArgument<ImportBatchEntity>(0).let { if (it.id == null) it.copy(id = ObjectId()) else it }.also { saved -> batches.removeIf { it.id == saved.id }; batches.add(saved) }
         }
-        `when`(batchRepository.countByUserIdAndUndoneFalse(TEST_USER_ID)).thenAnswer { batches.count { !it.undone }.toLong() }
         `when`(batchRepository.findByIdAndUserId(any(ObjectId::class.java) ?: groupId, anyLong())).thenAnswer { invocation -> batches.firstOrNull { it.id == invocation.getArgument(0) } }
     }
 
@@ -70,14 +68,13 @@ class ImportServiceTest {
     fun `imports everything, creates new categories and undoes the whole batch`() {
         val token = service.read(TEST_USER_ID, group, FILE.toByteArray()).token
 
-        val done = service.commit(token, TEST_USER_ID, group, emptyMap(), FREE_IMPORTS, CATEGORY_LIMIT) as ImportCommit.Done
+        val done = service.commit(token, TEST_USER_ID, group, emptyMap(), CATEGORY_LIMIT) as ImportCommit.Done
 
         assertThat(done.result.count).isEqualTo(3)
         assertThat(done.result.createdCategories).isEqualTo(1)
         assertThat(operations.operations).allMatch { it.importId == done.result.importId }
         assertThat(service.undo(TEST_USER_ID, group, done.result.importId)).isTrue()
         assertThat(operations.operations).isEmpty()
-        assertThat(service.importsUsed(TEST_USER_ID)).isZero()
     }
 
     @Test
@@ -86,18 +83,10 @@ class ImportServiceTest {
         val preview = service.read(TEST_USER_ID, group, FILE.toByteArray())
         val cafe = preview.categories.first { it.name == "Кафе" }
 
-        val done = service.commit(preview.token, TEST_USER_ID, group, mapOf(cafe.key to CategoryDecision.Skip), FREE_IMPORTS, CATEGORY_LIMIT) as ImportCommit.Done
+        val done = service.commit(preview.token, TEST_USER_ID, group, mapOf(cafe.key to CategoryDecision.Skip), CATEGORY_LIMIT) as ImportCommit.Done
 
         assertThat(preview.skipped).containsEntry(SkipReason.DUPLICATE, 1)
         assertThat(done.result.count).isEqualTo(1)
-    }
-
-    @Test
-    fun `stops at the free number of imports`() {
-        repeat(FREE_IMPORTS) { batches.add(ImportBatchEntity(id = ObjectId(), userId = TEST_USER_ID, groupId = groupId, source = null, count = 1)) }
-        val token = service.read(TEST_USER_ID, group, FILE.toByteArray()).token
-
-        assertThat(service.commit(token, TEST_USER_ID, group, emptyMap(), FREE_IMPORTS, CATEGORY_LIMIT)).isEqualTo(ImportCommit.LimitReached(FREE_IMPORTS))
     }
 
     private fun operation(amount: String, description: String) = FinanceOperationEntity(

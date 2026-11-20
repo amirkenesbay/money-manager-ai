@@ -3,7 +3,6 @@ package ai.moneymanager.service
 import org.springframework.context.event.EventListener
 import ai.moneymanager.domain.event.TimezoneChanged
 import ai.moneymanager.domain.model.FrequencyType
-import ai.moneymanager.domain.model.NotificationCreationResult
 import ai.moneymanager.domain.model.NotificationToggleResult
 import ai.moneymanager.repository.NotificationRepository
 import ai.moneymanager.repository.entity.NotificationEntity
@@ -34,13 +33,8 @@ class NotificationService(
         dayOfWeek: DayOfWeek?,
         dayOfMonth: Int?,
         monthOfYear: Int?,
-        userTimezone: String,
-        maxActiveNotifications: Int? = null
-    ): NotificationCreationResult {
-        if (isActiveLimitReached(telegramUserId, maxActiveNotifications)) {
-            return NotificationCreationResult.LimitReached(checkNotNull(maxActiveNotifications))
-        }
-
+        userTimezone: String
+    ): NotificationEntity {
         val nextFireTime = computeNextFireTime(
             frequencyType, customInterval, hour, minute,
             dayOfWeek, dayOfMonth, monthOfYear, userTimezone
@@ -62,7 +56,7 @@ class NotificationService(
 
         val saved = notificationRepository.save(entity)
         log.info("Created notification '{}' for user {}, nextFireTime={}", name, telegramUserId, nextFireTime)
-        return NotificationCreationResult.Created(saved)
+        return saved
     }
 
     fun getNotifications(telegramUserId: Long): List<NotificationEntity> =
@@ -71,13 +65,10 @@ class NotificationService(
     fun getNotification(id: ObjectId): NotificationEntity? =
         notificationRepository.findById(id).orElse(null)
 
-    fun setActive(id: ObjectId, active: Boolean, userTimezone: String, maxActiveNotifications: Int?): NotificationToggleResult {
+    fun setActive(id: ObjectId, active: Boolean, userTimezone: String): NotificationToggleResult {
         val entity = notificationRepository.findById(id).orElse(null) ?: return NotificationToggleResult.NotFound
         if (entity.isActive == active) return NotificationToggleResult.Updated(entity)
         if (!active) return NotificationToggleResult.Updated(notificationRepository.save(entity.copy(isActive = false)))
-        if (isActiveLimitReached(entity.telegramUserId, maxActiveNotifications)) {
-            return NotificationToggleResult.LimitReached(checkNotNull(maxActiveNotifications))
-        }
 
         val nextFireTime = computeNextFireTime(
             entity.frequencyType, entity.customInterval, entity.hour, entity.minute,
@@ -85,10 +76,6 @@ class NotificationService(
         )
         return NotificationToggleResult.Updated(notificationRepository.save(entity.copy(isActive = true, nextFireTime = nextFireTime)))
     }
-
-    private fun isActiveLimitReached(telegramUserId: Long, maxActiveNotifications: Int?): Boolean =
-        maxActiveNotifications != null &&
-            notificationRepository.countByTelegramUserIdAndIsActiveTrue(telegramUserId) >= maxActiveNotifications
 
     fun updateName(id: ObjectId, newName: String): NotificationEntity? {
         val entity = notificationRepository.findById(id).orElse(null) ?: return null

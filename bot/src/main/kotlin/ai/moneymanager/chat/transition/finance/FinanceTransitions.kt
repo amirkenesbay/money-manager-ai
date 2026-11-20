@@ -1,6 +1,5 @@
 package ai.moneymanager.chat.transition.finance
 
-import ai.moneymanager.service.FinanceReportService
 import ai.moneymanager.chat.reply.finance.FinanceHistoryFormatter
 import ai.moneymanager.domain.model.CategoryType
 import ai.moneymanager.chat.state.MoneyManagerButtonType
@@ -11,8 +10,6 @@ import ai.moneymanager.service.FinanceHistoryService
 import ai.moneymanager.service.FinanceOperationService
 import ai.moneymanager.chat.reply.finance.FinanceReportFormatter
 import ai.moneymanager.service.GroupService
-import ai.moneymanager.service.LocalizationService
-import ai.moneymanager.service.SubscriptionLimitsService
 import ai.moneymanager.service.UserInfoService
 import kz.rmr.chatmachinist.api.transition.DialogBuilder
 
@@ -22,19 +19,16 @@ fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.financeDialogTransitio
     financeHistoryService: FinanceHistoryService,
     financeHistoryFormatter: FinanceHistoryFormatter,
     financeReportFormatter: FinanceReportFormatter,
-    financeReportService: FinanceReportService,
     userInfoService: UserInfoService,
-    groupService: GroupService,
-    subscriptionLimitsService: SubscriptionLimitsService,
-    localizationService: LocalizationService
+    groupService: GroupService
 ) {
     openFinanceManagementTransition()
     financeCategoryTransitions(categoryService)
     financeAmountTransitions()
     financeDateTransitions(financeOperationService)
     financeOperationSavedTransitions(categoryService)
-    financeHistoryTransitions(financeHistoryFormatter, groupService, subscriptionLimitsService, localizationService)
-    financeReportTransitions(financeReportFormatter, financeReportService, userInfoService, categoryService, groupService, subscriptionLimitsService, localizationService)
+    financeHistoryTransitions(financeHistoryFormatter, groupService)
+    financeReportTransitions(financeReportFormatter, userInfoService, categoryService, groupService)
     operationEditTransitions(financeHistoryService, financeOperationService, categoryService, groupService)
     financeBackTransitions()
 }

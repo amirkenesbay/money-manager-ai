@@ -2,11 +2,8 @@ package ai.moneymanager.web.notification
 
 import ai.moneymanager.domain.model.DEFAULT_NOTIFICATION_ICON
 import ai.moneymanager.domain.model.FrequencyType
-import ai.moneymanager.domain.model.NotificationCreationResult
-import ai.moneymanager.domain.model.NotificationToggleResult
 import ai.moneymanager.repository.entity.NotificationEntity
 import ai.moneymanager.service.NotificationService
-import ai.moneymanager.service.SubscriptionLimitsService
 import ai.moneymanager.service.UserInfoService
 import ai.moneymanager.testing.TEST_USER_ID
 import ai.moneymanager.testing.testUser
@@ -21,12 +18,10 @@ import org.junit.jupiter.api.Test
 import org.mockito.Mockito.`when`
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
-import org.springframework.context.annotation.Import
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
@@ -35,13 +30,11 @@ import java.time.LocalDateTime
 
 private const val NOTIFICATIONS_PATH = "/api/v1/notifications"
 private const val TIMEZONE = "Asia/Almaty"
-private const val FREE_ACTIVE_LIMIT = 3
 private const val CREATE_NOTIFICATION = "createNotification"
 private const val DELETE_NOTIFICATION = "deleteNotification"
 
 @WebMvcTest(controllers = [NotificationController::class])
 @ApiWebLayerSetup
-@Import(SubscriptionLimitsService::class)
 class NotificationControllerTest {
     @Autowired
     private lateinit var mockMvc: MockMvc
@@ -78,9 +71,9 @@ class NotificationControllerTest {
         val weekly = reminder(id = ObjectId(), owner = TEST_USER_ID).copy(frequencyType = FrequencyType.WEEKLY, dayOfWeek = DayOfWeek.SUNDAY)
         `when`(
             notificationService.createNotification(
-                TEST_USER_ID, "Итоги недели", "📊", FrequencyType.WEEKLY, null, 20, 0, DayOfWeek.SUNDAY, null, null, TIMEZONE, FREE_ACTIVE_LIMIT
+                TEST_USER_ID, "Итоги недели", "📊", FrequencyType.WEEKLY, null, 20, 0, DayOfWeek.SUNDAY, null, null, TIMEZONE
             )
-        ).thenReturn(NotificationCreationResult.Created(weekly))
+        ).thenReturn(weekly)
 
         mockMvc.perform(post(NOTIFICATIONS_PATH).withTelegramAuth().json(body("WEEKLY", dayOfWeek = "SUNDAY", dayOfMonth = 5, customInterval = 4)))
             .andExpect(status().isCreated)
@@ -96,29 +89,6 @@ class NotificationControllerTest {
             .andExpect(status().isBadRequest)
 
         check(!mockInvoked(notificationService, CREATE_NOTIFICATION)) { "an invalid schedule must not be saved" }
-    }
-
-    @Test
-    fun `offers premium when the free limit of active reminders is reached`() {
-        `when`(
-            notificationService.createNotification(
-                TEST_USER_ID, "Итоги недели", "📊", FrequencyType.DAILY, null, 20, 0, null, null, null, TIMEZONE, FREE_ACTIVE_LIMIT
-            )
-        ).thenReturn(NotificationCreationResult.LimitReached(FREE_ACTIVE_LIMIT))
-
-        mockMvc.perform(post(NOTIFICATIONS_PATH).withTelegramAuth().json(body("DAILY")))
-            .andExpect(status().isUnprocessableContent)
-            .andExpect(jsonPath("$.code").value("NOTIFICATION_LIMIT_REACHED"))
-    }
-
-    @Test
-    fun `does not turn on a reminder beyond the free limit`() {
-        `when`(notificationService.setActive(evening.id!!, true, TIMEZONE, FREE_ACTIVE_LIMIT))
-            .thenReturn(NotificationToggleResult.LimitReached(FREE_ACTIVE_LIMIT))
-
-        mockMvc.perform(patch("$NOTIFICATIONS_PATH/${evening.id}").withTelegramAuth().json("""{"isActive":true}"""))
-            .andExpect(status().isUnprocessableContent)
-            .andExpect(jsonPath("$.details.limit").value(FREE_ACTIVE_LIMIT))
     }
 
     @Test

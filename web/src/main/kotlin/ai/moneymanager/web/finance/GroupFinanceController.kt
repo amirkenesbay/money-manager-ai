@@ -8,7 +8,6 @@ import ai.moneymanager.service.FinanceHistoryService
 import ai.moneymanager.service.FinanceOperationService
 import ai.moneymanager.web.API_V1_PREFIX
 import ai.moneymanager.web.access.GroupAccessGuard
-import ai.moneymanager.web.access.HistoryAccessPolicy
 import ai.moneymanager.web.error.ApiErrorCode
 import ai.moneymanager.web.error.ApiException
 import org.bson.types.ObjectId
@@ -31,7 +30,6 @@ private const val RECENT_TAGS_LIMIT = 8
 class GroupFinanceController(
     private val groupAccessGuard: GroupAccessGuard,
     private val financeOperationService: FinanceOperationService,
-    private val historyAccessPolicy: HistoryAccessPolicy,
     private val financeResponseFactory: FinanceResponseFactory,
     private val financeHistoryService: FinanceHistoryService,
     private val clock: Clock,
@@ -68,7 +66,7 @@ class GroupFinanceController(
         val pageNumber = page ?: FIRST_PAGE
         val pageSize = size ?: DEFAULT_PAGE_SIZE
         requireValidRequest(from, to, pageNumber, pageSize)
-        val filter = OperationFilter(groupId, historyStart(user, from), to, type, categoryId, creatorId, q?.takeIf { it.isNotBlank() }, accountIds?.takeIf { it.isNotEmpty() })
+        val filter = OperationFilter(groupId, from, to, type, categoryId, creatorId, q?.takeIf { it.isNotBlank() }, accountIds?.takeIf { it.isNotEmpty() })
         val totals = if (filter.isSearch || creatorId != null) financeOperationService.totals(filter) else null
         return financeResponseFactory.operationsPage(financeOperationService.findOperations(filter, pageNumber, pageSize), totals)
     }
@@ -77,12 +75,6 @@ class GroupFinanceController(
     fun recentTags(user: UserInfo, @PathVariable groupId: ObjectId): List<String> {
         groupAccessGuard.requireMember(user, groupId)
         return financeOperationService.recentTags(groupId, RECENT_TAGS_LIMIT)
-    }
-
-    private fun historyStart(user: UserInfo, requestedFrom: LocalDate?): LocalDate? {
-        if (requestedFrom == null) return historyAccessPolicy.earliestAllowedDate(user)
-        historyAccessPolicy.requireWithinHistory(user, requestedFrom)
-        return requestedFrom
     }
 
     private fun requireValidRequest(from: LocalDate?, to: LocalDate?, page: Int, size: Int) {

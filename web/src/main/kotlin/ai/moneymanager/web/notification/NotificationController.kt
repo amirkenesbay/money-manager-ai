@@ -1,18 +1,15 @@
 package ai.moneymanager.web.notification
 
 import ai.moneymanager.domain.model.DEFAULT_NOTIFICATION_ICON
-import ai.moneymanager.domain.model.NotificationCreationResult
 import ai.moneymanager.domain.model.NotificationToggleResult
 import ai.moneymanager.domain.model.UserInfo
 import ai.moneymanager.repository.entity.NotificationEntity
 import ai.moneymanager.service.NotificationService
-import ai.moneymanager.service.SubscriptionLimitsService
 import ai.moneymanager.web.API_V1_PREFIX
 import ai.moneymanager.web.error.API_ERROR_KEY_PREFIX
 import ai.moneymanager.web.error.ApiErrorCode
 import ai.moneymanager.web.error.ApiException
 import ai.moneymanager.web.error.badRequest
-import ai.moneymanager.web.error.limitReached
 import org.bson.types.ObjectId
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -34,7 +31,6 @@ private const val TIMEZONE_REQUIRED_KEY = "${API_ERROR_KEY_PREFIX}timezone_requi
 @RequestMapping("$API_V1_PREFIX/notifications")
 class NotificationController(
     private val notificationService: NotificationService,
-    private val subscriptionLimitsService: SubscriptionLimitsService,
 ) {
     @GetMapping
     fun notifications(user: UserInfo): List<NotificationResponse> =
@@ -45,7 +41,7 @@ class NotificationController(
     fun create(user: UserInfo, @RequestBody request: NotificationRequest): NotificationResponse {
         val draft = notificationDraft(request)
         val schedule = draft.schedule
-        val result = notificationService.createNotification(
+        return notificationService.createNotification(
             telegramUserId = checkNotNull(user.telegramUserId),
             name = draft.name,
             icon = draft.icon,
@@ -57,12 +53,7 @@ class NotificationController(
             dayOfMonth = schedule.dayOfMonth,
             monthOfYear = schedule.monthOfYear,
             userTimezone = timezoneOf(user),
-            maxActiveNotifications = maxActive(user),
-        )
-        return when (result) {
-            is NotificationCreationResult.Created -> result.notification.toResponse()
-            is NotificationCreationResult.LimitReached -> throw limitReached(ApiErrorCode.NOTIFICATION_LIMIT_REACHED, result.limit)
-        }
+        ).toResponse()
     }
 
     @PutMapping("/{notificationId}")
@@ -89,9 +80,8 @@ class NotificationController(
     @PatchMapping("/{notificationId}")
     fun setActive(user: UserInfo, @PathVariable notificationId: ObjectId, @RequestBody request: NotificationActivityRequest): NotificationResponse {
         requireOwn(user, notificationId)
-        return when (val result = notificationService.setActive(notificationId, request.isActive, timezoneOf(user), maxActive(user))) {
+        return when (val result = notificationService.setActive(notificationId, request.isActive, timezoneOf(user))) {
             is NotificationToggleResult.Updated -> result.notification.toResponse()
-            is NotificationToggleResult.LimitReached -> throw limitReached(ApiErrorCode.NOTIFICATION_LIMIT_REACHED, result.limit)
             NotificationToggleResult.NotFound -> throw notFound()
         }
     }
@@ -107,8 +97,6 @@ class NotificationController(
         notificationService.getNotification(notificationId)?.takeIf { it.telegramUserId == user.telegramUserId } ?: throw notFound()
 
     private fun timezoneOf(user: UserInfo): String = user.timezone ?: throw badRequest(TIMEZONE_REQUIRED_KEY)
-
-    private fun maxActive(user: UserInfo): Int? = subscriptionLimitsService.maxActiveNotifications(user.hasActivePaidSubscription())
 
     private fun notFound() = ApiException(ApiErrorCode.NOT_FOUND, NOTIFICATION_NOT_FOUND_KEY)
 
