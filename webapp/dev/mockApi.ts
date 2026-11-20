@@ -874,6 +874,9 @@ function reminderRoute(reminderId: string | undefined, method: string, body: str
   return ok(reminders.find((reminder) => reminder.id === reminderId) ?? null)
 }
 
+const MOCK_PAYMENT_TOKEN = 'mock-9fK2xQ7pLm4tR8vW'
+let paymentHookEnabled = false
+
 export function route(path: string, query: URLSearchParams, scenario: string, method: string, body: string): MockResponse | null {
   if (path === '/me') {
     if (method === 'PATCH') Object.assign(profile, JSON.parse(body))
@@ -888,6 +891,17 @@ export function route(path: string, query: URLSearchParams, scenario: string, me
     const { kind, muted } = JSON.parse(body) as { kind: DigestKind; muted: boolean }
     profile.mutedDigests = muted ? [...new Set([...profile.mutedDigests, kind])] : profile.mutedDigests.filter((candidate) => candidate !== kind)
     return meScenarios[scenario]()
+  }
+  if (path === '/me/payment-hook') {
+    if (method === 'DELETE') {
+      paymentHookEnabled = false
+      return { status: NO_CONTENT_STATUS, body: null }
+    }
+    if (method === 'POST') {
+      paymentHookEnabled = true
+      return ok({ token: MOCK_PAYMENT_TOKEN })
+    }
+    return ok({ enabled: paymentHookEnabled })
   }
   if (path === '/groups') {
     if (method === 'POST') return createGroup(body, scenario)

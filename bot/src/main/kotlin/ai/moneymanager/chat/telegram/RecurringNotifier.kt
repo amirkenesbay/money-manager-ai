@@ -3,8 +3,7 @@ package ai.moneymanager.chat.telegram
 import ai.moneymanager.chat.reply.common.DOT_SEPARATOR
 import ai.moneymanager.metrics.MessageType
 import ai.moneymanager.metrics.MessageMetrics
-import ai.moneymanager.chat.reply.common.escapeHtml
-import ai.moneymanager.chat.reply.common.formatIconPrefix
+import ai.moneymanager.chat.reply.common.formatOperationLabel
 import ai.moneymanager.chat.reply.common.formatSignedAmount
 import ai.moneymanager.chat.reply.common.shortDateFormatter
 import ai.moneymanager.domain.model.Currency
@@ -118,12 +117,9 @@ class RecurringNotifier(
         runCatching { messageMetrics.track(MessageType.RECURRING, chatId) { execute(message) } }.onFailure { log.warn("Failed to send recurring payment notice to {}: {}", chatId, it.message) }
     }
 
-    private fun paymentLabel(payment: RecurringPaymentEntity): String = label(payment.categoryIcon, payment.categoryName, payment.description)
+    private fun paymentLabel(payment: RecurringPaymentEntity): String = formatOperationLabel(payment.categoryIcon, payment.categoryName, payment.description)
 
-    private fun operationLabel(operation: FinanceOperationEntity): String = label(operation.categoryIcon, operation.categoryName, operation.description)
-
-    private fun label(icon: String?, category: String, description: String?): String =
-        escapeHtml(formatIconPrefix(icon) + category + (description?.let { DOT_SEPARATOR + it } ?: ""))
+    private fun operationLabel(operation: FinanceOperationEntity): String = formatOperationLabel(operation.categoryIcon, operation.categoryName, operation.description)
 
     private fun paymentAmount(payment: RecurringPaymentEntity, currency: Currency): String = formatSignedAmount(payment.type, payment.amount, currency)
 

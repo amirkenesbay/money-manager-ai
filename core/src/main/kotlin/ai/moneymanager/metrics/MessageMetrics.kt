@@ -20,7 +20,8 @@ enum class MessageType(val tag: String) {
     REMINDER("reminder"),
     DIGEST("digest"),
     RECURRING("recurring"),
-    LOAN("loan");
+    LOAN("loan"),
+    CARD_PAYMENT("card_payment");
 
     companion object {
         fun of(tag: String?): MessageType? = entries.firstOrNull { it.tag == tag }

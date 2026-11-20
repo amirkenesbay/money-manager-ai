@@ -65,6 +65,9 @@ fun escapeHtml(text: String): String = text
 
 fun formatTime(hour: Int, minute: Int): String = TIME_PATTERN.format(hour, minute)
 
+fun formatOperationLabel(icon: String?, category: String, description: String?): String =
+    escapeHtml(formatIconPrefix(icon) + category + (description?.let { DOT_SEPARATOR + it } ?: ""))
+
 fun formatIconPrefix(icon: String?): String =
     icon?.takeIf { it.isNotBlank() }?.let { "$it$ICON_NAME_SEPARATOR" } ?: ""
 

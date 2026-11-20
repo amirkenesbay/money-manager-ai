@@ -22,6 +22,7 @@ import { themeName } from '../theme/theme'
 import { TimezoneSheet } from './TimezoneSheet'
 import { DIGEST_KINDS } from './digestKinds'
 import { DigestsSheet } from './DigestsSheet'
+import { PaymentHookSheet } from './PaymentHookSheet'
 import { ExportSheet } from './ExportSheet'
 import { BalanceSheet } from './BalanceSheet'
 import { LanguageSheet } from './LanguageSheet'
@@ -34,7 +35,7 @@ import { ROW_MAIN, ROW_TITLE, SETTINGS_LIST } from '../ui/rowStyles'
 
 export type Section = 'accounts' | 'categories' | 'groups' | 'reminders' | 'recurring' | 'premium' | 'debts' | 'import' | 'converter'
 
-type SheetKind = 'language' | 'theme' | 'timezone' | 'currency' | 'balance' | 'monthStart' | 'digests' | 'export'
+type SheetKind = 'language' | 'theme' | 'timezone' | 'currency' | 'balance' | 'monthStart' | 'digests' | 'export' | 'paymentHook'
 
 export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdated, onOpenSection, onShowWelcome, notify }: {
   me: Me
@@ -87,6 +88,7 @@ export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdate
         <li><SettingsRow icon={<GlassIcon kind="converter" size="sm" />} label={strings.converterTitle} onClick={() => onOpenSection('converter')} /></li>
         <li><SettingsRow icon={<GlassIcon kind="export" size="sm" />} label={strings.exportTitle} onClick={() => setSheet('export')} /></li>
         <li><SettingsRow icon={<GlassIcon kind="import" size="sm" />} label={strings.importRow} onClick={() => onOpenSection('import')} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="pay" size="sm" />} label={strings.paymentHookTitle} onClick={() => setSheet('paymentHook')} /></li>
         <li><SettingsRow icon={<GlassIcon kind="digests" size="sm" />} label={strings.digestsTitle} value={strings.digestsOn(DIGEST_KINDS.length - me.mutedDigests.length)} onClick={() => setSheet('digests')} /></li>
       </ul>
 
@@ -131,6 +133,7 @@ export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdate
       {sheet === 'timezone' && <TimezoneSheet me={me} onChanged={onMeChanged} onFailed={() => notify({ title: strings.saveFailed })} onClose={() => setSheet(null)} />}
       {sheet === 'currency' && <CurrencySheet group={group} language={me.language} onSaved={(next, undo) => groupSaved(next, strings.currencyChangedToast, undo)} onClose={() => setSheet(null)} />}
       {sheet === 'monthStart' && <MonthStartSheet group={group} onSaved={(next) => groupSaved(next, strings.monthStartChangedToast)} onClose={() => setSheet(null)} />}
+      {sheet === 'paymentHook' && <PaymentHookSheet notify={notify} onClose={() => setSheet(null)} />}
       {sheet === 'balance' && <BalanceSheet group={group} onSaved={(next) => groupSaved(next, strings.balanceSavedToast)} onClose={() => setSheet(null)} />}
     </>
   )

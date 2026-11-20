@@ -1,5 +1,6 @@
 package ai.moneymanager.web.security
 
+import ai.moneymanager.web.payment.PAYMENT_HOOK_PATH
 import ai.moneymanager.web.subscription.TRIBUTE_WEBHOOK_PATH
 import ai.moneymanager.web.error.ApiErrorCode
 import ai.moneymanager.web.error.ApiErrorFactory
@@ -13,6 +14,7 @@ import org.springframework.web.filter.OncePerRequestFilter
 import tools.jackson.databind.json.JsonMapper
 
 private const val AUTH_SCHEME_PREFIX = "tma "
+private val PUBLIC_PATHS = setOf(TRIBUTE_WEBHOOK_PATH, PAYMENT_HOOK_PATH)
 
 class TelegramAuthFilter(
     private val validator: TelegramInitDataValidator,
@@ -33,7 +35,7 @@ class TelegramAuthFilter(
         filterChain.doFilter(request, response)
     }
 
-    override fun shouldNotFilter(request: HttpServletRequest): Boolean = request.requestURI == TRIBUTE_WEBHOOK_PATH
+    override fun shouldNotFilter(request: HttpServletRequest): Boolean = request.requestURI in PUBLIC_PATHS
 
     private fun authenticate(request: HttpServletRequest): TelegramPrincipal? {
         val header = request.getHeader(HttpHeaders.AUTHORIZATION) ?: return null

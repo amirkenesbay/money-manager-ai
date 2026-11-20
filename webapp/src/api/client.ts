@@ -2,7 +2,7 @@ import { rawInitData } from '../telegram/telegramEnv'
 import { authorizationHeader } from './auth'
 import type { ApiErrorBody, ApiErrorCode } from './types'
 
-const API_BASE = '/api/v1'
+export const API_BASE = '/api/v1'
 const JSON_CONTENT_TYPE = 'application/json'
 const NO_CONTENT_STATUS = 204
 
