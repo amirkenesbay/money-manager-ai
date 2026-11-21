@@ -17,6 +17,10 @@ data class VoiceResponse(
     val transfer: VoiceTransferResponse? = null,
 )
 
+data class VoiceTextRequest(
+    val text: String? = null,
+)
+
 data class VoiceAmountResponse(
     val amount: BigDecimal?,
 )

@@ -3,7 +3,6 @@ import { GROUPS_CACHE_KEY } from '../api/cacheKeys'
 import { RefreshEpoch } from '../api/refreshEpoch'
 import type { AnswerLink, AppHint, Group, Me, Operation } from '../api/types'
 import { useAsync } from '../api/useAsync'
-import { AskTopicsSheet } from '../ask/AskTopicsSheet'
 import { Dashboard } from '../dashboard/Dashboard'
 import { fetchGroups } from '../groups/groupsApi'
 import { useDeviceTimezone } from '../me/useDeviceTimezone'
@@ -79,7 +78,6 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
   const { groups, groupId, group, switchError, actions, switchTo } = useGroupList(initialGroups, initialGroupId, refresh)
   const [epoch, setEpoch] = useState(0)
   const [homePulse, setHomePulse] = useState(0)
-  const [questionsOpen, setQuestionsOpen] = useState(() => launchScreen() === 'ask')
   const [reportsMonth, setReportsMonth] = useState<string | null>(launchMonth)
   const [operationsSearch, setOperationsSearch] = useState<string | null>(null)
   const [importToken, setImportToken] = useState<string | null>(launchImportToken)
@@ -120,16 +118,11 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
       window.scrollTo({ top: 0 })
       setWelcomeOpen(true)
     },
-    ask: (question) => {
-      setQuestionsOpen(false)
-      open({ kind: 'voice', start: { kind: 'question', text: question } })
-    },
+    ask: (question) => open({ kind: 'voice', start: { kind: 'question', text: question } }),
   }
 
-  const recordVoice = () => {
-    setQuestionsOpen(false)
-    open({ kind: 'voice' })
-  }
+  const recordVoice = () => open({ kind: 'voice' })
+  const compose = () => open({ kind: 'voice', start: { kind: 'compose' } })
 
   const openLink = (link: AnswerLink) => {
     if (link.screen === 'CATEGORIES' || link.screen === 'RECURRING') {
@@ -227,6 +220,7 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
               onOpenReports={() => switchTab('reports')}
               onSelectOperation={navigation.selectOperation}
               onAsk={navigation.ask}
+              onCompose={compose}
               onEditBalance={() => setBalanceOpen(true)}
               onOpenAccounts={(bank) => open({ kind: 'accounts', bank })}
               refreshPulse={homePulse}
@@ -242,14 +236,11 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
               <TabContent tab={candidate} workspace={workspace} navigation={navigation} reportsMonth={reportsMonth} operationsSearch={operationsSearch} operationActions={operationActions} />
             </TabPanel>
           ))}
-          <TabBar active={tab} onSelect={switchTab} onRecordVoice={recordVoice} onShowQuestions={() => setQuestionsOpen(true)} />
+          <TabBar active={tab} onSelect={switchTab} onRecordVoice={recordVoice} />
           <ManualFab quickCategories={quickCategories} onOpen={(category) => open({ kind: 'form', operation: null, categoryId: category?.id })} onDropOnBank={tab === 'home' ? (bank) => open({ kind: 'form', operation: null, bank }) : undefined} />
         </div>
       </main>
       {welcomeOpen && group && !overlay && <SpotlightTour steps={welcomeSteps} finishLabel={strings.welcomeTryVoice} laterLabel={strings.homeScreenLater} onFinish={finishWelcome} />}
-      {questionsOpen && !welcomeOpen && !overlay && (
-        <AskTopicsSheet groupId={groupId} onAsk={navigation.ask} onRecord={recordVoice} onClose={() => setQuestionsOpen(false)} />
-      )}
       {menuFor && group && (
         <OperationMenu
           operation={menuFor}

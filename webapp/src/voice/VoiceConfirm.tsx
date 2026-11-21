@@ -14,12 +14,13 @@ import { ERROR_TEXT } from '../ui/textStyles'
 import { CategorySheet, TextSheet } from './VoiceSheets'
 import { DraftCard, type Field } from './DraftCard'
 
-export function VoiceConfirm({ group, userId, language, initialDrafts, onSayAgain, onClose, onSaved }: {
+export function VoiceConfirm({ group, userId, language, initialDrafts, onSayAgain, againLabel = strings.sayAgain, onClose, onSaved }: {
   group: Group
   userId: number
   language: string
   initialDrafts: Draft[]
   onSayAgain: () => void
+  againLabel?: string
   onClose: () => void
   onSaved: (operations: Operation[], note?: string) => void
 }) {
@@ -75,7 +76,7 @@ export function VoiceConfirm({ group, userId, language, initialDrafts, onSayAgai
       </ul>
       {submit.error && <p className={ERROR_TEXT} role="alert">{submit.error.message}</p>}
       <BottomBar>
-        <Button variant="secondary" onClick={onSayAgain}>{strings.sayAgain}</Button>
+        <Button variant="secondary" onClick={onSayAgain}>{againLabel}</Button>
         <Button disabled={!allReady || submit.pending} onClick={save}>
           {submit.pending ? strings.saving : drafts.length > 1 ? strings.saveCount(drafts.length) : strings.save}
         </Button>

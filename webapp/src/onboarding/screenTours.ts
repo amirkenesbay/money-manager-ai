@@ -20,7 +20,7 @@ const SCREEN_TOURS: Record<ScreenHint, [TourTarget, TourTextKey][]> = {
   REMINDERS: [['reminders-add', 'remindersAdd']],
   DEBTS: [['debts-tabs', 'debtsTabs'], ['debts-add', 'debtsAdd']],
   IMPORT: [['import-pick', 'importPick'], ['import-help', 'importHelp']],
-  ASK: [['voice', 'ask']],
+  ASK: [['ask', 'ask']],
 }
 
 export const screenTourSteps = (hint: ScreenHint): TourStep[] =>

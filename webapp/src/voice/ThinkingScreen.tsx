@@ -5,12 +5,10 @@ import { strings } from '../strings'
 import { notifyOutcome } from '../telegram/haptics'
 import { Button } from '../ui/Button'
 import { ThinkingDots } from '../ui/ThinkingDots'
-import { TypedText } from '../ui/TypedText'
 import { ScreenHeader } from '../ui/ScreenHeader'
-import { parseVoice } from './voiceApi'
+import { parseVoice, parseVoiceText } from './voiceApi'
 import { type Phase, type Problem, problemOf, type VoiceRequest, voiceOutcome } from './voicePhase'
-import { HINT } from '../ui/textStyles'
-import { cn } from '../ui/cn'
+import { AiMessage, ChatHeader, MyMessage, TypingDots } from './ChatParts'
 
 export function ThinkingScreen({ groupId, request, onDone, onFailed, onCancel }: {
   groupId: string
@@ -45,15 +43,27 @@ export function ThinkingScreen({ groupId, request, onDone, onFailed, onCancel }:
     }
   }, [groupId, request])
 
-  const asking = request.kind === 'asking'
+  if (request.kind !== 'processing') return <ChatThinking text={request.text} onCancel={onCancel} />
   return (
     <>
-      <ScreenHeader title={asking ? strings.askingTitle : strings.processingTitle} onBack={onCancel} />
+      <ScreenHeader title={strings.processingTitle} onBack={onCancel} />
       <section className="flex grow flex-col items-center justify-center gap-6 py-4" aria-busy="true">
-        {asking && <p className={cn(HINT, 'text-center')}><TypedText text={strings.quoted(request.text)} /></p>}
-        <ThinkingDots stages={asking ? strings.askingStages : strings.processingStages} />
+        <ThinkingDots stages={strings.processingStages} />
       </section>
       <Button variant="secondary" onClick={onCancel}>{strings.cancel}</Button>
+    </>
+  )
+}
+
+function ChatThinking({ text, onCancel }: { text: string; onCancel: () => void }) {
+  return (
+    <>
+      <ChatHeader onBack={onCancel} />
+      <AiMessage>{strings.askBarPlaceholder}</AiMessage>
+      <MyMessage>{text}</MyMessage>
+      <section aria-busy="true">
+        <AiMessage><TypingDots /></AiMessage>
+      </section>
     </>
   )
 }
@@ -67,8 +77,11 @@ interface InFlight {
 
 function send(groupId: string, request: VoiceRequest): InFlight {
   const controller = new AbortController()
-  const pending = request.kind === 'processing'
-    ? parseVoice(groupId, request.wav, controller.signal).then(voiceOutcome)
-    : askQuestion(groupId, request.text, controller.signal).then((card): Phase => ({ kind: 'answer', card }))
-  return { request, controller, pending }
+  return { request, controller, pending: pendingOf(groupId, request, controller.signal) }
+}
+
+function pendingOf(groupId: string, request: VoiceRequest, signal: AbortSignal): Promise<Phase | null> {
+  if (request.kind === 'processing') return parseVoice(groupId, request.wav, signal).then(voiceOutcome)
+  if (request.kind === 'typed') return parseVoiceText(groupId, request.text, signal).then(voiceOutcome)
+  return askQuestion(groupId, request.text, signal).then((card): Phase => ({ kind: 'answer', card }))
 }

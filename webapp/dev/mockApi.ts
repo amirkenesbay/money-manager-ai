@@ -16,6 +16,7 @@ const PREMIUM_EXPIRES_AT = '2026-12-31T00:00:00Z'
 const NO_CONTENT_STATUS = 204
 const QUESTION_SCENARIO = 'question'
 const CATEGORY_ORDER = 'order'
+const NUMBER_IN_TEXT = /\d/
 const UNKNOWN_QUESTION = /погод|weather|ауа райы/i
 const GROUP_ROUTE = /^\/groups\/([0-9a-f]{24})(?:\/(balance|summary|operations|activate|categories|category-rules|notices|tags|recurring|export|budgets|members|bans|leave|invite|accounts|initial-balance|voice|ask|debts|loans|imports|reports\/[a-z]+))?(?:\/([^/]+))?(?:\/(limit|repayments|columns|account|reconcile))?(?:\/([^/]+))?$/
 const REMINDER_ROUTE = /^\/notifications(?:\/([^/]+))?$/
@@ -674,6 +675,11 @@ function answerTo(text: string): AnswerCard {
   }
 }
 
+function typedVoiceResult(groupId: string, body: string): VoiceResult {
+  const { text } = JSON.parse(body) as { text: string }
+  return NUMBER_IN_TEXT.test(text) ? { operations: voiceResult(groupId).operations.slice(0, 1) } : { operations: [], answer: answerTo(text) }
+}
+
 function askRoute(method: string, itemId: string | undefined, body: string): MockResponse {
   if (method === 'GET' && itemId === 'suggestions') return ok(ASK_SUGGESTIONS)
   return ok(answerTo((JSON.parse(body) as { text: string }).text), VOICE_DELAY_MS)
@@ -696,6 +702,7 @@ function groupRoute(path: string, query: URLSearchParams, scenario: string, meth
   if (resource === 'leave' || resource === 'bans' || (resource === 'members' && method === 'DELETE')) return membershipRoute(groupId, resource, method, itemId, query)
   if (resource === 'tags') return ok(['отпуск', 'ремонт', 'подарки'])
   if (resource === 'notices') return ok(replaceGroup(groupId, { noticeLevel: (JSON.parse(body) as { level: GroupNoticeLevel }).level }))
+  if (resource === 'voice' && itemId === 'text') return ok(typedVoiceResult(groupId, body), VOICE_DELAY_MS)
   if (resource === 'voice' && itemId === 'amount') return ok({ amount: '475000' }, VOICE_DELAY_MS)
   if (resource === 'accounts' && action === 'reconcile') return reconcileRoute(groupId, itemId, body)
   if (resource === 'accounts') return accountsRoute(groupId, method, itemId, body)

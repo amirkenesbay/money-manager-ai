@@ -17,11 +17,12 @@ import { CAPTION, ERROR_TEXT } from '../ui/textStyles'
 
 const MISSING_ICON = '🤔'
 
-export function LoanConfirm({ group, language, loan, onSayAgain, onClose, onSaved }: {
+export function LoanConfirm({ group, language, loan, onSayAgain, againLabel = strings.sayAgain, onClose, onSaved }: {
   group: Group
   language: string
   loan: VoiceLoan
   onSayAgain: () => void
+  againLabel?: string
   onClose: () => void
   onSaved: (title: string, detail: string) => void
 }) {
@@ -37,7 +38,7 @@ export function LoanConfirm({ group, language, loan, onSayAgain, onClose, onSave
       <>
         <ScreenHeader title={strings.loanRepaymentTitle} onBack={onClose} />
         <StateView icon={MISSING_ICON} title={strings.loanMissing(loan.person)} tone="alert">
-          <Button onClick={onSayAgain}>{strings.sayAgain}</Button>
+          <Button onClick={onSayAgain}>{againLabel}</Button>
         </StateView>
       </>
     )
@@ -84,7 +85,7 @@ export function LoanConfirm({ group, language, loan, onSayAgain, onClose, onSave
       </section>
       {error && <p className={ERROR_TEXT} role="alert">{error}</p>}
       <BottomBar>
-        <Button variant="secondary" onClick={onSayAgain}>{strings.sayAgain}</Button>
+        <Button variant="secondary" onClick={onSayAgain}>{againLabel}</Button>
         <Button disabled={saving} onClick={save}>{saving ? strings.saving : strings.save}</Button>
       </BottomBar>
     </>

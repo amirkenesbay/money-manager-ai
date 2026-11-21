@@ -52,6 +52,7 @@ import org.mockito.Mockito.`when`
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
 import org.springframework.context.annotation.Import
+import org.springframework.http.MediaType
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
@@ -64,6 +65,7 @@ private const val GROUP_CONTEXT = "context"
 private const val FREE_AI_LIMIT = 3
 private const val PAID_AI_LIMIT = 20
 private val AI_RESET_DATE: LocalDate = LocalDate.of(2026, 12, 4)
+private const val TYPED_TEXT = "такси 2000"
 private const val PARSE_VOICE = "parseVoiceCommands"
 
 @WebMvcTest(controllers = [VoiceController::class])
@@ -253,6 +255,50 @@ class VoiceControllerTest {
             .andExpect(jsonPath("$.code").value("AI_BUSY"))
             .andExpect(jsonPath("$.details.retryAfterSeconds").value(30))
     }
+
+    @Test
+    fun `turns typed text into operation drafts like a recording`() {
+        `when`(commandParserService.parseCommands(TYPED_TEXT, GROUP_CONTEXT, AiSurface.MINI_APP)).thenReturn(listOf(BotCommand.AddExpense(2000.0, "такси", null, null, null)))
+
+        mockMvc.perform(typed("""{"text":"  $TYPED_TEXT  "}"""))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.operations[0].amount").value(2000.0))
+            .andExpect(jsonPath("$.operations[0].categoryName").value("Такси"))
+
+        check(mockInvoked(aiRateLimitService, "tryConsume")) { "typed text must spend the ai quota" }
+    }
+
+    @Test
+    fun `answers typed question with a card`() {
+        val question = FinanceQuestion(FinanceIntent.SUM, categories = listOf("Такси"))
+        `when`(commandParserService.parseCommands(TYPED_TEXT, GROUP_CONTEXT, AiSurface.MINI_APP)).thenReturn(listOf(BotCommand.AskFinance(question)))
+        `when`(askService.answer(anyOf(UserInfo::class.java), anyOf(MoneyGroup::class.java), anyOf(FinanceQuestion::class.java), anyOf(LocalDate::class.java))).thenReturn(AnswerCard("🚕 Такси", "12 000 ₸"))
+
+        mockMvc.perform(typed("""{"text":"$TYPED_TEXT"}"""))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.answer.headline").value("12 000 ₸"))
+    }
+
+    @Test
+    fun `refuses blank or too long typed text before spending the ai quota`() {
+        mockMvc.perform(typed("""{"text":"   "}""")).andExpect(status().isBadRequest)
+        mockMvc.perform(typed("""{"text":"${"a".repeat(MAX_VOICE_TEXT_LENGTH + 1)}"}""")).andExpect(status().isBadRequest)
+        mockMvc.perform(typed("{}")).andExpect(status().isBadRequest)
+
+        check(!mockInvoked(aiRateLimitService, "tryConsume")) { "invalid text must not spend the quota" }
+    }
+
+    @Test
+    fun `stops typed text at the free ai limit`() {
+        `when`(aiRateLimitService.tryConsume(TEST_USER_ID, false)).thenReturn(AiRateLimitResult.Exceeded(FREE_AI_LIMIT, PAID_AI_LIMIT, AI_RESET_DATE, paid = false))
+
+        mockMvc.perform(typed("""{"text":"$TYPED_TEXT"}"""))
+            .andExpect(status().isTooManyRequests)
+            .andExpect(jsonPath("$.code").value("AI_LIMIT_REACHED"))
+    }
+
+    private fun typed(json: String) =
+        post("/api/v1/groups/$groupId/voice/text").withTelegramAuth().contentType(MediaType.APPLICATION_JSON).content(json)
 
     private fun voice(content: ByteArray) =
         post("/api/v1/groups/$groupId/voice").withTelegramAuth().contentType(WAV_MIME_TYPE).content(content)

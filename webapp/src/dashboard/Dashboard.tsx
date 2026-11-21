@@ -5,6 +5,7 @@ import { restrictToWindowEdges } from '@dnd-kit/modifiers'
 import { DndContext, type DragEndEvent, type DragOverEvent, DragOverlay, type DragStartEvent } from '@dnd-kit/core'
 import { AccountCarousel, CarouselCardGhost } from '../accounts/AccountCarousel'
 import { AccountDock } from './AccountDock'
+import { AskGreeting } from './AskGreeting'
 import { bankIds, banksOf, primaryAccountOf } from '../accounts/accountLook'
 import { useAccounts } from '../accounts/useAccounts'
 import { ScreenTour } from '../onboarding/ScreenTour'
@@ -37,7 +38,7 @@ const ASK_HINT_OPERATIONS = 5
 const HOLD_RELEASE_PX = 8
 const OVERLAY_MODIFIERS = [restrictToWindowEdges]
 
-export function Dashboard({ groups, groupId, language, switchError, onSwitchGroup, onOpenOperations, onOpenBudgets, onOpenDebts, onOpenReports, onSelectOperation, onAsk, onEditBalance, onOpenAccounts, onTransfer, onMoveOperation, onPickAccount, onOperationMenu, onDeleteOperation, refreshPulse = 0 }: {
+export function Dashboard({ groups, groupId, language, switchError, onSwitchGroup, onOpenOperations, onOpenBudgets, onOpenDebts, onOpenReports, onSelectOperation, onAsk, onCompose, onEditBalance, onOpenAccounts, onTransfer, onMoveOperation, onPickAccount, onOperationMenu, onDeleteOperation, refreshPulse = 0 }: {
   groups: Group[]
   groupId: string
   language: string
@@ -49,6 +50,7 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
   onOpenReports: () => void
   onSelectOperation: (operation: Operation) => void
   onAsk: (question: string) => void
+  onCompose: () => void
   onEditBalance: () => void
   onOpenAccounts: (bank: string | null) => void
   onTransfer: (fromAccountId: string, toAccountId: string) => void
@@ -155,6 +157,7 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
           </button>
         )}
       </header>
+      <AskGreeting onCompose={onCompose} />
       {switchError && <p className={ERROR_TEXT} role="alert">{switchError}</p>}
       {dashboard.state.status === 'loading' && <HomeSkeleton />}
       {dashboard.state.status === 'error' && <LoadError message={dashboard.state.message} onRetry={dashboard.reload} />}

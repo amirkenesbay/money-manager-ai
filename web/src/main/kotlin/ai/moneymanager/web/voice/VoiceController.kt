@@ -1,6 +1,9 @@
 package ai.moneymanager.web.voice
 
+import ai.moneymanager.domain.model.Category
+import ai.moneymanager.domain.model.CategoryRule
 import ai.moneymanager.domain.model.CategoryType
+import ai.moneymanager.domain.model.MoneyGroup
 import ai.moneymanager.domain.model.ExpenseShare
 import ai.moneymanager.domain.model.Recurrence
 import ai.moneymanager.domain.model.UserInfo
@@ -26,6 +29,7 @@ import ai.moneymanager.web.error.API_ERROR_KEY_PREFIX
 import ai.moneymanager.web.error.badRequest
 import ai.moneymanager.web.time.UserCalendar
 import org.bson.types.ObjectId
+import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -37,8 +41,10 @@ import ai.moneymanager.domain.model.nlp.enum.AiSurface
 
 const val MAX_VOICE_BYTES = 2_500_000
 const val MAX_VOICE_OPERATIONS = 10
+const val MAX_VOICE_TEXT_LENGTH = 500
 
 private const val INVALID_AUDIO_KEY = "${API_ERROR_KEY_PREFIX}invalid_audio"
+private const val INVALID_TEXT_KEY = "${API_ERROR_KEY_PREFIX}voice_text_invalid"
 private const val WAV_HEADER_SIZE = 44
 private const val RIFF_MARKER = "RIFF"
 private const val WAVE_MARKER = "WAVE"
@@ -75,6 +81,22 @@ class VoiceController(
         val categories = categoryService.getCategoriesByGroup(groupId)
         val rules = categoryRuleService.rules(groupId)
         val parsed = commandParserService.parseVoiceCommands(audio, aiRequestGuard.groupContext(user, group, categories, rules), WAV_MIME_TYPE, AiSurface.MINI_APP)
+        return respond(user, groupId, group, categories, rules, parsed)
+    }
+
+    @PostMapping("/text", consumes = [MediaType.APPLICATION_JSON_VALUE])
+    fun parseText(user: UserInfo, @PathVariable groupId: ObjectId, @RequestBody request: VoiceTextRequest): VoiceResponse {
+        val group = groupAccessGuard.requireMember(user, groupId)
+        val text = request.text?.trim().orEmpty()
+        if (text.isEmpty() || text.length > MAX_VOICE_TEXT_LENGTH) throw badRequest(INVALID_TEXT_KEY)
+        aiRequestGuard.requireQuota(user)
+        val categories = categoryService.getCategoriesByGroup(groupId)
+        val rules = categoryRuleService.rules(groupId)
+        val parsed = commandParserService.parseCommands(text, aiRequestGuard.groupContext(user, group, categories, rules), AiSurface.MINI_APP)
+        return respond(user, groupId, group, categories, rules, parsed)
+    }
+
+    private fun respond(user: UserInfo, groupId: ObjectId, group: MoneyGroup, categories: List<Category>, rules: List<CategoryRule>, parsed: List<BotCommand>): VoiceResponse {
         aiRequestGuard.requireParsed(parsed)
         val today = userCalendar.today(user)
         val commands = foreignCommands.inGroupCurrency(parsed, group.currency, today)

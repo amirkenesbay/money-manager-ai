@@ -52,6 +52,7 @@ export function OverlayScreens({ overlay, me, group, workspace, importToken, rou
         <VoiceFlow
           me={me}
           group={group}
+          start={overlay.start}
           onClose={close}
           onManual={() => open({ kind: 'form', operation: null })}
           onSaved={routes.recorded}

@@ -4,10 +4,11 @@ import { type Draft, toDrafts } from './drafts'
 
 export type Problem = 'denied' | 'unsupported' | 'silence' | 'notUnderstood' | 'aiLimit' | 'aiBusy' | 'network'
 
-export type VoiceRequest = { kind: 'processing'; wav: Blob } | { kind: 'asking'; text: string }
+export type VoiceRequest = { kind: 'processing'; wav: Blob } | { kind: 'asking'; text: string } | { kind: 'typed'; text: string }
 
 export type Phase =
   | { kind: 'ask' }
+  | { kind: 'compose'; text: string }
   | { kind: 'recording' }
   | { kind: 'paused'; wav: Blob }
   | VoiceRequest

@@ -4,7 +4,6 @@ import { selectionTick, tapImpact } from '../telegram/haptics'
 import { ChartIcon, GridIcon, HomeIcon, ListIcon, MicIcon } from './icons'
 import { type Tab, TABS } from './tabs'
 import { useLiquidKick } from './liquid'
-import { useLongPress } from './useLongPress'
 import { cn } from './cn'
 import { TAB_BAR, TAB_DOCK } from './tabBarStyles'
 import { tourTarget } from '../onboarding/tourTarget'
@@ -33,11 +32,10 @@ const INDICATOR = 'pointer-events-none absolute top-1/2 left-0 size-13 rounded-f
 const MIC_SLOT_BOX = 'relative h-13 w-15.5 short:h-12 short:w-14 shorter:h-11 shorter:w-13'
 const MIC = 'absolute bottom-1 left-1/2 grid size-15.5 place-items-center rounded-full border-0 bg-(--mic-fill) bg-[linear-gradient(180deg,var(--glass-rim-soft),transparent_55%)] text-on-glass-accent shadow-glass-accent backdrop-glass [transform:translateX(-50%)] [transition:transform_var(--press)] active:[transform:translateX(-50%)_scale(0.95)] motion-reduce:transition-none [&_svg]:size-7 short:size-14 shorter:size-13'
 
-export function TabBar({ active, onSelect, onRecordVoice, onShowQuestions }: {
+export function TabBar({ active, onSelect, onRecordVoice }: {
   active: Tab
   onSelect: (tab: Tab) => void
   onRecordVoice: () => void
-  onShowQuestions: () => void
 }) {
   const nav = useRef<HTMLElement>(null)
   const [indicatorX, setIndicatorX] = useState<number | null>(null)
@@ -48,10 +46,6 @@ export function TabBar({ active, onSelect, onRecordVoice, onShowQuestions }: {
     setIndicatorX(current ? current.offsetLeft : null)
   }, [active])
 
-  const micPress = useLongPress(onRecordVoice, () => {
-    tapImpact()
-    onShowQuestions()
-  })
   const tabButton = (tab: Tab) => {
     const current = tab === active
     return (
@@ -66,7 +60,7 @@ export function TabBar({ active, onSelect, onRecordVoice, onShowQuestions }: {
         {indicatorX !== null && <span className={cn(INDICATOR, kick)} style={{ '--indicator-x': `${indicatorX}px` } as CSSProperties} aria-hidden="true" />}
         {TABS.slice(0, MIC_SLOT).map(tabButton)}
         <span className={MIC_SLOT_BOX}>
-          <button type="button" className={MIC} {...tourTarget('voice')} aria-label={strings.recordVoice} {...micPress}><MicIcon /></button>
+          <button type="button" className={MIC} {...tourTarget('voice')} aria-label={strings.recordVoice} onClick={() => { tapImpact(); onRecordVoice() }}><MicIcon /></button>
         </span>
         {TABS.slice(MIC_SLOT).map(tabButton)}
       </nav>

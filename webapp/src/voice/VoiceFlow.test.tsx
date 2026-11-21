@@ -12,13 +12,13 @@ import { createRecurring } from '../recurring/recurringApi'
 import { strings } from '../strings'
 import { category, group, me, operation, PERSONAL_GROUP_ID } from '../test/fixtures'
 import { type Recorder, startRecording } from './recorder'
-import { parseVoice } from './voiceApi'
+import { parseVoice, parseVoiceText } from './voiceApi'
 import { VoiceFlow } from './VoiceFlow'
 import { askQuestion, fetchAskSuggestions } from '../ask/askApi'
 import { createLoan } from '../debts/loansApi'
 import type { AnswerCard } from '../api/types'
 
-vi.mock('./voiceApi', () => ({ parseVoice: vi.fn() }))
+vi.mock('./voiceApi', () => ({ parseVoice: vi.fn(), parseVoiceText: vi.fn() }))
 vi.mock('../ask/askApi', () => ({ askQuestion: vi.fn(), fetchAskSuggestions: vi.fn() }))
 vi.mock('../debts/loansApi', () => ({ createLoan: vi.fn(), repayLoan: vi.fn() }))
 vi.mock('./recorder', () => ({
@@ -113,6 +113,34 @@ describe('VoiceFlow', () => {
 
     expect(createLoan).toHaveBeenCalledWith(group().id, { direction: 'LENT', person: 'Ерлан', amount: '20000', dueDate: '2026-11-30', note: 'на ремонт' })
     expect(onLoanSaved).toHaveBeenCalledWith(strings.loanSaved, expect.stringContaining('Ерлан'))
+  })
+
+  it('parses composed text into drafts and returns to the text on edit', async () => {
+    vi.mocked(fetchAskSuggestions).mockResolvedValue({ questions: [], topics: [] })
+    vi.mocked(parseVoiceText).mockResolvedValue({ operations: [voiceOperation()] })
+    const user = userEvent.setup()
+    renderFlow({ kind: 'compose' })
+
+    await user.type(screen.getByRole('textbox', { name: strings.composerPlaceholder }), 'такси 2000{Enter}')
+
+    expect(await screen.findByRole('heading', { name: strings.confirmOneTitle })).toBeInTheDocument()
+    expect(parseVoiceText).toHaveBeenCalledWith(group().id, 'такси 2000', expect.anything())
+
+    await user.click(screen.getByRole('button', { name: strings.edit }))
+
+    expect(screen.getByRole('textbox', { name: strings.composerPlaceholder })).toHaveValue('такси 2000')
+  })
+
+  it('shows my message and the typing indicator while the text is parsed', async () => {
+    vi.mocked(parseVoiceText).mockReturnValue(new Promise(() => undefined))
+    const user = userEvent.setup()
+    renderFlow({ kind: 'compose' })
+
+    await user.type(screen.getByRole('textbox', { name: strings.composerPlaceholder }), 'такси 2000{Enter}')
+
+    expect(screen.getByText('такси 2000')).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: strings.aiTyping })).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   })
 
   it('opens the screen the answer points to', async () => {

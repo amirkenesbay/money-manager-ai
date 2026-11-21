@@ -9,11 +9,12 @@ import type { Problem } from './voicePhase'
 
 export const PROBLEM_ICON = '🎙️'
 
-export function VoiceProblem({ problem, message, subscribeUrl, onRecord, onResend, onManual, onClose }: {
+export function VoiceProblem({ problem, message, subscribeUrl, onRecord, againLabel = strings.sayAgain, onResend, onManual, onClose }: {
   problem: Problem
   message: string | null
   subscribeUrl: string | null
   onRecord: () => void
+  againLabel?: string
   onResend?: () => void
   onManual: () => void
   onClose: () => void
@@ -40,7 +41,7 @@ export function VoiceProblem({ problem, message, subscribeUrl, onRecord, onResen
       return (
         <ProblemScreen icon={PROBLEM_ICON} title={strings.notUnderstoodTitle} body={strings.notUnderstoodBody} onBack={onClose}>
           <ul className="m-0 flex list-none flex-wrap justify-center gap-2 p-0">{strings.voiceExamples.map((example) => <li key={example} className={CHIP}>{example}</li>)}</ul>
-          <Button onClick={onRecord}>{strings.sayAgain}</Button>
+          <Button onClick={onRecord}>{againLabel}</Button>
           {manual}
         </ProblemScreen>
       )

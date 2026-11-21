@@ -141,7 +141,7 @@ describe('MainScreen dashboard', () => {
   it('explains the microphone before the first voice recording', async () => {
     renderDashboard()
 
-    await userEvent.click(await screen.findByRole('button', { name: strings.recordVoice }))
+    await userEvent.click((await screen.findAllByRole('button', { name: strings.recordVoice })).at(-1) as HTMLElement)
 
     expect(await screen.findByRole('dialog', { name: strings.voiceAskTitle })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: strings.voiceAskLater }))

@@ -8,6 +8,7 @@ const LAUNCH_TABS: Partial<Record<LaunchScreen, Tab>> = {
 }
 
 const LAUNCH_OVERLAYS: Partial<Record<LaunchScreen, Overlay>> = {
+  ask: { kind: 'voice', start: { kind: 'compose' } },
   add: { kind: 'form', operation: null },
   categories: { kind: 'section', section: 'categories' },
   groups: { kind: 'section', section: 'groups' },

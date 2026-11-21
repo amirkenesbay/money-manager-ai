@@ -11,10 +11,11 @@ import { useConfirmClosing } from '../ui/useConfirmClosing'
 import { microphoneErrorOf, microphoneSupported, type Recorder, startRecording } from './recorder'
 import { cn } from '../ui/cn'
 import { CAPTION } from '../ui/textStyles'
+import { ORB_GRADIENT } from './voiceStyles'
 
 const RING = 'pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--accent)_55%,transparent)_30%,transparent_70%)] opacity-[calc(0.15+min(var(--voice-level,0),0.3)*2.5)] [transform:scale(calc(1+min(var(--voice-level,0),0.3)*var(--ring-reach)))] [transition:transform_120ms_linear,opacity_160ms_linear] group-data-waiting:opacity-0'
 
-const BREATH = 'relative size-38 animate-[voice-breathe_2.4s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle_at_35%_30%,#5fd4c4,var(--accent)_55%,#004040)] shadow-glass [transform:scale(calc(1+var(--voice-level,0)*0.12))] [transition:transform_90ms_linear] group-data-waiting:animate-none group-data-waiting:opacity-35 motion-reduce:animate-none'
+const BREATH = cn(ORB_GRADIENT, 'relative size-38 animate-[voice-breathe_2.4s_ease-in-out_infinite] rounded-full shadow-glass [transform:scale(calc(1+var(--voice-level,0)*0.12))] [transition:transform_90ms_linear] group-data-waiting:animate-none group-data-waiting:opacity-35 motion-reduce:animate-none')
 
 const MAX_RECORDING_SECONDS = 60
 

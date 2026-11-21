@@ -3,7 +3,7 @@ import type { Tab } from '../ui/tabs'
 const TOUR_TARGET_ATTRIBUTE = 'data-tour'
 
 export type TourTarget =
-  | 'summary' | 'group' | 'manual' | 'voice' | `tab-${Tab}`
+  | 'summary' | 'group' | 'manual' | 'voice' | 'ask' | `tab-${Tab}`
   | 'operations-search' | 'operations-filters' | 'operations-feed'
   | 'reports-tabs' | 'reports-month' | 'reports-body'
   | 'more-manage' | 'more-preferences' | 'more-help'
