@@ -29,8 +29,10 @@ fun Digest.dailyAverage(): BigDecimal {
 
 fun MonthLeft.perDay(): BigDecimal = amount.divide(BigDecimal(days), 0, RoundingMode.DOWN)
 
-fun monthName(digest: Digest, language: String?): String =
-    digest.period.start.month.getDisplayName(TextStyle.FULL_STANDALONE, localeFor(language)).replaceFirstChar { it.uppercaseChar() }
+fun monthName(digest: Digest, language: String?): String = monthName(digest.period.start, language)
+
+fun monthName(date: LocalDate, language: String?): String =
+    date.month.getDisplayName(TextStyle.FULL_STANDALONE, localeFor(language)).replaceFirstChar { it.uppercaseChar() }
 
 fun weekDay(date: LocalDate, language: String?): String =
     date.format(DateTimeFormatter.ofPattern(WEEK_DAY_PATTERN, localeFor(language))).removeSuffix(ABBREVIATION_DOT)

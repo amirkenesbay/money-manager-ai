@@ -7,6 +7,7 @@ import { CheckIcon, ChevronDownIcon, PencilIcon, PlusIcon, SwapIcon } from '../u
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { AccountCard } from './AccountCard'
 import { AccountRow } from './AccountRow'
+import { tightestLimit } from './accountLimit'
 import { BankRecent } from './BankRecent'
 import { type Bank, bankCaption, bankShape, tintOf } from './accountLook'
 import { AccountSheet, type AccountSheetResult } from './AccountSheet'
@@ -52,7 +53,7 @@ export function BankScreen({ group, bank, banks, owners, language, onBack, onTra
       <ScreenHeader title={bank.name} onBack={onBack} />
       <motion.span className="-mt-2 flex h-0 justify-center text-muted [transform:translateY(-0.25rem)]" style={{ opacity: hintOpacity }} aria-hidden="true"><ChevronDownIcon /></motion.span>
       <motion.div className="relative z-2 cursor-grab touch-pan-x" drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={PULL_ELASTIC} dragSnapToOrigin style={{ y: pull }} onDragEnd={released}>
-        <AccountCard name={bank.name} balance={<MoneyFlow amount={bank.balance} currency={group.currency} language={language} memoryKey={`acc-${bank.name}`} />} tint={tintOf(bank.color)} shape={bankShape(bank)} open
+        <AccountCard name={bank.name} balance={<MoneyFlow amount={bank.balance} currency={group.currency} language={language} memoryKey={`acc-${bank.name}`} />} tint={tintOf(bank.color)} shape={bankShape(bank)} open limit={tightestLimit(bank.accounts)?.limit}
           badge={<OwnerAvatars owners={owners} ownerIds={ownerIdsOf(bank.accounts)} />}
           footer={(
             <>

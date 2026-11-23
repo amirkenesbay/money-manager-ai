@@ -119,6 +119,9 @@ export interface Account {
   initialBalance: string
   creditLimit: string | null
   balance: string
+  monthlyLimit: string | null
+  monthSpent: string
+  previousMonthSpent: string
 }
 
 export interface AccountsOverview {

@@ -30,6 +30,7 @@ import { rememberCurrency, rememberedRate } from './foreign'
 import { RateSheet } from './RateSheet'
 import { tagsOf, withoutTags, withTags } from '../operations/tags'
 import { ExpenseSplit } from '../debts/ExpenseSplit'
+import { AccountLimitNote } from '../accounts/AccountLimitNote'
 import { AccountPickerSheet } from '../accounts/AccountPickerSheet'
 import { type Share, shareOf } from '../debts/share'
 import { BAR_CHIP } from '../ui/chipStyles'
@@ -206,6 +207,7 @@ function FormFields({ group, userId, language, operation, initialType, initialCa
         {splitting && (
           <ExpenseSplit groupId={group.id} splitDefault={group.splitDefault} userId={userId} amount={amount === null ? null : Number(amount)} currency={group.currency} language={language} share={share} onChange={setShare} />
         )}
+        {type === 'EXPENSE' && <AccountLimitNote account={account} amount={amount} editing={operation} currency={group.currency} language={language} />}
         <EntryBar
           type={type}
           account={account}

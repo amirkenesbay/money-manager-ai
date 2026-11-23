@@ -1,3 +1,4 @@
+import type { BudgetTone } from '../budgets/budgetTone'
 import { AMOUNT } from '../ui/textStyles'
 import { cn } from '../ui/cn'
 
@@ -30,3 +31,7 @@ export const BANK_SHAPE = 'relative flex h-[84px] min-w-0 flex-[1_0_84px] flex-c
 export const BANK_PRESET = cn(BANK_SHAPE, 'border-0 bg-transparent bg-[linear-gradient(150deg,color-mix(in_srgb,var(--t)_70%,transparent),color-mix(in_srgb,var(--t)_38%,transparent))] text-(--acc-card-text) shadow-[inset_0_1px_0_rgba(255,255,255,0.7),inset_0_-1px_1px_rgba(255,255,255,0.2),0_10px_24px_var(--glass-shade)] [-webkit-backdrop-filter:blur(20px)_saturate(1.6)] [backdrop-filter:blur(20px)_saturate(1.6)]')
 
 export const BANK_ADD = cn(BANK_SHAPE, 'flex-[0_0_88px] items-center justify-center gap-1.5 border-[1.5px] border-dashed border-[color-mix(in_srgb,var(--muted)_60%,transparent)] bg-transparent text-xs font-semibold text-muted')
+
+export const AMOUNT_ROW = 'glass flex min-h-[52px] items-center justify-between rounded-[18px] px-4 text-lg text-muted'
+
+export const LIMIT_TEXT: Record<BudgetTone, string> = { ok: '', near: 'text-warning', over: 'text-negative' }

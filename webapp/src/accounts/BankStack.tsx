@@ -5,6 +5,7 @@ import { CSS } from '@dnd-kit/utilities'
 import type { Currency } from '../api/types'
 import { MoneyFlow } from '../ui/MoneyFlow'
 import { AccountCard } from './AccountCard'
+import { tightestLimit } from './accountLimit'
 import { type Bank, bankCaption, bankShape, tintOf } from './accountLook'
 import { OwnerAvatars } from './OwnerAvatars'
 import { ownerIdsOf, type Owners } from './owners'
@@ -73,6 +74,7 @@ export function StackCardFace({ bank, owners, currency, language, onOpen }: { ba
     <AccountCard shared={onOpen !== undefined} name={bank.name} balance={<MoneyFlow amount={bank.balance} currency={currency} language={language} memoryKey={`acc-${bank.name}`} />} tint={tintOf(bank.color)} shape={bankShape(bank)}
       badge={<OwnerAvatars owners={owners} ownerIds={ownerIdsOf(bank.accounts)} />}
       footer={<span className={CARD_KIND}>{bankCaption(bank)}</span>}
+      limit={tightestLimit(bank.accounts)?.limit}
       onClick={onOpen} />
   )
 }

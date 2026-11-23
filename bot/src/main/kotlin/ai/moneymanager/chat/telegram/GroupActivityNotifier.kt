@@ -3,6 +3,7 @@ package ai.moneymanager.chat.telegram
 import ai.moneymanager.domain.text.formatAmount
 import ai.moneymanager.chat.reply.common.formatIconPrefix
 import ai.moneymanager.chat.reply.common.shortDateFormatter
+import ai.moneymanager.chat.reply.digest.monthName
 import ai.moneymanager.chat.reply.group.GroupNoticeFormatter
 import ai.moneymanager.chat.reply.group.NoticeTopic
 import ai.moneymanager.chat.telegram.widget.NoticeCardRenderer
@@ -27,6 +28,8 @@ import ai.moneymanager.service.BudgetService
 import ai.moneymanager.service.GroupService
 import ai.moneymanager.service.LocalizationService
 import ai.moneymanager.service.UserInfoService
+import ai.moneymanager.service.account.AccountLimitAlert
+import ai.moneymanager.service.account.AccountLimitAlertService
 import org.bson.types.ObjectId
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -44,12 +47,16 @@ private const val OPEN_OPERATIONS_BUTTON_KEY = "mini_app.button.operations"
 private const val OPEN_GROUPS_BUTTON_KEY = "mini_app.button.groups"
 private const val BUDGET_NEAR_KEY = "budget.notice.near"
 private const val BUDGET_OVER_KEY = "budget.notice.over"
+private const val OPEN_ACCOUNT_BUTTON_KEY = "mini_app.button.account"
+private const val ACCOUNT_LIMIT_NEAR_KEY = "account_limit.notice.near"
+private const val ACCOUNT_LIMIT_OVER_KEY = "account_limit.notice.over"
 private const val OPERATION_FLUSH_INTERVAL_MS = 20_000L
 
 private data class NoticeButton(val textKey: String, val screen: MiniAppScreen)
 
 private val CATEGORIES_BUTTON = NoticeButton(OPEN_CATEGORIES_BUTTON_KEY, MiniAppScreen.CATEGORIES)
 private val BUDGETS_BUTTON = NoticeButton(OPEN_BUDGETS_BUTTON_KEY, MiniAppScreen.CATEGORIES)
+private val ACCOUNT_BUTTON = NoticeButton(OPEN_ACCOUNT_BUTTON_KEY, MiniAppScreen.HOME)
 private val OPERATIONS_BUTTON = NoticeButton(OPEN_OPERATIONS_BUTTON_KEY, MiniAppScreen.OPERATIONS)
 private val GROUPS_BUTTON = NoticeButton(OPEN_GROUPS_BUTTON_KEY, MiniAppScreen.GROUPS)
 
@@ -60,6 +67,7 @@ private val OPERATION_LEVELS = setOf(GroupNoticeLevel.ALL)
 class GroupActivityNotifier(
     private val groupService: GroupService,
     private val budgetAlertService: BudgetAlertService,
+    private val accountLimitAlertService: AccountLimitAlertService,
     private val userInfoService: UserInfoService,
     private val localizationService: LocalizationService,
     private val miniAppGateway: MiniAppGateway,
@@ -158,12 +166,33 @@ class GroupActivityNotifier(
         runCatching {
             val group = groupService.getGroup(event.groupId) ?: return
             budgetAlertService.claimNewAlerts(group).forEach { alert ->
-                recipients(event.groupId, group.memberIds, IMPORTANT_LEVELS).forEach { member ->
-                    val card = noticeCardRenderer.budget(alert.budget, alert.threshold, group, member.language)
-                    send(member, event.groupId, budgetNotice(alert, group, member.language), BUDGETS_BUTTON, parseHtml = false, card = card)
-                }
+                alertMembers(group, BUDGETS_BUTTON, { budgetNotice(alert, group, it) }) { noticeCardRenderer.budget(alert.budget, alert.threshold, group, it) }
+            }
+            accountLimitAlertService.claimNewAlerts(group).forEach { alert ->
+                alertMembers(group, ACCOUNT_BUTTON, { accountLimitNotice(alert, group, it) }) { noticeCardRenderer.accountLimit(alert.limit, alert.threshold, group, it) }
             }
         }.onFailure { log.warn("Failed to check budgets of group {}: {}", event.groupId, it.message) }
+    }
+
+    private fun alertMembers(group: MoneyGroup, button: NoticeButton, notice: (String?) -> String, card: (String?) -> String) {
+        val groupId = checkNotNull(group.id)
+        recipients(groupId, group.memberIds, IMPORTANT_LEVELS).forEach { member ->
+            send(member, groupId, notice(member.language), button, parseHtml = false, card = card(member.language))
+        }
+    }
+
+    private fun accountLimitNotice(alert: AccountLimitAlert, group: MoneyGroup, language: String?): String {
+        val limit = alert.limit
+        val month = monthName(limit.period.start, language)
+        return when (alert.threshold) {
+            BudgetThreshold.NEAR -> localizationService.t(
+                ACCOUNT_LIMIT_NEAR_KEY, language, limit.account.name, limit.percent, month,
+                formatAmount(limit.remaining, group.currency), formatAmount(limit.limit, group.currency),
+            )
+            BudgetThreshold.OVER -> localizationService.t(
+                ACCOUNT_LIMIT_OVER_KEY, language, limit.account.name, limit.percent, month, formatAmount(limit.remaining.negate(), group.currency),
+            )
+        }
     }
 
     private fun budgetNotice(alert: BudgetAlert, group: MoneyGroup, language: String?): String {

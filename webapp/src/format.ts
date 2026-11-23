@@ -104,3 +104,5 @@ export function formatDate(isoDateTime: string, language: string): string {
 export const initialOf = (name: string): string => name.charAt(0)
 
 export const joinMeta = (parts: (string | null | undefined | false)[]): string => parts.filter(Boolean).join(META_SEPARATOR)
+
+export const formatCurrentMonth = (language: string): string => new Intl.DateTimeFormat(language, { month: 'long' }).format(new Date())

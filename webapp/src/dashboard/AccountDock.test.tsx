@@ -11,7 +11,7 @@ import { AccountDock } from './AccountDock'
 const LANGUAGE = 'ru'
 
 const account = (overrides: Partial<Account>): Account => ({
-  id: 'acc-kaspi', name: 'Kaspi Gold', bank: 'Kaspi', kind: 'CARD', color: 'RED', ownerId: null, initialBalance: '0', creditLimit: null, balance: '100000', ...overrides,
+  id: 'acc-kaspi', name: 'Kaspi Gold', bank: 'Kaspi', kind: 'CARD', color: 'RED', ownerId: null, initialBalance: '0', creditLimit: null, balance: '100000', monthlyLimit: null, monthSpent: '0', previousMonthSpent: '0', ...overrides,
 })
 
 const BANKS = banksOf([account({}), account({ id: 'acc-cash', name: 'Наличные', bank: 'Наличные', color: 'ORANGE', balance: '53000' })])

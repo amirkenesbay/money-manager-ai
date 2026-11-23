@@ -16,7 +16,10 @@ import ai.moneymanager.domain.model.BudgetThreshold
 import ai.moneymanager.domain.model.Currency
 import ai.moneymanager.domain.model.DEFAULT_CATEGORY_ICON
 import ai.moneymanager.domain.model.MoneyGroup
+import ai.moneymanager.domain.model.MonthPeriod
+import ai.moneymanager.domain.model.account.AccountLimit
 import ai.moneymanager.domain.model.daysAfter
+import ai.moneymanager.domain.model.percentOf
 import ai.moneymanager.domain.text.formatAmount
 import ai.moneymanager.domain.text.formatNumber
 import ai.moneymanager.repository.entity.FinanceOperationEntity
@@ -32,21 +35,32 @@ private const val FULL_PERCENT = 100
 private const val NEAR_TONE = "n"
 private const val OVER_TONE = "o"
 
+private data class LimitCardData(val title: String, val limit: BigDecimal, val spent: BigDecimal, val period: MonthPeriod)
+
 @Component
 class NoticeCardRenderer(
     private val localizationService: LocalizationService,
     private val clock: Clock,
 ) {
-    fun budget(budget: Budget, threshold: BudgetThreshold, group: MoneyGroup, language: String?): String {
+    fun budget(budget: Budget, threshold: BudgetThreshold, group: MoneyGroup, language: String?): String =
+        limitCard(LimitCardData(categoryButtonText(budget.category), budget.effectiveLimit, budget.spent, budget.period), threshold, group, language)
+
+    fun accountLimit(accountLimit: AccountLimit, threshold: BudgetThreshold, group: MoneyGroup, language: String?): String =
+        limitCard(LimitCardData(accountLimit.account.name, accountLimit.limit, accountLimit.spent, accountLimit.period), threshold, group, language)
+
+    private fun limitCard(card: LimitCardData, threshold: BudgetThreshold, group: MoneyGroup, language: String?): String {
+        val (title, effectiveLimit, spentAmount, period) = card
         val over = threshold == BudgetThreshold.OVER
-        val limit = formatAmount(budget.effectiveLimit, group.currency)
-        val leftText = if (over) "$POSITIVE_SIGN${formatAmount(budget.remaining.negate(), group.currency)}" else formatAmount(budget.remaining, group.currency)
-        val leftNote = if (over) t("widget.over_of", language, limit) else t("widget.left_per_day", language, formatAmount(perDay(budget), group.currency))
-        val spent = budget.percent.coerceIn(0, FULL_PERCENT)
+        val remaining = effectiveLimit - spentAmount
+        val percent = percentOf(spentAmount, effectiveLimit)
+        val limit = formatAmount(effectiveLimit, group.currency)
+        val leftText = if (over) "$POSITIVE_SIGN${formatAmount(remaining.negate(), group.currency)}" else formatAmount(remaining, group.currency)
+        val leftNote = if (over) t("widget.over_of", language, limit) else t("widget.left_per_day", language, formatAmount(perDay(remaining, period), group.currency))
+        val spent = percent.coerceIn(0, FULL_PERCENT)
         return WidgetHtml.card(
-            "<div class=\"y\"><span>${ring(budget.percent, spent, over)}</span><span class=\"z\">" +
-                span("l", "${escapeHtml(categoryButtonText(budget.category))}$DOT_SEPARATOR${escapeHtml(group.name)}") +
-                "<b${if (over) " class=\"x\"" else ""} data-a=\"$leftText\" data-b=\"${formatAmount(budget.spent, group.currency)}\">$leftText</b>" +
+            "<div class=\"y\"><span>${ring(percent, spent, over)}</span><span class=\"z\">" +
+                span("l", "${escapeHtml(title)}$DOT_SEPARATOR${escapeHtml(group.name)}") +
+                "<b${if (over) " class=\"x\"" else ""} data-a=\"$leftText\" data-b=\"${formatAmount(spentAmount, group.currency)}\">$leftText</b>" +
                 "<span class=\"s\" data-a=\"$leftNote\" data-b=\"${t("widget.spent_of", language, limit)}\">$leftNote</span></span></div>"
         )
     }
@@ -87,9 +101,9 @@ class NoticeCardRenderer(
 
     private fun signed(operation: FinanceOperationEntity, currency: Currency): String = formatSignedAmount(operation.type, operation.amount, currency)
 
-    private fun perDay(budget: Budget): BigDecimal {
-        val days = daysAfter(LocalDate.now(clock), budget.period) + 1
-        return budget.remaining.max(BigDecimal.ZERO).divide(BigDecimal(days.coerceAtLeast(1)), 0, RoundingMode.DOWN)
+    private fun perDay(remaining: BigDecimal, period: MonthPeriod): BigDecimal {
+        val days = daysAfter(LocalDate.now(clock), period) + 1
+        return remaining.max(BigDecimal.ZERO).divide(BigDecimal(days.coerceAtLeast(1)), 0, RoundingMode.DOWN)
     }
 
     private fun ring(percent: Int, spent: Int, over: Boolean): String {

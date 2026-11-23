@@ -1,7 +1,7 @@
-import { type CSSProperties, useState } from 'react'
+import { type CSSProperties, type ReactNode, useState } from 'react'
 import { motion } from 'motion/react'
 import type { Account, AccountColor, AccountKind, AccountsOverview, Currency } from '../api/types'
-import { formatMoney } from '../format'
+import { formatCurrentMonth, formatMoney } from '../format'
 import { LIQUID_SPRING, useLiquidKick } from '../ui/liquid'
 import { strings } from '../strings'
 import { Button } from '../ui/Button'
@@ -10,7 +10,8 @@ import { Sheet } from '../ui/Sheet'
 import { useSubmit } from '../ui/useSubmit'
 import { AccountIcon } from './AccountIcon'
 import { ACCOUNT_KINDS, type Bank, isCashBank, kindShape, PALETTE, type PresetBank, tintOf } from './accountLook'
-import { type AccountInput, createAccount, deleteAccount, updateAccount } from './accountsApi'
+import { type AccountInput, createAccount, deleteAccount, setAccountLimit, updateAccount } from './accountsApi'
+import { AccountLimitRows } from './AccountLimitRows'
 import { AmountScreen } from './AmountScreen'
 import { type OwnerId, type Owners } from './owners'
 import { cn } from '../ui/cn'
@@ -28,7 +29,7 @@ const MAX_NAME_LENGTH = 30
 const DEFAULT_COLOR: AccountColor = 'GREEN'
 const CASH_COLOR: AccountColor = 'ORANGE'
 
-type AmountField = 'balance' | 'limit'
+type AmountField = 'balance' | 'limit' | 'monthlyLimit'
 
 export interface AccountSheetResult {
   overview: AccountsOverview | null
@@ -88,7 +89,18 @@ export function AccountSheet({ groupId, banks, owners, account, initialBank, cur
 
   const pickKind = (kind: AccountKind) => change({ kind, creditLimit: kind === 'CREDIT' ? input.creditLimit : null, initialBalance: kind === 'CREDIT' || input.kind === 'CREDIT' ? '0' : input.initialBalance })
 
+  const saveLimit = async (limit: number | null) => {
+    if (!account) return
+    setAmountField(null)
+    const result = await submit.run(() => setAccountLimit(groupId, account.id, limit), strings.saveFailed)
+    if (result.ok) onDone({ overview: result.value, toast: limit === null ? strings.limitRemoved : strings.limitSaved })
+  }
+
   const setAmount = (value: string) => {
+    if (amountField === 'monthlyLimit') {
+      void saveLimit(Number(value) > 0 ? Number(value) : null)
+      return
+    }
     if (amountField === 'limit') change({ creditLimit: Number(value) > 0 ? value : null })
     else change({ initialBalance: credit ? String(-Number(value)) : value })
     setAmountField(null)
@@ -110,13 +122,25 @@ export function AccountSheet({ groupId, banks, owners, account, initialBank, cur
     if (result.ok) onDone({ overview: null, toast: strings.accountDeleted })
   }
 
+  const amountScreens: Record<AmountField, { title: string; initial: string; note?: () => ReactNode }> = {
+    balance: { title: credit ? strings.accountDebtLabel : strings.accountNowLabel, initial: String(credit ? debt : input.initialBalance) },
+    limit: { title: strings.accountLimitLabel, initial: input.creditLimit ?? '0' },
+    monthlyLimit: {
+      title: strings.limitScreenTitle(name),
+      initial: account?.monthlyLimit ?? '0',
+      note: account && Number(account.previousMonthSpent) > 0 ? () => <span className={CAPTION}>{strings.limitPreviousMonth(formatMoney(account.previousMonthSpent, currency, language))}</span> : undefined,
+    },
+  }
+
   if (amountField) {
+    const amountScreen = amountScreens[amountField]
     return (
       <AmountScreen
-        title={amountField === 'limit' ? strings.accountLimitLabel : credit ? strings.accountDebtLabel : strings.accountNowLabel}
-        initial={amountField === 'limit' ? input.creditLimit ?? '0' : String(credit ? debt : input.initialBalance)}
+        title={amountScreen.title}
+        initial={amountScreen.initial}
         currency={currency}
         language={language}
+        note={amountScreen.note}
         onDone={setAmount}
         onBack={() => setAmountField(null)}
       >
@@ -167,6 +191,7 @@ export function AccountSheet({ groupId, banks, owners, account, initialBank, cur
         ))}
       </div>
       <AmountRow label={credit ? strings.accountDebtLabel : strings.accountNowLabel} value={money(credit ? debt : input.initialBalance)} onClick={() => setAmountField('balance')} />
+      {account && <AccountLimitRows account={account} month={formatCurrentMonth(language)} money={money} disabled={submit.pending} onEdit={() => setAmountField('monthlyLimit')} onRemove={() => void saveLimit(null)} />}
       {credit && <AmountRow label={strings.accountLimitLabel} value={input.creditLimit ? money(input.creditLimit) : '—'} onClick={() => setAmountField('limit')} />}
       {submit.error && <p className={ERROR_TEXT} role="alert">{submit.error.message}</p>}
       <Button disabled={!valid || submit.pending} onClick={save}>{submit.pending ? strings.saving : account ? strings.save : strings.accountAdd}</Button>

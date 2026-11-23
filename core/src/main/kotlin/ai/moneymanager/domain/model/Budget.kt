@@ -10,6 +10,15 @@ enum class BudgetThreshold(val percent: Int) {
     OVER(100),
 }
 
+fun percentOf(spent: BigDecimal, limit: BigDecimal): Int =
+    if (limit.signum() > 0) {
+        spent.multiply(HUNDRED).divide(limit, 0, RoundingMode.DOWN).toInt()
+    } else {
+        BudgetThreshold.OVER.percent
+    }
+
+fun thresholdsReachedAt(percent: Int): List<BudgetThreshold> = BudgetThreshold.entries.filter { percent >= it.percent }
+
 data class Budget(
     val category: Category,
     val limit: BigDecimal,
@@ -24,12 +33,8 @@ data class Budget(
         get() = effectiveLimit - spent
 
     val percent: Int
-        get() = if (effectiveLimit.signum() > 0) {
-            spent.multiply(HUNDRED).divide(effectiveLimit, 0, RoundingMode.DOWN).toInt()
-        } else {
-            BudgetThreshold.OVER.percent
-        }
+        get() = percentOf(spent, effectiveLimit)
 
     val reachedThresholds: List<BudgetThreshold>
-        get() = BudgetThreshold.entries.filter { percent >= it.percent }
+        get() = thresholdsReachedAt(percent)
 }

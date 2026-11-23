@@ -53,7 +53,7 @@ class AccountService(
     }
 
     fun update(groupId: ObjectId, accountId: ObjectId, draft: AccountDraft): AccountEntity? =
-        account(groupId, accountId)?.let { save(entityOf(groupId, draft, it.position).copy(id = it.id, auditInfo = it.auditInfo)) }
+        account(groupId, accountId)?.let { save(entityOf(groupId, draft, it.position).copy(id = it.id, monthlyLimit = it.monthlyLimit, auditInfo = it.auditInfo)) }
 
     fun reorder(groupId: ObjectId, accountIds: List<ObjectId>): List<AccountEntity> {
         val positions = accountIds.withIndex().associate { (index, id) -> id to index }

@@ -20,6 +20,7 @@ data class AccountEntity(
     val ownerId: Long? = null,
     val initialBalance: BigDecimal = BigDecimal.ZERO,
     val creditLimit: BigDecimal? = null,
+    val monthlyLimit: BigDecimal? = null,
     val position: Int = 0,
     val auditInfo: AuditInfo = AuditInfo(),
 )

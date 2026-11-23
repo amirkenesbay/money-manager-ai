@@ -3,6 +3,7 @@ package ai.moneymanager.web.account
 import ai.moneymanager.domain.model.account.AccountBalance
 import ai.moneymanager.domain.model.account.AccountColor
 import ai.moneymanager.domain.model.account.AccountKind
+import ai.moneymanager.domain.model.account.AccountSpending
 import ai.moneymanager.domain.model.account.AccountsOverview
 import ai.moneymanager.repository.entity.AccountTransferEntity
 import org.bson.types.ObjectId
@@ -35,6 +36,10 @@ data class TransferRequest(
     val note: String? = null,
 )
 
+data class AccountLimitRequest(
+    val limit: BigDecimal?,
+)
+
 data class AccountResponse(
     val id: ObjectId,
     val name: String,
@@ -45,6 +50,9 @@ data class AccountResponse(
     val initialBalance: BigDecimal,
     val creditLimit: BigDecimal?,
     val balance: BigDecimal,
+    val monthlyLimit: BigDecimal?,
+    val monthSpent: BigDecimal,
+    val previousMonthSpent: BigDecimal,
 )
 
 data class AccountsResponse(
@@ -64,7 +72,7 @@ data class TransferResponse(
     val creatorId: Long,
 )
 
-fun AccountBalance.toResponse() = AccountResponse(
+fun AccountBalance.toResponse(spending: AccountSpending) = AccountResponse(
     id = checkNotNull(account.id),
     name = account.name,
     bank = account.bank,
@@ -74,8 +82,12 @@ fun AccountBalance.toResponse() = AccountResponse(
     initialBalance = account.initialBalance,
     creditLimit = account.creditLimit,
     balance = balance,
+    monthlyLimit = account.monthlyLimit,
+    monthSpent = spending.monthSpent,
+    previousMonthSpent = spending.previousMonthSpent,
 )
 
-fun AccountsOverview.toResponse() = AccountsResponse(accounts.map { it.toResponse() }, total, unassigned, lastUsedAccountId)
+fun AccountsOverview.toResponse(spending: Map<ObjectId, AccountSpending>) =
+    AccountsResponse(accounts.map { it.toResponse(spending[it.account.id] ?: AccountSpending.NONE) }, total, unassigned, lastUsedAccountId)
 
 fun AccountTransferEntity.toResponse() = TransferResponse(checkNotNull(id), fromAccountId, toAccountId, amount, transferDate, note, creatorId)

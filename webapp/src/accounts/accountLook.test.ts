@@ -3,7 +3,7 @@ import type { Account } from '../api/types'
 import { banksOf, creditAvailable, totalsOf } from './accountLook'
 
 const account = (id: string, bank: string, kind: Account['kind'], balance: string, creditLimit: string | null = null): Account =>
-  ({ id, name: id, bank, kind, color: 'RED', ownerId: null, initialBalance: balance, creditLimit, balance })
+  ({ id, name: id, bank, kind, color: 'RED', ownerId: null, initialBalance: balance, creditLimit, balance, monthlyLimit: null, monthSpent: '0', previousMonthSpent: '0' })
 
 const accounts = [
   account('gold', 'Kaspi', 'CARD', '487600'),

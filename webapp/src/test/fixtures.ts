@@ -1,4 +1,4 @@
-import { APP_HINTS, type AppHint, type Balance, type Category, type Group, type Me, type MonthSummary, type Operation, type OperationsPage, type Reminder } from '../api/types'
+import { type Account, APP_HINTS, type AppHint, type Balance, type Category, type Group, type Me, type MonthSummary, type Operation, type OperationsPage, type Reminder } from '../api/types'
 
 export const PERSONAL_GROUP_ID = '6650a1b2c3d4e5f6a7b8c9d0'
 export const FAMILY_GROUP_ID = '6650a1b2c3d4e5f6a7b8c9d1'
@@ -116,4 +116,9 @@ export const reminder = (overrides: Partial<Reminder> = {}): Reminder => ({
   monthOfYear: null,
   nextFireTime: '2026-10-28T16:00:00Z',
   ...overrides,
+})
+
+export const account = (overrides: Partial<Account> = {}): Account => ({
+  id: 'acc-kaspi', name: 'Kaspi Gold', bank: 'Kaspi', kind: 'CARD', color: 'RED', ownerId: null, initialBalance: '0', creditLimit: null, balance: '100000',
+  monthlyLimit: null, monthSpent: '0', previousMonthSpent: '0', ...overrides,
 })

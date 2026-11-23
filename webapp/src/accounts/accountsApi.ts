@@ -44,3 +44,6 @@ export const reorderAccounts = (groupId: string, accountIds: string[]): Promise<
 
 export const reconcileAccount = (groupId: string, accountId: string, actualBalance: string): Promise<AccountsOverview> =>
   apiRequest<AccountsOverview>(`${accountsPath(groupId)}/${accountId}/reconcile`, { method: 'POST', body: JSON.stringify({ actualBalance }) })
+
+export const setAccountLimit = (groupId: string, accountId: string, limit: number | null): Promise<AccountsOverview> =>
+  apiRequest<AccountsOverview>(`${accountsPath(groupId)}/${accountId}/limit`, { method: 'PUT', body: JSON.stringify({ limit }) })

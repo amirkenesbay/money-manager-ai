@@ -12,7 +12,7 @@ import { AccountGlows } from './AccountGlows'
 import { CARD_TEXT_SHADOW, RING } from './accountStyles'
 import { FIELD_LABEL } from '../ui/fieldStyles'
 import { AMOUNT } from '../ui/textStyles'
-import { BANK_PRESET } from './accountStyles'
+import { AMOUNT_ROW, BANK_PRESET } from './accountStyles'
 import { selectionTick } from '../telegram/haptics'
 
 const TICK_SPRING = { type: 'spring', stiffness: 600, damping: 22 } as const
@@ -36,7 +36,7 @@ export function BankChoice({ preset, count, selected, onPick }: { preset: Preset
 
 export function AmountRow({ label, value, onClick }: { label: string; value: string; onClick: () => void }) {
   return (
-    <button type="button" className="glass pressable flex min-h-[52px] items-center justify-between rounded-[18px] px-4 text-lg text-muted" onClick={onClick}>
+    <button type="button" className={cn(AMOUNT_ROW, 'pressable')} onClick={onClick}>
       <span>{label}</span>
       <b className={cn(AMOUNT, 'flex items-center gap-1.5 text-[1.1875rem] text-text')}>{value}<ChevronRightIcon /></b>
     </button>

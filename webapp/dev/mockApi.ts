@@ -389,15 +389,18 @@ function mutateOperation(groupId: string, method: string, operationId: string | 
 
 const inAccounts = (op: Operation, accountIds: string[]): boolean => accountIds.length === 0 || accountIds.includes(op.accountId ?? '')
 
-type StoredAccount = Omit<Account, 'balance'>
+const PREVIOUS_MONTH_SPENT = '64000'
 
-const account = (id: string, name: string, bank: string, kind: Account['kind'], color: Account['color'], initialBalance: string, creditLimit: string | null = null, ownerId: number | null = null): StoredAccount =>
-  ({ id, name, bank, kind, color, ownerId, initialBalance, creditLimit })
+type StoredAccount = Omit<Account, 'balance'>
+type AccountInputBody = Omit<StoredAccount, 'id' | 'monthlyLimit' | 'monthSpent' | 'previousMonthSpent'>
+
+const account = (id: string, name: string, bank: string, kind: Account['kind'], color: Account['color'], initialBalance: string, creditLimit: string | null = null, ownerId: number | null = null, monthlyLimit: string | null = null, monthSpent = '0'): StoredAccount =>
+  ({ id, name, bank, kind, color, ownerId, initialBalance, creditLimit, monthlyLimit, monthSpent, previousMonthSpent: monthlyLimit ? PREVIOUS_MONTH_SPENT : '0' })
 
 const accounts: Record<string, StoredAccount[]> = {
   [PERSONAL_GROUP_ID]: [
-    account('acc-gold', 'Kaspi Gold', 'Kaspi', 'CARD', 'RED', '41000'),
-    account('acc-cushion', 'Подушка', 'Kaspi', 'DEPOSIT', 'VIOLET', '1200000'),
+    account('acc-gold', 'Kaspi Gold', 'Kaspi', 'CARD', 'RED', '41000', null, null, '100000', '82000'),
+    account('acc-cushion', 'Подушка', 'Kaspi', 'DEPOSIT', 'VIOLET', '1200000', null, null, '50000', '20000'),
     account('acc-trip', 'Отпуск', 'Kaspi', 'DEPOSIT', 'TEAL', '300000'),
     account('acc-red', 'Kaspi Red', 'Kaspi', 'CREDIT', 'RED', '-45000', '300000'),
     account('acc-halyk', 'Halyk Карта', 'Halyk', 'CARD', 'GREEN', '150000'),
@@ -428,7 +431,7 @@ function accountsOverview(groupId: string): AccountsOverview {
   return { accounts: list, total: String(total), unassigned: String(total - assigned), lastUsedAccountId: lastUsed }
 }
 
-function accountsRoute(groupId: string, method: string, itemId: string | undefined, body: string): MockResponse {
+function accountsRoute(groupId: string, method: string, itemId: string | undefined, action: string | undefined, body: string): MockResponse {
   const list = accounts[groupId] ?? []
   if (itemId === 'transfers' && method === 'POST') {
     const input = JSON.parse(body) as Omit<Transfer, 'id' | 'creatorId'>
@@ -443,7 +446,7 @@ function accountsRoute(groupId: string, method: string, itemId: string | undefin
   }
   if (method === 'POST') {
     createdAccounts += 1
-    accounts[groupId] = [...list, { ...(JSON.parse(body) as StoredAccount), id: `acc-new-${createdAccounts}` }]
+    accounts[groupId] = [...list, { ...(JSON.parse(body) as AccountInputBody), id: `acc-new-${createdAccounts}`, monthlyLimit: null, monthSpent: '0', previousMonthSpent: '0' }]
     return { status: CREATED_STATUS, body: accountsOverview(groupId) }
   }
   if (method === 'PUT' && itemId === 'order') {
@@ -451,8 +454,11 @@ function accountsRoute(groupId: string, method: string, itemId: string | undefin
     accounts[groupId] = [...list].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
     return ok(accountsOverview(groupId))
   }
-  if (method === 'PUT' && itemId) {
-    accounts[groupId] = list.map((stored) => (stored.id === itemId ? { ...(JSON.parse(body) as StoredAccount), id: itemId } : stored))
+  if (method === 'PUT' && itemId && action === 'limit') {
+    const { limit } = JSON.parse(body) as { limit: number | null }
+    accounts[groupId] = list.map((stored) => (stored.id === itemId ? { ...stored, monthlyLimit: limit === null ? null : String(limit) } : stored))
+  } else if (method === 'PUT' && itemId) {
+    accounts[groupId] = list.map((stored) => (stored.id === itemId ? { ...stored, ...(JSON.parse(body) as AccountInputBody) } : stored))
   }
   return ok(accountsOverview(groupId))
 }
@@ -705,7 +711,7 @@ function groupRoute(path: string, query: URLSearchParams, scenario: string, meth
   if (resource === 'voice' && itemId === 'text') return ok(typedVoiceResult(groupId, body), VOICE_DELAY_MS)
   if (resource === 'voice' && itemId === 'amount') return ok({ amount: '475000' }, VOICE_DELAY_MS)
   if (resource === 'accounts' && action === 'reconcile') return reconcileRoute(groupId, itemId, body)
-  if (resource === 'accounts') return accountsRoute(groupId, method, itemId, body)
+  if (resource === 'accounts') return accountsRoute(groupId, method, itemId, action, body)
   if (resource === 'operations' && action === 'account') return moveOperation(groupId, itemId, body)
   if (resource === 'operations' && method !== 'GET') return mutateOperation(groupId, method, itemId, body)
   if (resource === 'categories' && method !== 'GET') return mutateCategory(groupId, method, itemId && decodeURIComponent(itemId), body)

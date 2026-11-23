@@ -1,4 +1,4 @@
-import { type CSSProperties, useRef } from 'react'
+import { type CSSProperties, type ReactNode, useRef } from 'react'
 import { motion, type PanInfo, useDragControls } from 'motion/react'
 import type { Currency } from '../api/types'
 import { formatMoney } from '../format'
@@ -6,7 +6,7 @@ import { SNAPPY_SPRING } from '../ui/motion'
 import { strings } from '../strings'
 import { MoneyFlow } from '../ui/MoneyFlow'
 import { ChevronRightIcon } from '../ui/icons'
-import { type Bank, tintOf } from './accountLook'
+import { type AccountShape, type Bank, bankShape, tintOf } from './accountLook'
 import { useDraggable, useDroppable } from '@dnd-kit/core'
 import { type BankDrop, bankDragId, type HomeDrag } from '../dashboard/homeDrag'
 import { useDragClickGuard } from '../ui/dnd'
@@ -15,6 +15,8 @@ import { cn } from '../ui/cn'
 import { AccountGlows } from './AccountGlows'
 import { CARD_SURFACE, CARD_TEXT_SHADOW } from './accountStyles'
 import { AMOUNT } from '../ui/textStyles'
+import { type LimitedAccount, limitChip, tightestLimit } from './accountLimit'
+import { CardLimitChip, CardLimitRing } from './CardLimit'
 
 const SLOT = 'absolute top-0 left-(--gutter) h-[100px] w-[200px] origin-left will-change-transform'
 const CAROUSEL_CARD = cn(CARD_SURFACE, "group/card size-full rounded-[22px] shadow-[inset_0_1px_0_var(--acc-card-rim),inset_0_-1px_1px_var(--acc-card-rim-soft),0_14px_34px_var(--glass-shade)] select-none [-webkit-touch-callout:none] [transition:filter_0.35s,box-shadow_0.25s] data-drop-over:[filter:none] data-drop-over:shadow-[inset_0_1px_0_var(--acc-card-rim),0_0_0_2px_var(--bg),0_0_0_4px_var(--accent),0_14px_34px_var(--glass-accent-glow)] data-drop-over:after:absolute data-drop-over:after:top-[2.375rem] data-drop-over:after:left-3.5 data-drop-over:after:text-[1.25rem] data-drop-over:after:font-bold data-drop-over:after:content-[attr(data-drop-over)] motion-reduce:transition-none")
@@ -26,6 +28,8 @@ const CARD_GAP_PX = 210
 const SIDE_SCALE = 0.9
 const ALL_TINT = '#1f9d5c'
 const ALL_KEY = 'all'
+const ALL_SHAPE: AccountShape = 'card'
+const MULTI_ACCOUNT_COUNT = 2
 const TOP_LAYER = 10
 const SWIPE_PX = 40
 const SWIPE_VELOCITY = 300
@@ -37,6 +41,9 @@ interface Slide {
   name: string
   balance: number
   tint: string
+  shape: AccountShape
+  limited: LimitedAccount | null
+  accountCount: number
 }
 
 export function AccountCarousel({ banks, total, active, currency, language, onSelect, onOpen }: {
@@ -49,8 +56,8 @@ export function AccountCarousel({ banks, total, active, currency, language, onSe
   onOpen: (index: number) => void
 }) {
   const slides: Slide[] = [
-    { key: ALL_KEY, name: strings.accountsAll, balance: total, tint: ALL_TINT },
-    ...banks.map((bank) => ({ key: bank.name, name: bank.name, balance: bank.balance, tint: tintOf(bank.color) })),
+    { key: ALL_KEY, name: strings.accountsAll, balance: total, tint: ALL_TINT, shape: ALL_SHAPE, limited: null, accountCount: 0 },
+    ...banks.map((bank) => ({ key: bank.name, name: bank.name, balance: bank.balance, tint: tintOf(bank.color), shape: bankShape(bank), limited: tightestLimit(bank.accounts), accountCount: bank.accounts.length })),
   ]
   const last = slides.length - 1
   const strip = useDragControls()
@@ -145,19 +152,24 @@ function CarouselCard({ slide, offset, label, currency, language, onTap }: {
         {...(target ? { 'data-drop-over': strings.accountDropHere } : {})}
         {...(bank ? drag.listeners : {})}
       >
-        <CardFace name={slide.name} balance={slide.balance} currency={currency} language={language} memoryKey={`acc-${slide.key}`} />
+        <CardFace name={slide.name} balance={slide.balance} currency={currency} language={language} memoryKey={`acc-${slide.key}`}
+          badge={slide.limited && <CardLimitRing limited={slide.limited} shape={slide.shape} tint={slide.tint} bank={slide.name} />}>
+          {slide.limited && <CardLimitChip limited={slide.limited} chip={limitChip(slide.limited, slide.accountCount >= MULTI_ACCOUNT_COUNT, currency, language)} />}
+        </CardFace>
       </motion.button>
     </motion.div>
   )
 }
 
-function CardFace({ name, balance, currency, language, memoryKey }: { name: string; balance: number; currency: Currency; language: string; memoryKey: string }) {
+function CardFace({ name, balance, currency, language, memoryKey, badge, children }: { name: string; balance: number; currency: Currency; language: string; memoryKey: string; badge?: ReactNode; children?: ReactNode }) {
   return (
     <>
       <AccountGlows place="carousel" />
       <span className={SHEEN} aria-hidden="true" />
-      <span className="relative flex items-center justify-between gap-1.5 px-3.5 pt-3 text-md font-semibold [&>svg]:flex-none [&>svg]:opacity-85"><span className="truncate">{name}</span><ChevronRightIcon /></span>
+      <span className={cn('relative flex items-center justify-between gap-1.5 px-3.5 pt-3 text-md font-semibold [&>svg]:flex-none [&>svg]:opacity-85', badge && 'pr-12')}><span className="truncate">{name}</span>{!badge && <ChevronRightIcon />}</span>
+      {badge && <span className="absolute top-2 right-2">{badge}</span>}
       <MoneyFlow amount={balance} currency={currency} language={language} memoryKey={memoryKey} secret className={cn(AMOUNT, 'relative px-3.5 pt-2 text-[1.25rem] tracking-[-0.01em] group-data-drop-over/card:opacity-0', CARD_TEXT_SHADOW)} />
+      {children}
     </>
   )
 }

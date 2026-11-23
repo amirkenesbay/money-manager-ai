@@ -5,12 +5,14 @@ import ai.moneymanager.domain.model.account.AccountBalance
 import ai.moneymanager.domain.model.account.AccountColor
 import ai.moneymanager.domain.model.account.AccountDraft
 import ai.moneymanager.domain.model.account.AccountKind
+import ai.moneymanager.domain.model.account.AccountSpending
 import ai.moneymanager.domain.model.account.AccountsOverview
 import ai.moneymanager.domain.model.account.ReconcileDraft
 import ai.moneymanager.repository.entity.AccountEntity
 import ai.moneymanager.service.FinanceOperationService
 import ai.moneymanager.service.GroupService
 import ai.moneymanager.service.UserInfoService
+import ai.moneymanager.service.account.AccountLimitService
 import ai.moneymanager.service.account.AccountService
 import ai.moneymanager.testing.TEST_USER_ID
 import ai.moneymanager.testing.testGroup
@@ -27,6 +29,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito
 import org.mockito.Mockito.`when`
+import org.mockito.Mockito.verify
 import org.mockito.Mockito.verifyNoInteractions
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
@@ -35,6 +38,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.math.BigDecimal
@@ -56,6 +60,9 @@ class AccountControllerTest {
 
     @MockitoBean
     private lateinit var accountService: AccountService
+
+    @MockitoBean
+    private lateinit var accountLimitService: AccountLimitService
 
     @MockitoBean
     private lateinit var financeOperationService: FinanceOperationService
@@ -139,5 +146,56 @@ class AccountControllerTest {
         mockMvc.perform(post("/api/v1/groups/$groupId/accounts/${ObjectId()}/reconcile").withTelegramAuth().json("""{"actualBalance":"1"}"""))
             .andExpect(status().isNotFound)
     }
-}
 
+    @Test
+    fun `shows the limit and what was spent this month and the month before`() {
+        val limited = kaspi.copy(monthlyLimit = BigDecimal("100000"))
+        `when`(accountService.overview(groupId, TEST_USER_ID, total))
+            .thenReturn(AccountsOverview(listOf(AccountBalance(limited, BigDecimal("80000"))), total, BigDecimal.ZERO, null))
+        `when`(accountLimitService.spending(testGroup(groupId))).thenReturn(mapOf(checkNotNull(kaspi.id) to AccountSpending(BigDecimal("12000"), BigDecimal("45000"))))
+
+        mockMvc.perform(get("/api/v1/groups/$groupId/accounts").withTelegramAuth())
+            .andExpect(jsonPath("$.accounts[0].monthlyLimit").value("100000"))
+            .andExpect(jsonPath("$.accounts[0].monthSpent").value("12000"))
+            .andExpect(jsonPath("$.accounts[0].previousMonthSpent").value("45000"))
+    }
+
+    @Test
+    fun `sets the monthly limit of an account`() {
+        val accountId = checkNotNull(kaspi.id)
+        `when`(accountLimitService.setMonthlyLimit(groupId, accountId, BigDecimal("50000"))).thenReturn(kaspi)
+
+        mockMvc.perform(put("/api/v1/groups/$groupId/accounts/$accountId/limit").withTelegramAuth().json("""{"limit":50000}"""))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.accounts[0].name").value("Kaspi Gold"))
+
+        verify(accountLimitService).setMonthlyLimit(groupId, accountId, BigDecimal("50000"))
+    }
+
+    @Test
+    fun `clears the monthly limit with null`() {
+        val accountId = checkNotNull(kaspi.id)
+        `when`(accountLimitService.setMonthlyLimit(groupId, accountId, null)).thenReturn(kaspi)
+
+        mockMvc.perform(put("/api/v1/groups/$groupId/accounts/$accountId/limit").withTelegramAuth().json("""{"limit":null}"""))
+            .andExpect(status().isOk)
+
+        verify(accountLimitService).setMonthlyLimit(groupId, accountId, null)
+    }
+
+    @Test
+    fun `refuses a monthly limit of nothing, below zero or beyond the maximum`() {
+        listOf("0", "-5", "1000000000001").forEach { limit ->
+            mockMvc.perform(put("/api/v1/groups/$groupId/accounts/${ObjectId()}/limit").withTelegramAuth().json("""{"limit":$limit}"""))
+                .andExpect(status().isBadRequest)
+        }
+
+        verifyNoInteractions(accountLimitService)
+    }
+
+    @Test
+    fun `refuses to set the limit of an unknown account`() {
+        mockMvc.perform(put("/api/v1/groups/$groupId/accounts/${ObjectId()}/limit").withTelegramAuth().json("""{"limit":1000}"""))
+            .andExpect(status().isNotFound)
+    }
+}

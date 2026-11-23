@@ -8,6 +8,7 @@ import ai.moneymanager.domain.model.account.ReconcileDraft
 import ai.moneymanager.domain.model.account.TransferDraft
 import ai.moneymanager.service.FinanceOperationService
 import ai.moneymanager.service.LocalizationService
+import ai.moneymanager.service.account.AccountLimitService
 import ai.moneymanager.service.account.AccountService
 import ai.moneymanager.web.API_V1_PREFIX
 import ai.moneymanager.web.access.GroupAccessGuard
@@ -31,11 +32,14 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import java.math.BigDecimal
 
 const val MAX_ACCOUNT_NAME_LENGTH = 30
+val MAX_ACCOUNT_LIMIT: BigDecimal = BigDecimal("1000000000000")
 
 private const val INVALID_ACCOUNT_OWNER_KEY = "${API_ERROR_KEY_PREFIX}invalid_account_owner"
 private const val INVALID_CREDIT_LIMIT_KEY = "${API_ERROR_KEY_PREFIX}invalid_credit_limit"
+private const val INVALID_ACCOUNT_LIMIT_KEY = "${API_ERROR_KEY_PREFIX}invalid_account_limit"
 private const val INVALID_TRANSFER_KEY = "${API_ERROR_KEY_PREFIX}invalid_transfer"
 private const val ACCOUNT_NOT_FOUND_KEY = "${API_ERROR_KEY_PREFIX}account_not_found"
 
@@ -44,6 +48,7 @@ private const val ACCOUNT_NOT_FOUND_KEY = "${API_ERROR_KEY_PREFIX}account_not_fo
 class AccountController(
     private val groupAccessGuard: GroupAccessGuard,
     private val accountService: AccountService,
+    private val accountLimitService: AccountLimitService,
     private val financeOperationService: FinanceOperationService,
     private val userCalendar: UserCalendar,
     private val localizationService: LocalizationService,
@@ -66,6 +71,14 @@ class AccountController(
     fun update(user: UserInfo, @PathVariable groupId: ObjectId, @PathVariable accountId: ObjectId, @RequestBody request: AccountRequest): AccountsResponse {
         val group = groupAccessGuard.requireMember(user, groupId)
         accountService.update(groupId, accountId, draftOf(group, request)) ?: throw notFound()
+        return overviewOf(user, group)
+    }
+
+    @PutMapping("/{accountId}/limit")
+    fun setLimit(user: UserInfo, @PathVariable groupId: ObjectId, @PathVariable accountId: ObjectId, @RequestBody request: AccountLimitRequest): AccountsResponse {
+        val group = groupAccessGuard.requireMember(user, groupId)
+        request.limit?.let(::requireValidLimit)
+        accountLimitService.setMonthlyLimit(groupId, accountId, request.limit) ?: throw notFound()
         return overviewOf(user, group)
     }
 
@@ -116,7 +129,13 @@ class AccountController(
     private fun overviewOf(user: UserInfo, group: MoneyGroup): AccountsResponse {
         val groupId = checkNotNull(group.id)
         val total = financeOperationService.calculateBalance(groupId, group.initialBalance).total
-        return accountService.overview(groupId, checkNotNull(user.telegramUserId), total).toResponse()
+        val overview = accountService.overview(groupId, checkNotNull(user.telegramUserId), total)
+        return overview.toResponse(accountLimitService.spending(group))
+    }
+
+    private fun requireValidLimit(limit: BigDecimal) {
+        requirePositive(limit)
+        if (limit > MAX_ACCOUNT_LIMIT) throw badRequest(INVALID_ACCOUNT_LIMIT_KEY)
     }
 
     private fun draftOf(group: MoneyGroup, request: AccountRequest): AccountDraft {

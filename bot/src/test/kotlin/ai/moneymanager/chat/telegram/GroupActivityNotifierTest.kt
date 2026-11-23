@@ -14,6 +14,12 @@ import ai.moneymanager.domain.model.CategoryType
 import ai.moneymanager.domain.model.GroupNoticeLevel
 import ai.moneymanager.domain.model.monthPeriod
 import ai.moneymanager.repository.entity.FinanceOperationEntity
+import ai.moneymanager.domain.model.account.AccountColor
+import ai.moneymanager.domain.model.account.AccountKind
+import ai.moneymanager.domain.model.account.AccountLimit
+import ai.moneymanager.repository.entity.AccountEntity
+import ai.moneymanager.service.account.AccountLimitAlert
+import ai.moneymanager.service.account.AccountLimitAlertService
 import ai.moneymanager.service.BudgetAlert
 import ai.moneymanager.service.BudgetAlertService
 import ai.moneymanager.service.BudgetService
@@ -52,14 +58,16 @@ class GroupActivityNotifierTest {
     private val groupId = ObjectId()
     private val group = testGroup(groupId, members = setOf(TEST_USER_ID, PARTNER, QUIET_MEMBER))
     private val taxi = Category(ObjectId(), "Такси", "🚕", CategoryType.EXPENSE, groupId, BigDecimal("20000"))
+    private val account = AccountEntity(id = ObjectId(), groupId = groupId, name = "Kaspi Gold", bank = "Kaspi", kind = AccountKind.CARD, color = AccountColor.RED)
     private val groupService = mock(GroupService::class.java)
     private val budgetAlertService = mock(BudgetAlertService::class.java)
+    private val accountLimitAlertService = mock(AccountLimitAlertService::class.java)
     private val userInfoService = mock(UserInfoService::class.java)
     private val clock = MovableClock(START)
     private val localization = testLocalizationService()
     private val notifier = spy(
         GroupActivityNotifier(
-            groupService, budgetAlertService, userInfoService, localization,
+            groupService, budgetAlertService, accountLimitAlertService, userInfoService, localization,
             MiniAppGateway(MiniAppProperties(), userInfoService, localization, BOT_TOKEN),
             GroupNoticeFormatter(localization), OperationNoticeBuffer(clock), NoticeCardRenderer(localization, clock), mock(BudgetService::class.java), textOnlyWidgetSender(), BOT_TOKEN,
         )
@@ -85,6 +93,27 @@ class GroupActivityNotifierTest {
 
         assertThat(sent().map { it.chatId }).containsExactlyInAnyOrder(TEST_USER_ID.toString(), PARTNER.toString())
         assertThat(sent().first().text).contains("🚕 Такси", "85%", "17 000", "20 000", "31.10", "3 000")
+    }
+
+    @Test
+    fun `warns members who keep notices on that an account limit is almost spent`() {
+        val limit = AccountLimit(account, BigDecimal("100000"), BigDecimal("85000"), monthPeriod(YearMonth.of(2026, 10), 1))
+        `when`(accountLimitAlertService.claimNewAlerts(group)).thenReturn(listOf(AccountLimitAlert(limit, BudgetThreshold.NEAR)))
+
+        notifier.onOperationsChanged(OperationsChanged(groupId))
+
+        assertThat(sent().map { it.chatId }).containsExactlyInAnyOrder(TEST_USER_ID.toString(), PARTNER.toString())
+        assertThat(sent().first().text).isEqualTo("Kaspi Gold: 85% лимита на Октябрь. Осталось 15 000₸ из 100 000₸.")
+    }
+
+    @Test
+    fun `tells members how far an account went over its limit`() {
+        val limit = AccountLimit(account, BigDecimal("100000"), BigDecimal("112000"), monthPeriod(YearMonth.of(2026, 10), 1))
+        `when`(accountLimitAlertService.claimNewAlerts(group)).thenReturn(listOf(AccountLimitAlert(limit, BudgetThreshold.OVER)))
+
+        notifier.onOperationsChanged(OperationsChanged(groupId))
+
+        assertThat(sent().first().text).isEqualTo("Kaspi Gold: лимит на Октябрь превышен на 12 000₸.")
     }
 
     @Test
