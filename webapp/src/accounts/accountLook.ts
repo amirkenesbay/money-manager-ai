@@ -56,6 +56,12 @@ export function banksOf(accounts: Account[]): Bank[] {
   }))
 }
 
+export function positiveShares<T>(items: T[], valueOf: (item: T) => number): { item: T; share: number }[] {
+  const positive = items.filter((item) => valueOf(item) > 0)
+  const sum = positive.reduce((total, item) => total + valueOf(item), 0)
+  return positive.map((item) => ({ item, share: valueOf(item) / sum }))
+}
+
 export const bankShape = (bankName: string): AccountShape => (isCashBank(bankName) ? 'cash' : 'card')
 
 export interface AccountTotals {

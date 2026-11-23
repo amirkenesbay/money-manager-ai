@@ -764,7 +764,7 @@ export const en: Strings = {
   accountsTitle: 'Accounts',
   accountsAll: 'All accounts',
   accountsTotal: 'Total',
-  accountsAvailable: 'Available',
+  accountsAvailable: 'On cards',
   accountsDeposits: 'On deposits',
   accountsDebt: 'Debt',
   accountsUnassigned: 'Outside accounts',

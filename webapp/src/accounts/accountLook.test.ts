@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Account } from '../api/types'
-import { banksOf, creditAvailable, totalsOf } from './accountLook'
+import { banksOf, creditAvailable, positiveShares, totalsOf } from './accountLook'
 
 const account = (id: string, bank: string, kind: Account['kind'], balance: string, creditLimit: string | null = null): Account =>
   ({ id, name: id, bank, kind, color: 'RED', ownerId: null, initialBalance: balance, creditLimit, balance, monthlyLimit: null, monthSpent: '0', previousMonthSpent: '0' })
@@ -19,6 +19,14 @@ describe('accountLook', () => {
 
   it('splits money into available, deposits and debt', () => {
     expect(totalsOf(accounts)).toEqual({ available: 2047679, deposits: 1200000, debt: 45000 })
+  })
+
+  it('splits positive balances into shares and leaves debts out', () => {
+    const shares = positiveShares(accounts, (item) => Number(item.balance))
+
+    expect(shares.map(({ item }) => item.id)).toEqual(['gold', 'cushion', 'halyk'])
+    expect(shares.reduce((sum, { share }) => sum + share, 0)).toBeCloseTo(1)
+    expect(shares[1].share).toBeCloseTo(1200000 / 3247679)
   })
 
   it('shows what is left on a credit card', () => {

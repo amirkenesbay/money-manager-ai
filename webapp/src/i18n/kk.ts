@@ -756,7 +756,7 @@ export const kk: Strings = {
   accountsTitle: 'Шоттар',
   accountsAll: 'Барлық шоттар',
   accountsTotal: 'Барлығы',
-  accountsAvailable: 'Қолжетімді',
+  accountsAvailable: 'Карталарда',
   accountsDeposits: 'Депозиттерде',
   accountsDebt: 'Қарыз',
   accountsUnassigned: 'Шоттан тыс',

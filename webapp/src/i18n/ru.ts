@@ -763,7 +763,7 @@ export const ru = {
   accountsTitle: 'Счета',
   accountsAll: 'Все счета',
   accountsTotal: 'Всего',
-  accountsAvailable: 'Доступно',
+  accountsAvailable: 'На картах',
   accountsDeposits: 'На депозитах',
   accountsDebt: 'Долг',
   accountsUnassigned: 'Вне счетов',
