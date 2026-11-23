@@ -117,6 +117,11 @@ enum class MoneyManagerState {
     NOTIFICATION_TIMEZONE_SELECT,
     NOTIFICATION_TIMEZONE_EXTENDED,
     MINI_APP_GATEWAY,
+
+    FEEDBACK_ENTER,
+    FEEDBACK_SENT,
+    FEEDBACK_REPLY_ENTER,
+    FEEDBACK_REPLY_SENT,
 }
 
 enum class MoneyManagerButtonType {
@@ -430,4 +435,9 @@ class MoneyManagerContext {
     var aiResultMessage: String? = null
     var aiRedirectState: MoneyManagerState? = null
     var aiCategoriesCache: List<Category>? = null
+
+    var feedbackPromptedAtMillis: Long? = null
+    var feedbackReplyTarget: String? = null
+    var feedbackLimit: Int? = null
+    var feedbackReplyDelivered: Boolean = true
 }

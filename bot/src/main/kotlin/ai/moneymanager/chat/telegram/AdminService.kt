@@ -16,7 +16,7 @@ class AdminService(
 ) : DefaultAbsSender(DefaultBotOptions(), botToken) {
     private val log = LoggerFactory.getLogger(this::class.java)
 
-    private val adminIds: Set<Long> = adminIdsRaw
+    val adminIds: Set<Long> = adminIdsRaw
         .split(",")
         .mapNotNull { it.trim().toLongOrNull() }
         .toSet()

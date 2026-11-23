@@ -7,6 +7,7 @@ import ai.moneymanager.chat.reply.ai.aiResultReply
 import ai.moneymanager.chat.reply.ai.aiTransactionPickCategoryAllReply
 import ai.moneymanager.chat.reply.ai.aiTransactionPickCategoryReply
 import ai.moneymanager.chat.reply.category.*
+import ai.moneymanager.chat.reply.feedback.feedbackReplies
 import ai.moneymanager.chat.reply.finance.financeManagementReply
 import ai.moneymanager.chat.reply.finance.financeOperationSavedReply
 import ai.moneymanager.chat.reply.finance.financeHistoryReply
@@ -169,6 +170,8 @@ class MoneyManagerReplyConfig {
             aiTransactionPickCategoryReply(localizationService)
             aiTransactionPickCategoryAllReply(localizationService)
             aiResultReply(localizationService)
+
+            feedbackReplies(localizationService)
         }
     }
 }

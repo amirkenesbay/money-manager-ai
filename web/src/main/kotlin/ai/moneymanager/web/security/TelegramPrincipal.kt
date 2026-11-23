@@ -8,6 +8,7 @@ data class TelegramPrincipal(
     val lastName: String?,
     val username: String?,
     val languageCode: String?,
+    val isPremium: Boolean = false,
 ) {
     fun toTelegramProfile(): TelegramProfile = TelegramProfile(
         telegramUserId = userId,

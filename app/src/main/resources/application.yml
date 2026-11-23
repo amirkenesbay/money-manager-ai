@@ -70,6 +70,10 @@ spring:
   data:
     mongodb:
       auto-index-creation: true
+  servlet:
+    multipart:
+      max-file-size: 40MB
+      max-request-size: 45MB
   main:
     banner-mode: off
   messages:

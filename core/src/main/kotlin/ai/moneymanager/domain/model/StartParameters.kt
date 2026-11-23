@@ -12,6 +12,8 @@ object StartParameters {
     const val DEBT_PAID_PREFIX = "debt_"
     const val LOAN_REPAID_PREFIX = "loanpaid_"
     const val LOAN_LATER_PREFIX = "loanlater_"
+    const val FEEDBACK_REPLY_PREFIX = "fbreply_"
+    const val FEEDBACK_DONE_PREFIX = "fbdone_"
 }
 
 fun buildInviteLink(inviteToken: String): String =

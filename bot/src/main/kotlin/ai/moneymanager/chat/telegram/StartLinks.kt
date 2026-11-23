@@ -34,6 +34,14 @@ fun repaidLoanId(messageText: String?): ObjectId? = idAfter(StartParameters.LOAN
 
 fun postponedLoanId(messageText: String?): ObjectId? = idAfter(StartParameters.LOAN_LATER_PREFIX, messageText)
 
+fun feedbackReplyParameter(feedbackId: ObjectId): String = StartParameters.FEEDBACK_REPLY_PREFIX + feedbackId.toHexString()
+
+fun feedbackDoneParameter(feedbackId: ObjectId): String = StartParameters.FEEDBACK_DONE_PREFIX + feedbackId.toHexString()
+
+fun feedbackReplyId(messageText: String?): ObjectId? = idAfter(StartParameters.FEEDBACK_REPLY_PREFIX, messageText)
+
+fun feedbackDoneId(messageText: String?): ObjectId? = idAfter(StartParameters.FEEDBACK_DONE_PREFIX, messageText)
+
 private fun idAfter(prefix: String, messageText: String?): ObjectId? =
     startParameterOf(messageText)
         ?.takeIf { it.startsWith(prefix) }

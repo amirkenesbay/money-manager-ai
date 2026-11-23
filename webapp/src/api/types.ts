@@ -11,6 +11,7 @@ export type ApiErrorCode =
   | 'AI_BUSY'
   | 'AI_UNAVAILABLE'
   | 'REMINDER_TOO_SOON'
+  | 'FEEDBACK_LIMIT_REACHED'
   | 'INTERNAL_ERROR'
 
 export interface ApiErrorBody {

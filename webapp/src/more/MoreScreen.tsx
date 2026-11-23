@@ -27,6 +27,7 @@ import { ExportSheet } from './ExportSheet'
 import { BalanceSheet } from './BalanceSheet'
 import { LanguageSheet } from './LanguageSheet'
 import type { Notify } from '../ui/useToast'
+import { FeedbackSheet } from '../feedback/FeedbackSheet'
 import { FIELD_LABEL } from '../ui/fieldStyles'
 import { AVATAR, CARD } from '../ui/styles'
 import { CAPTION, TITLE } from '../ui/textStyles'
@@ -35,7 +36,7 @@ import { ROW_MAIN, ROW_TITLE, SETTINGS_LIST } from '../ui/rowStyles'
 
 export type Section = 'accounts' | 'categories' | 'groups' | 'reminders' | 'recurring' | 'premium' | 'debts' | 'import' | 'converter'
 
-type SheetKind = 'language' | 'theme' | 'timezone' | 'currency' | 'balance' | 'monthStart' | 'digests' | 'export' | 'paymentHook'
+type SheetKind = 'language' | 'theme' | 'timezone' | 'currency' | 'balance' | 'monthStart' | 'digests' | 'export' | 'paymentHook' | 'feedback'
 
 export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdated, onOpenSection, onShowWelcome, notify }: {
   me: Me
@@ -101,7 +102,12 @@ export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdate
         <li><SettingsRow icon={<GlassIcon kind="calendar" size="sm" />} label={strings.monthStartLabel} value={strings.monthStartValue(group.monthStartDay)} onClick={() => setSheet('monthStart')} /></li>
         <li><SettingsRow icon={<GlassIcon kind="wallet" size="sm" />} label={strings.balanceNowTitle} onClick={() => setSheet('balance')} /></li>
         {homeScreen.state === 'available' && <li><SettingsRow icon={<GlassIcon kind="device" size="sm" />} label={strings.homeScreenRow} onClick={homeScreen.add} /></li>}
+      </ul>
+
+      <h2 className={FIELD_LABEL}>{strings.helpSection}</h2>
+      <ul className={SETTINGS_LIST}>
         <li {...tourTarget('more-help')}><SettingsRow icon={<GlassIcon kind="help" size="sm" />} label={strings.howToUse} onClick={onShowWelcome} /></li>
+        <li><SettingsRow icon={<GlassIcon kind="chat" size="sm" />} label={strings.feedbackTitle} onClick={() => setSheet('feedback')} /></li>
       </ul>
 
       {sheet === 'language' && (
@@ -133,6 +139,7 @@ export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdate
       {sheet === 'currency' && <CurrencySheet group={group} language={me.language} onSaved={(next, undo) => groupSaved(next, strings.currencyChangedToast, undo)} onClose={() => setSheet(null)} />}
       {sheet === 'monthStart' && <MonthStartSheet group={group} onSaved={(next) => groupSaved(next, strings.monthStartChangedToast)} onClose={() => setSheet(null)} />}
       {sheet === 'paymentHook' && <PaymentHookSheet notify={notify} onClose={() => setSheet(null)} />}
+      {sheet === 'feedback' && <FeedbackSheet onClose={() => setSheet(null)} />}
       {sheet === 'balance' && <BalanceSheet group={group} onSaved={(next) => groupSaved(next, strings.balanceSavedToast)} onClose={() => setSheet(null)} />}
     </>
   )

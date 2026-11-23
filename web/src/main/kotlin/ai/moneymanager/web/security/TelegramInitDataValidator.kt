@@ -24,6 +24,7 @@ private object UserField {
     const val LAST_NAME = "last_name"
     const val USERNAME = "username"
     const val LANGUAGE_CODE = "language_code"
+    const val IS_PREMIUM = "is_premium"
 }
 
 private const val HMAC_ALGORITHM = "HmacSHA256"
@@ -86,6 +87,7 @@ class TelegramInitDataValidator(
             lastName = user.text(UserField.LAST_NAME),
             username = user.text(UserField.USERNAME),
             languageCode = user.text(UserField.LANGUAGE_CODE),
+            isPremium = user.get(UserField.IS_PREMIUM)?.asBoolean() == true,
         )
     }
 

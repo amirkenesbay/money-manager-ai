@@ -5,7 +5,7 @@ import { GLASS_ICON, GLASS_ICON_SIZES, type GlassIconSize } from './glassIconSty
 export type GlassKind =
   | 'food' | 'cafe' | 'car' | 'health' | 'home' | 'fun' | 'pay' | 'gift' | 'other' | 'kids' | 'plane' | 'work' | 'phone' | 'bell'
   | 'groups' | 'categories' | 'recurring' | 'debts' | 'converter' | 'export' | 'import' | 'digests'
-  | 'language' | 'currency' | 'clock' | 'calendar' | 'wallet' | 'help' | 'device' | 'theme'
+  | 'chat' | 'language' | 'currency' | 'clock' | 'calendar' | 'wallet' | 'help' | 'device' | 'theme'
 
 interface Shape {
   tone: string
@@ -45,6 +45,7 @@ const SHAPES: Record<GlassKind, Shape> = {
   clock: { tone: 'teal', back: <circle className={BK} cx="12" cy="12" r="8.8" />, front: <path className={FR} d="M11 6.5h2v5l3.4 2-1 1.7-4.4-2.6z" /> },
   calendar: { tone: 'red', back: <rect className={BK} x="3" y="4.5" width="18" height="16.5" rx="3.5" />, front: <rect className={FR} x="6.5" y="10" width="11" height="7.5" rx="1.6" /> },
   wallet: { tone: 'green', back: <rect className={BK} x="2.5" y="5.5" width="19" height="14" rx="3.5" />, front: <rect className={FR} x="12.5" y="10" width="9" height="5" rx="2.5" /> },
+  chat: { tone: 'violet', back: <path className={BK} d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" />, front: <path className={FR} d="M8 7.5h8a1 1 0 0 1 0 2H8a1 1 0 0 1 0-2zM8 11h5a1 1 0 0 1 0 2H8a1 1 0 0 1 0-2z" /> },
   help: { tone: 'violet', back: <circle className={BK} cx="12" cy="12" r="8.8" />, front: <path className={FR} d="M9.6 9.4a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.8-.9 1.5v.4h-1.6v-.6c0-1.2.6-2 1.6-2.6a.8.8 0 1 0-1.2-.9zM11.2 15.4h1.6V17h-1.6z" /> },
   device: { tone: 'blue', back: <rect className={BK} x="6" y="2.5" width="12" height="19" rx="3" />, front: <rect className={FR} x="8" y="5" width="8" height="12" rx="1.5" /> },
 }

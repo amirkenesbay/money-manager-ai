@@ -100,6 +100,8 @@ export const ConvertIcon = () => <Icon size={18}><circle cx="8" cy="8" r="5" /><
 
 export const SwapIcon = () => <Icon size={18}><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" /></Icon>
 
+export const AttachIcon = () => <Icon size={26}><path d="M16.5 6.5l-7.8 7.8a2 2 0 0 0 2.8 2.8l7.4-7.4a3.8 3.8 0 0 0-5.4-5.4L6 11.8a5.6 5.6 0 0 0 7.9 7.9l5.6-5.6" /></Icon>
+
 export const UploadIcon = () => <Icon size={18}><path d="M12 21V9M7 14l5-5 5 5M5 3h14" /></Icon>
 
 export const GripIcon = () => <Icon size={18}><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" /></Icon>

@@ -8,6 +8,7 @@ import ai.moneymanager.chat.state.MoneyManagerContext
 import ai.moneymanager.chat.state.MoneyManagerState
 import ai.moneymanager.chat.telegram.AdminService
 import ai.moneymanager.service.CategoryService
+import ai.moneymanager.service.FeedbackService
 import ai.moneymanager.service.FinanceHistoryService
 import ai.moneymanager.service.FinanceOperationService
 import ai.moneymanager.chat.reply.finance.FinanceReportFormatter
@@ -17,6 +18,7 @@ import ai.moneymanager.service.NotificationService
 import ai.moneymanager.service.OnboardingService
 import ai.moneymanager.chat.telegram.DebtNotifier
 import ai.moneymanager.chat.telegram.DigestNotifier
+import ai.moneymanager.chat.telegram.FeedbackNotifier
 import ai.moneymanager.chat.telegram.ImportNotifier
 import ai.moneymanager.chat.telegram.LoanNotifier
 import ai.moneymanager.chat.telegram.RecurringNotifier
@@ -56,6 +58,8 @@ class MoneyManagerChatConfig(
     private val debtNotifier: DebtNotifier,
     private val loanNotifier: LoanNotifier,
     private val importNotifier: ImportNotifier,
+    private val feedbackService: FeedbackService,
+    private val feedbackNotifier: FeedbackNotifier,
 ) {
     @Bean
     fun moneyManagerChat(): ChatBuilder<MoneyManagerState, MoneyManagerContext> =
@@ -71,13 +75,17 @@ class MoneyManagerChatConfig(
                     text = "/start"
                     description = "Открыть Меню"
                 }
+                command {
+                    text = "/feedback"
+                    description = "Написать нам"
+                }
             }
 
             moneyManagerDialog(
                 userInfoService, groupService, categoryService, telegramFileService,
                 financeOperationService, financeHistoryService, financeHistoryFormatter, financeReportFormatter,
                 notificationService, localizationService, aiActionExecutor, aiRequestHandler,
-                persistentMenuKeyboardService, adminService, subscriptionLimitsService, onboardingService, miniAppGateway, digestNotifier, recurringNotifier, debtNotifier, loanNotifier, importNotifier
+                persistentMenuKeyboardService, adminService, subscriptionLimitsService, onboardingService, miniAppGateway, digestNotifier, recurringNotifier, debtNotifier, loanNotifier, importNotifier, feedbackService, feedbackNotifier
             )
         }
 }

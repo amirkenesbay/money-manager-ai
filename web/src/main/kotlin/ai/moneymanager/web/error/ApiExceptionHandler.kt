@@ -11,8 +11,10 @@ import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
+import org.springframework.web.multipart.MaxUploadSizeExceededException
 
 private const val WEB_BASE_PACKAGE = "ai.moneymanager.web"
+private const val UPLOAD_TOO_BIG_KEY = "${API_ERROR_KEY_PREFIX}upload_too_big"
 
 private val log = LoggerFactory.getLogger(ApiExceptionHandler::class.java)
 
@@ -28,6 +30,10 @@ class ApiExceptionHandler(
     @ExceptionHandler(MethodArgumentTypeMismatchException::class, HttpMessageNotReadableException::class)
     fun handleMalformedRequest(request: HttpServletRequest): ResponseEntity<ApiError> =
         respond(ApiException(ApiErrorCode.BAD_REQUEST), request)
+
+    @ExceptionHandler(MaxUploadSizeExceededException::class)
+    fun handleUploadTooBig(request: HttpServletRequest): ResponseEntity<ApiError> =
+        respond(badRequest(UPLOAD_TOO_BIG_KEY), request)
 
     @ExceptionHandler(Exception::class)
     fun handleUnexpected(exception: Exception, request: HttpServletRequest): ResponseEntity<ApiError> {

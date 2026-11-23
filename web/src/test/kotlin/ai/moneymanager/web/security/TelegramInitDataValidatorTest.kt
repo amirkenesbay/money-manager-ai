@@ -20,6 +20,16 @@ class TelegramInitDataValidatorTest {
     }
 
     @Test
+    fun `reads the telegram premium flag`() {
+        fun principalWith(userJson: String) = validator.validate(
+            TestInitData.signed(mapOf("auth_date" to TestInitData.currentTimestamp(), "user" to userJson))
+        )
+
+        assertThat(principalWith("""{"id":42,"is_premium":true}""")?.isPremium).isTrue()
+        assertThat(principalWith("""{"id":42}""")?.isPremium).isFalse()
+    }
+
+    @Test
     fun `returns null when hash is tampered`() {
         val tampered = TestInitData.tamperHash(TestInitData.valid())
 

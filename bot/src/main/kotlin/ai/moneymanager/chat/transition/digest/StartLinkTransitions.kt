@@ -2,9 +2,12 @@ package ai.moneymanager.chat.transition.digest
 
 import ai.moneymanager.chat.state.MoneyManagerContext
 import ai.moneymanager.chat.state.MoneyManagerState
+import ai.moneymanager.chat.telegram.AdminService
 import ai.moneymanager.chat.telegram.DebtNotifier
 import ai.moneymanager.chat.telegram.DigestNotifier
+import ai.moneymanager.chat.telegram.FeedbackNotifier
 import ai.moneymanager.chat.telegram.LoanNotifier
+import ai.moneymanager.chat.telegram.feedbackDoneId
 import ai.moneymanager.chat.telegram.postponedLoanId
 import ai.moneymanager.chat.telegram.repaidLoanId
 import ai.moneymanager.chat.telegram.debtPaidRequest
@@ -27,6 +30,8 @@ fun ChatBuilder<MoneyManagerState, MoneyManagerContext>.startLinkDialog(
     recurringNotifier: RecurringNotifier,
     debtNotifier: DebtNotifier,
     loanNotifier: LoanNotifier,
+    feedbackNotifier: FeedbackNotifier,
+    adminService: AdminService,
     telegramFileService: TelegramFileService,
     gateway: MiniAppGateway,
 ) {
@@ -56,6 +61,10 @@ fun ChatBuilder<MoneyManagerState, MoneyManagerContext>.startLinkDialog(
         val userInfo = userInfoService.getUserInfoByTelegramId(user.id)
         val today = LocalDate.now(userInfo?.zone ?: ZoneOffset.UTC)
         debtNotifier.markPaid(chat.id, user.id, checkNotNull(debtPaidRequest(update.message?.text)), today, userInfo?.language)
+    }
+
+    startLinkTransition("Close a feedback from its message", { feedbackDoneId(it) != null }, telegramFileService, gateway) {
+        if (adminService.isAdmin(user.id)) feedbackNotifier.markDone(checkNotNull(feedbackDoneId(update.message?.text)))
     }
 }
 

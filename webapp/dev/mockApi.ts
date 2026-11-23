@@ -846,6 +846,7 @@ export function route(path: string, query: URLSearchParams, scenario: string, me
     if (method === 'PATCH') Object.assign(profile, JSON.parse(body))
     return meScenarios[scenario]()
   }
+  if (path === '/feedback') return { status: NO_CONTENT_STATUS, body: null }
   if (path === '/me/hints') {
     const { hint } = JSON.parse(body) as { hint: AppHint }
     if (!profile.seenHints.includes(hint)) profile.seenHints.push(hint)

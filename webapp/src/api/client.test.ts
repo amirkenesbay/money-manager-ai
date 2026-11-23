@@ -30,6 +30,14 @@ describe('apiRequest', () => {
     expect(new Headers(init?.headers).get('Authorization')).toBe(`tma ${RAW_INIT_DATA}`)
   })
 
+  it('leaves the content type of a form to the browser', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+
+    await apiRequest('/feedback', { method: 'POST', body: new FormData() })
+
+    expect(new Headers(fetchMock.mock.calls[0][1]?.headers).has('Content-Type')).toBe(false)
+  })
+
   it('returns parsed JSON on success', async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, { firstName: 'Амир' }))
 

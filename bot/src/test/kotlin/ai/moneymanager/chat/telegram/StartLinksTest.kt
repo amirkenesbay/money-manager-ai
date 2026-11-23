@@ -55,4 +55,14 @@ class StartLinksTest {
         assertThat(postponedLoanId("/start ${loanLaterParameter(loanId)}")).isEqualTo(loanId)
         assertThat(repaidLoanId("/start ${loanLaterParameter(loanId)}")).isNull()
     }
+
+    @Test
+    fun `reads the feedback to answer or close from its buttons`() {
+        val feedbackId = ObjectId()
+
+        assertThat(feedbackReplyId("/start ${feedbackReplyParameter(feedbackId)}")).isEqualTo(feedbackId)
+        assertThat(feedbackDoneId("/start ${feedbackDoneParameter(feedbackId)}")).isEqualTo(feedbackId)
+        assertThat(feedbackDoneId("/start ${feedbackReplyParameter(feedbackId)}")).isNull()
+        assertThat(feedbackReplyId("/start fbreply_nope")).isNull()
+    }
 }
