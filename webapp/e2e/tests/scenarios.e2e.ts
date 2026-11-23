@@ -3,9 +3,9 @@ import { expect } from 'e2e'
 import { launchPath } from './launch.ts'
 import { openApp, text, waitForHome } from './app.ts'
 
-test('user without a group is sent to the bot', async ({ app, screen }) => {
+test('user without a group starts onboarding', async ({ app, screen }) => {
   await app.open(launchPath('nogroup'))
-  await expect(screen.getByText(text.noGroupTitle)).toBeVisible()
+  await expect(screen.getByText(text.setupLanguageQuestion)).toBeVisible()
 })
 
 test('server error offers a retry', async ({ app, screen }) => {

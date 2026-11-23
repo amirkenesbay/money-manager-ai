@@ -12,7 +12,7 @@ export type Overlay =
   | { kind: 'detail'; operation: Operation }
   | { kind: 'section'; section: Section }
   | { kind: 'voice'; start?: VoiceStart }
-  | { kind: 'accounts'; bank: string | null }
+  | { kind: 'accounts'; bank: string | null; create?: boolean }
   | { kind: 'transfer'; fromAccountId: string | null; toAccountId?: string | null; amount: string; back: Overlay | null }
 
 export type OperationOverlayState = Extract<Overlay, { kind: 'form' | 'detail' }>

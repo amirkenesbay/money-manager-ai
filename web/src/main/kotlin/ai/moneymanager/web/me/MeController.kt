@@ -13,6 +13,7 @@ import ai.moneymanager.web.error.API_ERROR_KEY_PREFIX
 import ai.moneymanager.web.error.ApiErrorCode
 import ai.moneymanager.web.error.ApiException
 import ai.moneymanager.web.error.badRequest
+import ai.moneymanager.web.input.requireNotNegativeBalance
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PostMapping
@@ -47,6 +48,14 @@ class MeController(
         val withTheme = request.theme?.let { found(userInfoService.setTheme(userId, it)) } ?: withTimezone
         val updated = request.recurringHeadsUp?.let { found(userInfoService.setRecurringHeadsUp(userId, it)) } ?: withTheme
         return meResponseFactory.create(updated)
+    }
+
+    @PostMapping("/onboarding")
+    fun completeOnboarding(user: UserInfo, @RequestBody request: CompleteOnboardingRequest): MeResponse {
+        requireSupported(request.language)
+        request.initialBalance?.let(::requireNotNegativeBalance)
+        val completed = onboardingService.complete(checkNotNull(user.telegramUserId), request.language, request.currency, request.initialBalance)
+        return meResponseFactory.create(found(completed))
     }
 
     @PostMapping("/hints")

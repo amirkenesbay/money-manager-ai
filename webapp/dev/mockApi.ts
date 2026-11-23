@@ -38,13 +38,15 @@ export type MockResponse = { status: number; body: Body; delayMs?: number }
 const ok = (body: Body, delayMs?: number): MockResponse => ({ status: 200, body, delayMs })
 
 
-const profile = { language: 'ru', timezone: null as string | null, timezoneAuto: true, theme: 'SYSTEM' as AppTheme, seenHints: [] as AppHint[], mutedDigests: [] as DigestKind[], recurringHeadsUp: true }
+const profile = { language: 'ru', languageSelected: true, onboardingCompleted: true, timezone: null as string | null, timezoneAuto: true, theme: 'SYSTEM' as AppTheme, seenHints: [] as AppHint[], mutedDigests: [] as DigestKind[], recurringHeadsUp: true }
 
 const me = (activeGroupId: string | null, tier: SubscriptionTier): Me => ({
   userId: 1,
   firstName: 'Dev',
   username: 'dev',
   language: profile.language,
+  languageSelected: profile.languageSelected,
+  onboardingCompleted: profile.onboardingCompleted,
   timezone: profile.timezone,
   timezoneAuto: profile.timezoneAuto,
   theme: profile.theme,
@@ -154,13 +156,15 @@ const emptySummary = (groupId: string): MonthSummary =>
   ({ ...summaryOf(groupId), income: '0', expense: '0', net: '0', operationCount: 0, expenseByCategory: [], dailyExpense: [] })
 
 let activeGroupId = PERSONAL_GROUP_ID
+const setup = { done: false }
 let flakyCalls = 0
 
 const meScenarios: Record<string, () => MockResponse> = {
   ok: () => ok(me(activeGroupId, 'FREE')),
   [EMPTY_SCENARIO]: () => ok(me(activeGroupId, 'FREE')),
   premium: () => ok(me(activeGroupId, 'PAID')),
-  nogroup: () => ok(me(null, 'FREE')),
+  nogroup: () => ok(setup.done ? me(activeGroupId, 'FREE') : { ...me(null, 'FREE'), languageSelected: false, onboardingCompleted: false }),
+  invited: () => ok({ ...me(FAMILY_GROUP_ID, 'FREE'), languageSelected: setup.done }),
   error: () => serverError,
   slow: () => ok(me(activeGroupId, 'FREE'), SLOW_RESPONSE_DELAY_MS),
   flaky: () => (flakyCalls++ % (FLAKY_FAILURES_BEFORE_SUCCESS + 1) < FLAKY_FAILURES_BEFORE_SUCCESS
@@ -841,12 +845,28 @@ function reminderRoute(reminderId: string | undefined, method: string, body: str
 const MOCK_PAYMENT_TOKEN = 'mock-9fK2xQ7pLm4tR8vW'
 let paymentHookEnabled = false
 
+function completeOnboarding(scenario: string, body: string): MockResponse {
+  const choice = JSON.parse(body) as { language: string; currency: Currency; initialBalance?: string }
+  profile.language = choice.language
+  setup.done = true
+  activeGroupId = PERSONAL_GROUP_ID
+  operations[PERSONAL_GROUP_ID] = []
+  accounts[PERSONAL_GROUP_ID] = []
+  replaceGroup(PERSONAL_GROUP_ID, { currency: choice.currency, initialBalance: choice.initialBalance ?? '0' })
+  return meScenarios[scenario]()
+}
+
 export function route(path: string, query: URLSearchParams, scenario: string, method: string, body: string): MockResponse | null {
   if (path === '/me') {
-    if (method === 'PATCH') Object.assign(profile, JSON.parse(body))
+    if (method === 'PATCH') {
+      const changes = JSON.parse(body) as { language?: string }
+      Object.assign(profile, changes)
+      if (changes.language) setup.done = true
+    }
     return meScenarios[scenario]()
   }
   if (path === '/feedback') return { status: NO_CONTENT_STATUS, body: null }
+  if (path === '/me/onboarding') return completeOnboarding(scenario, body)
   if (path === '/me/hints') {
     const { hint } = JSON.parse(body) as { hint: AppHint }
     if (!profile.seenHints.includes(hint)) profile.seenHints.push(hint)

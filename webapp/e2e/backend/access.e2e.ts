@@ -19,9 +19,9 @@ test('a user cannot read or write someone else\'s group', async ({ app }) => {
   expect(await owner.operations(group.id)).toHaveLength(0)
 })
 
-test('a brand new user is asked to start the bot first', async ({ app, screen }) => {
+test('a brand new user starts onboarding in the app', async ({ app, screen }) => {
   await openAs(app, screen, newUserId(), false)
-  await expect(screen.getByText(text.noGroupTitle)).toBeVisible()
+  await expect(screen.getByText(text.setupLanguageQuestion)).toBeVisible()
 })
 
 test('the app outside Telegram asks to open it from Telegram', async ({ app, agent }) => {

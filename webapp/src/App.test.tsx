@@ -45,14 +45,24 @@ describe('App', () => {
     expect(await screen.findByRole('button', { name: new RegExp(`^${strings.balanceTitle}`) })).toBeInTheDocument()
   })
 
-  it('sends the user to the bot when there is no group yet', async () => {
-    fetchMeMock.mockResolvedValue(me({ activeGroupId: null, firstName: null }))
+  it('starts onboarding in the app when the user has no group yet', async () => {
+    fetchMeMock.mockResolvedValue(me({ activeGroupId: null, languageSelected: false, onboardingCompleted: false, firstName: null }))
 
     render(<App insideTelegram />)
 
-    expect(await screen.findByText(strings.noGroupTitle)).toBeInTheDocument()
-    expect(screen.getByText(strings.noGroupHint)).toBeInTheDocument()
+    expect(await screen.findByText(strings.setupLanguageQuestion)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: strings.setupNext })).toBeInTheDocument()
     expect(fetchBalance).not.toHaveBeenCalled()
+  })
+
+  it('asks only the language of a user who joined a group before choosing one', async () => {
+    fetchMeMock.mockResolvedValue(me({ languageSelected: false }))
+
+    render(<App insideTelegram />)
+
+    expect(await screen.findByText(strings.setupLanguageQuestion)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: strings.done })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: strings.setupNext })).not.toBeInTheDocument()
   })
 
   it('shows the server message and recovers on retry', async () => {

@@ -18,6 +18,8 @@ class MeResponseFactory(
         firstName = user.firstName,
         username = user.username,
         language = localizationService.resolveLanguage(user.language, user.languageCode),
+        languageSelected = user.language != null,
+        onboardingCompleted = user.onboardingCompleted,
         timezone = user.timezone,
         timezoneAuto = user.timezoneAuto,
         theme = user.theme,

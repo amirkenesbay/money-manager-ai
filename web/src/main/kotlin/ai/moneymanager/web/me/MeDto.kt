@@ -2,9 +2,11 @@ package ai.moneymanager.web.me
 
 import ai.moneymanager.domain.model.AppHint
 import ai.moneymanager.domain.model.AppTheme
+import ai.moneymanager.domain.model.Currency
 import ai.moneymanager.domain.model.DigestKind
 import ai.moneymanager.domain.model.SubscriptionTier
 import org.bson.types.ObjectId
+import java.math.BigDecimal
 import java.time.Instant
 
 data class MeResponse(
@@ -12,6 +14,8 @@ data class MeResponse(
     val firstName: String?,
     val username: String?,
     val language: String,
+    val languageSelected: Boolean,
+    val onboardingCompleted: Boolean,
     val timezone: String?,
     val timezoneAuto: Boolean,
     val theme: AppTheme,
@@ -32,6 +36,12 @@ data class SubscriptionResponse(
 data class DigestSettingRequest(
     val kind: DigestKind,
     val muted: Boolean,
+)
+
+data class CompleteOnboardingRequest(
+    val language: String,
+    val currency: Currency,
+    val initialBalance: BigDecimal? = null,
 )
 
 data class MarkHintRequest(

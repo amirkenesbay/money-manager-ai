@@ -35,11 +35,12 @@ interface Reconciling {
   accounts: Account[]
 }
 
-export function AccountsScreen({ group, userId, language, initialBank, navigation }: {
+export function AccountsScreen({ group, userId, language, initialBank, startCreating = false, navigation }: {
   group: Group
   userId: number
   language: string
   initialBank: string | null
+  startCreating?: boolean
   navigation: AccountsNavigation
 }) {
   const accounts = useAccounts(group.id)
@@ -78,6 +79,7 @@ export function AccountsScreen({ group, userId, language, initialBank, navigatio
         : (
           <AccountsList
             group={group}
+            startCreating={startCreating}
             owners={owners}
             language={language}
             overview={current}
@@ -94,8 +96,9 @@ export function AccountsScreen({ group, userId, language, initialBank, navigatio
   )
 }
 
-function AccountsList({ group, owners, language, overview, loading, error, onBack, onOpenBank, onReconcileAll, onReordered, onChanged }: {
+function AccountsList({ group, startCreating, owners, language, overview, loading, error, onBack, onOpenBank, onReconcileAll, onReordered, onChanged }: {
   group: Group
+  startCreating: boolean
   owners: Owners | null
   language: string
   overview: AccountsOverview | null
@@ -107,7 +110,7 @@ function AccountsList({ group, owners, language, overview, loading, error, onBac
   onReordered: (overview: AccountsOverview, toast: string) => void
   onChanged: (result: AccountSheetResult) => void
 }) {
-  const [creating, setCreating] = useState(false)
+  const [creating, setCreating] = useState(startCreating)
   const [filter, setFilter] = useState<OwnerFilter>(ALL_OWNERS)
   const visible = (overview?.accounts ?? []).filter((account) => filter === ALL_OWNERS || account.ownerId === filter)
   const banks = banksOf(visible)

@@ -17,6 +17,7 @@ import ai.moneymanager.web.error.ApiErrorCode
 import ai.moneymanager.web.error.ApiException
 import ai.moneymanager.web.error.badRequest
 import ai.moneymanager.web.input.requireName
+import ai.moneymanager.web.input.requireNotNegativeBalance
 import org.bson.types.ObjectId
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -33,7 +34,6 @@ import org.springframework.web.bind.annotation.RestController
 
 private const val PERSONAL_GROUP_LOCKED_KEY = "${API_ERROR_KEY_PREFIX}personal_group_locked"
 private const val PERSONAL_GROUP_INVITE_KEY = "${API_ERROR_KEY_PREFIX}personal_group_invite"
-private const val NEGATIVE_BALANCE_KEY = "${API_ERROR_KEY_PREFIX}negative_balance"
 private const val MONTH_START_DAY_KEY = "${API_ERROR_KEY_PREFIX}month_start_day"
 private const val CURRENCY_RATE_UNAVAILABLE_KEY = "${API_ERROR_KEY_PREFIX}currency_rate_unavailable"
 private const val OWNER_NOT_REMOVABLE_KEY = "${API_ERROR_KEY_PREFIX}owner_not_removable"
@@ -159,7 +159,7 @@ class GroupController(
     @PutMapping("/{groupId}/initial-balance")
     fun initialBalance(user: UserInfo, @PathVariable groupId: ObjectId, @RequestBody request: InitialBalanceRequest): GroupResponse {
         groupAccessGuard.requireMember(user, groupId)
-        if (request.amount.signum() < 0) throw badRequest(NEGATIVE_BALANCE_KEY)
+        requireNotNegativeBalance(request.amount)
         val updated = checkNotNull(groupService.setInitialBalance(checkNotNull(user.telegramUserId), groupId, request.amount))
         return updated.toResponse(user)
     }

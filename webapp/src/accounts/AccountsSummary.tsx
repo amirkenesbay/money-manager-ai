@@ -39,7 +39,7 @@ export function AccountsSummary({ overview, shared, currency, language, money }:
         <span className={SPLIT}>{strings.accountsAvailable}<b className={SPLIT_VALUE}>{money(totals.available)}</b></span>
         {totals.deposits > 0 && <span className={SPLIT}>{strings.accountsDeposits}<b className={SPLIT_VALUE}>{money(totals.deposits)}</b></span>}
         {totals.debt > 0 && <span className={SPLIT}>{strings.accountsDebt}<b className={cn(SPLIT_VALUE, 'text-negative')}>{money(totals.debt)}</b></span>}
-        {unassigned !== 0 && <span className={SPLIT}>{strings.accountsUnassigned}<b className={SPLIT_VALUE}>{money(unassigned)}</b></span>}
+        {unassigned > 0 && <span className={SPLIT}>{strings.accountsUnassigned}<b className={SPLIT_VALUE}>{money(unassigned)}</b></span>}
       </div>
     </div>
   )

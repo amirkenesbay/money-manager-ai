@@ -12,6 +12,8 @@ export const me = (overrides: Partial<Me> = {}): Me => ({
   firstName: 'Амир',
   username: 'amir',
   language: 'ru',
+  languageSelected: true,
+  onboardingCompleted: true,
   timezone: null,
   timezoneAuto: true,
   theme: 'SYSTEM',

@@ -6,6 +6,7 @@ import org.mockito.Mockito.verify
 import ai.moneymanager.metrics.MessageType
 import ai.moneymanager.metrics.MessageMetrics
 import ai.moneymanager.domain.model.AppHint
+import ai.moneymanager.domain.model.Currency
 import ai.moneymanager.domain.model.DigestKind
 import ai.moneymanager.domain.model.PREMIUM_SUBSCRIBE_LINK
 import ai.moneymanager.domain.model.SubscriptionTier
@@ -40,6 +41,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -49,6 +51,9 @@ private const val DEVICE_TIMEZONE = "Asia/Almaty"
 private const val HINTS_PATH = "$ME_PATH/hints"
 private const val OPENED_PATH = "$ME_PATH/opened"
 private const val DIGESTS_PATH = "$ME_PATH/digests"
+private const val ONBOARDING_PATH = "$ME_PATH/onboarding"
+private const val USD = "USD"
+private const val OPENING_BALANCE = "150000.50"
 
 @WebMvcTest(controllers = [MeController::class])
 @ApiWebLayerSetup
@@ -271,6 +276,53 @@ class MeControllerTest {
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.mutedDigests", contains("DAY")))
     }
+
+    @Test
+    fun `tells whether the language was picked and onboarding is done`() {
+        givenCurrentUser(testUser())
+
+        mockMvc.perform(get(ME_PATH).withTelegramAuth())
+            .andExpect(jsonPath("$.languageSelected").value(false))
+            .andExpect(jsonPath("$.onboardingCompleted").value(false))
+    }
+
+    @Test
+    fun `finishes onboarding with language, currency and opening balance in one call`() {
+        givenCurrentUser(testUser())
+        `when`(onboardingService.complete(TEST_USER_ID, ENGLISH, Currency.USD, BigDecimal(OPENING_BALANCE)))
+            .thenReturn(testUser(language = ENGLISH).copy(onboardingCompleted = true))
+
+        mockMvc.perform(postOnboarding("""{"language":"$ENGLISH","currency":"$USD","initialBalance":"$OPENING_BALANCE"}"""))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.languageSelected").value(true))
+            .andExpect(jsonPath("$.onboardingCompleted").value(true))
+    }
+
+    @Test
+    fun `finishes onboarding without an opening balance`() {
+        givenCurrentUser(testUser())
+        `when`(onboardingService.complete(TEST_USER_ID, ENGLISH, Currency.USD, null))
+            .thenReturn(testUser(language = ENGLISH).copy(onboardingCompleted = true))
+
+        mockMvc.perform(postOnboarding("""{"language":"$ENGLISH","currency":"$USD"}"""))
+            .andExpect(status().isOk)
+    }
+
+    @Test
+    fun `rejects onboarding with an unsupported language or a negative balance`() {
+        givenCurrentUser(testUser())
+
+        mockMvc.perform(postOnboarding("""{"language":"$UNSUPPORTED_LANGUAGE","currency":"$USD"}"""))
+            .andExpect(status().isBadRequest)
+        mockMvc.perform(postOnboarding("""{"language":"$ENGLISH","currency":"$USD","initialBalance":"-1"}"""))
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.message").value("Начальный баланс не может быть отрицательным."))
+
+        assertOnboardingUntouched()
+    }
+
+    private fun postOnboarding(json: String) =
+        post(ONBOARDING_PATH).withTelegramAuth().contentType(MediaType.APPLICATION_JSON).content(json)
 
     private fun patchLanguage(language: String) =
         patch(ME_PATH).withTelegramAuth()

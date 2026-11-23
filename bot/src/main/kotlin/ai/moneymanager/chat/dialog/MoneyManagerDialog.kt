@@ -246,6 +246,8 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.startMoneyMana
         }
     }
 
+    miniAppWelcomeTransition(miniAppGateway)
+
     transition {
         name = "Show language picker on first start"
 
@@ -254,6 +256,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.startMoneyMana
             eventType = EventType.TRIGGERED
 
             guard {
+                !miniAppGateway.enabled &&
                 context.pendingGroup == null &&
                     context.pendingPersistentAction != PersistentAction.OPEN_SETTINGS &&
                     context.userInfo?.language == null
@@ -273,6 +276,7 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.startMoneyMana
             eventType = EventType.TRIGGERED
 
             guard {
+                !miniAppGateway.enabled &&
                 context.pendingGroup == null &&
                     context.pendingPersistentAction != PersistentAction.OPEN_SETTINGS &&
                     context.userInfo?.language != null &&
@@ -467,6 +471,32 @@ private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.startMoneyMana
 
         then {
             toHome(miniAppGateway)
+        }
+    }
+}
+
+private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.miniAppWelcomeTransition(miniAppGateway: MiniAppGateway) {
+    if (!miniAppGateway.enabled) return
+    transition {
+        name = "Welcome new user to the Mini App"
+
+        condition {
+            from = MoneyManagerState.STARTED
+            eventType = EventType.TRIGGERED
+
+            guard {
+                context.pendingGroup == null &&
+                    context.pendingPersistentAction != PersistentAction.OPEN_SETTINGS &&
+                    context.userInfo?.onboardingCompleted != true
+            }
+        }
+
+        action {
+            miniAppGateway.sendWelcome(chat.id, user.id)
+        }
+
+        then {
+            toGatewayOrMenu(miniAppGateway)
         }
     }
 }

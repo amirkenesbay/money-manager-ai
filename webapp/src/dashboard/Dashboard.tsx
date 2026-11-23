@@ -4,6 +4,7 @@ import type { Account, Group, Operation } from '../api/types'
 import { restrictToWindowEdges } from '@dnd-kit/modifiers'
 import { DndContext, type DragEndEvent, type DragOverEvent, DragOverlay, type DragStartEvent } from '@dnd-kit/core'
 import { AccountCarousel, CarouselCardGhost } from '../accounts/AccountCarousel'
+import { AccountsOffer } from '../accounts/AccountsOffer'
 import { AccountDock } from './AccountDock'
 import { AskGreeting } from './AskGreeting'
 import { bankIds, banksOf, primaryAccountOf } from '../accounts/accountLook'
@@ -38,7 +39,7 @@ const ASK_HINT_OPERATIONS = 5
 const HOLD_RELEASE_PX = 8
 const OVERLAY_MODIFIERS = [restrictToWindowEdges]
 
-export function Dashboard({ groups, groupId, language, switchError, onSwitchGroup, onOpenOperations, onOpenBudgets, onOpenDebts, onOpenReports, onSelectOperation, onAsk, onCompose, onEditBalance, onOpenAccounts, onTransfer, onMoveOperation, onPickAccount, onOperationMenu, onDeleteOperation, refreshPulse = 0 }: {
+export function Dashboard({ groups, groupId, language, switchError, onSwitchGroup, onOpenOperations, onOpenBudgets, onOpenDebts, onOpenReports, onSelectOperation, onAsk, onCompose, onEditBalance, onOpenAccounts, onAddAccount, onTransfer, onMoveOperation, onPickAccount, onOperationMenu, onDeleteOperation, refreshPulse = 0 }: {
   groups: Group[]
   groupId: string
   language: string
@@ -53,6 +54,7 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
   onCompose: () => void
   onEditBalance: () => void
   onOpenAccounts: (bank: string | null) => void
+  onAddAccount: () => void
   onTransfer: (fromAccountId: string, toAccountId: string) => void
   onMoveOperation: (operation: Operation, account: Account) => void
   onPickAccount: (operation: Operation) => void
@@ -167,6 +169,7 @@ export function Dashboard({ groups, groupId, language, switchError, onSwitchGrou
             <AccountCarousel banks={banks} total={Number(overview.total)} active={activeSlide} currency={ready.balance.currency} language={language}
               onSelect={setActiveSlide} onOpen={(index) => onOpenAccounts(index === 0 ? null : banks[index - 1]?.name ?? null)} />
           )}
+          {overview && <AccountsOffer overview={overview} currency={ready.balance.currency} language={language} onOpen={onAddAccount} />}
           <MonthPulse summary={view?.summary ?? ready.summary} language={language} onOpen={onOpenReports} />
           <HomeDebt groupId={groupId} currency={ready.balance.currency} language={language} onOpen={onOpenDebts} />
           <HomeScreenOffer />

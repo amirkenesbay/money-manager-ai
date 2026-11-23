@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useState } from 'react'
 import type { Me } from './api/types'
 import { MainScreen } from './main/MainScreen'
 import { useMe } from './me/useMe'
+import { SetupScreen } from './setup/SetupScreen'
 import { applyThemePreference } from './theme/theme'
 import { applyLanguage, strings } from './strings'
 import { LoadError } from './ui/LoadError'
@@ -48,12 +49,8 @@ function MeScreen() {
   const me = changed ?? state.data
   applyLanguage(me.language)
   applyThemePreference(me.theme)
-  if (me.activeGroupId === null) {
-    return (
-      <Screen>
-        <StateView icon={strings.noGroupIcon} title={strings.noGroupTitle} body={strings.noGroupHint} />
-      </Screen>
-    )
+  if (me.activeGroupId === null || !me.languageSelected) {
+    return <SetupScreen me={me} languageOnly={me.activeGroupId !== null} onDone={changeMe} />
   }
   return <MainScreen me={me} activeGroupId={me.activeGroupId} onMeChanged={changeMe} />
 }

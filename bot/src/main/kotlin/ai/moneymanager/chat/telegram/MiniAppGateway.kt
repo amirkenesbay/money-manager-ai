@@ -1,5 +1,6 @@
 package ai.moneymanager.chat.telegram
 
+import ai.moneymanager.domain.model.UserInfo
 import ai.moneymanager.metrics.MessageType
 import ai.moneymanager.service.LocalizationService
 import ai.moneymanager.service.UserInfoService
@@ -28,6 +29,8 @@ private const val OPEN_BUTTON_KEY = "mini_app.button.open"
 private const val INTRO_KEY = "mini_app.intro"
 private const val HINT_KEY = "mini_app.hint"
 private const val JOINED_KEY = "mini_app.joined"
+private const val WELCOME_KEY = "mini_app.welcome"
+private const val START_BUTTON_KEY = "mini_app.button.start"
 private const val BANNED_KEY = "mini_app.banned"
 
 @Service
@@ -66,6 +69,12 @@ class MiniAppGateway(
         replyWithOpenButton(chatId, telegramUserId) { language -> localizationService.t(HINT_KEY, language) }
     }
 
+    fun sendWelcome(chatId: Long, telegramUserId: Long) {
+        val language = languageOf(userInfoService.getUserInfoByTelegramId(telegramUserId))
+        send(chatId, localizationService.t(WELCOME_KEY, language), keyboard(START_BUTTON_KEY, language, MiniAppScreen.HOME))
+        userInfoService.markMiniAppIntroduced(telegramUserId)
+    }
+
     fun sendJoined(chatId: Long, telegramUserId: Long, groupName: String) {
         replyWithOpenButton(chatId, telegramUserId) { language -> localizationService.t(JOINED_KEY, language, groupName) }
     }
@@ -90,13 +99,16 @@ class MiniAppGateway(
 
     private fun replyWithOpenButton(chatId: Long, telegramUserId: Long, text: (String?) -> String) {
         val userInfo = userInfoService.getUserInfoByTelegramId(telegramUserId)
-        val language = userInfo?.language
+        val language = languageOf(userInfo)
         if (userInfo?.miniAppIntroduced != true) {
             send(chatId, localizationService.t(INTRO_KEY, language), ReplyKeyboardRemove(true))
             userInfoService.markMiniAppIntroduced(telegramUserId)
         }
         send(chatId, text(language), keyboard(OPEN_BUTTON_KEY, language, MiniAppScreen.HOME))
     }
+
+    private fun languageOf(userInfo: UserInfo?): String =
+        localizationService.resolveLanguage(userInfo?.language, userInfo?.languageCode)
 
     private fun send(chatId: Long, text: String, markup: ReplyKeyboard) {
         runCatching { execute(SendMessage(chatId.toString(), text).apply { replyMarkup = markup }) }

@@ -44,6 +44,8 @@ export interface Me {
   firstName: string | null
   username: string | null
   language: string
+  languageSelected: boolean
+  onboardingCompleted: boolean
   timezone: string | null
   timezoneAuto: boolean
   theme: AppTheme

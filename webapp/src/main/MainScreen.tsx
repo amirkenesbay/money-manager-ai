@@ -223,6 +223,7 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
               onCompose={compose}
               onEditBalance={() => setBalanceOpen(true)}
               onOpenAccounts={(bank) => open({ kind: 'accounts', bank })}
+              onAddAccount={() => open({ kind: 'accounts', bank: null, create: true })}
               refreshPulse={homePulse}
               onTransfer={(fromAccountId, toAccountId) => open({ kind: 'transfer', fromAccountId, toAccountId, amount: '', back: null })}
               onMoveOperation={(operation, account) => void mutations.moveToAccount(operation, account)}
