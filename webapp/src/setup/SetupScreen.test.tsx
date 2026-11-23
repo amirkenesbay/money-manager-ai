@@ -66,7 +66,7 @@ describe('SetupScreen', () => {
     await userEvent.click(screen.getByRole('button', { name: strings.setupNext }))
     await userEvent.click(screen.getByRole('button', { name: strings.setupNext }))
     await press('7')
-    await userEvent.click(screen.getByRole('button', { name: strings.setupLater }))
+    await userEvent.click(screen.getByRole('button', { name: strings.later }))
 
     expect(completeOnboarding).toHaveBeenCalledWith({ language: 'ru', currency: 'KZT', initialBalance: undefined })
   })

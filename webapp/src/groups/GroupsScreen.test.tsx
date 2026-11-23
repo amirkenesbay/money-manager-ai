@@ -8,6 +8,7 @@ import { FAMILY_GROUP_ID, group, me } from '../test/fixtures'
 import { createGroup, deleteGroup, fetchBans, fetchInvite, fetchMembers, leaveGroup, removeMember } from './groupsApi'
 import { type GroupActions, GroupsScreen } from './GroupsScreen'
 import { confirmBySlide } from '../test/slide'
+import { openExternalLink } from '../telegram/telegramEnv'
 
 vi.mock('./groupsApi', () => ({
   createGroup: vi.fn(),
@@ -54,13 +55,44 @@ describe('GroupsScreen', () => {
     renderScreen()
 
     await user.click(screen.getByRole('button', { name: strings.createGroup }))
-    await user.click(screen.getByRole('button', { name: strings.groupTemplates[1] }))
+    await user.click(screen.getByRole('radio', { name: new RegExp(strings.groupPurposes.flat.name) }))
+    expect(await screen.findByDisplayValue(strings.groupPurposes.flat.name)).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: `${strings.currencyName('EUR')} EUR` }))
     await user.click(screen.getByRole('button', { name: strings.createGroup }))
 
-    expect(createGroup).toHaveBeenCalledWith(strings.groupTemplates[1], 'EUR')
+    expect(createGroup).toHaveBeenCalledWith(strings.groupPurposes.flat.name, 'EUR')
     expect(actions.created).toHaveBeenCalledWith(created)
-    expect(notify).toHaveBeenCalledWith({ title: strings.groupCreatedToast('Квартира') })
+    expect(await screen.findByText(strings.groupReadyTitle('Квартира'))).toBeInTheDocument()
+  })
+
+  it('clears the name and focuses the field when the group is custom', async () => {
+    const user = userEvent.setup()
+    renderScreen()
+
+    await user.click(screen.getByRole('button', { name: strings.createGroup }))
+    await user.click(screen.getByRole('radio', { name: new RegExp(strings.groupPurposes.trip.name) }))
+    expect(await screen.findByDisplayValue(strings.groupPurposes.trip.name)).toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: new RegExp(strings.groupPurposes.custom.name) }))
+
+    const field = screen.getByRole('textbox', { name: strings.nameLabel })
+    expect(field).toHaveValue('')
+    expect(field).toHaveFocus()
+  })
+
+  it('offers the invite link right after creating and shares it', async () => {
+    const user = userEvent.setup()
+    vi.mocked(createGroup).mockResolvedValue(group({ id: 'g-new', name: 'Поездка', type: 'SHARED' }))
+    renderScreen()
+
+    await user.click(screen.getByRole('button', { name: strings.createGroup }))
+    await user.type(screen.getByRole('textbox', { name: strings.nameLabel }), 'Поездка')
+    await user.click(screen.getByRole('button', { name: strings.createGroup }))
+    expect(await screen.findByText(INVITE_URL)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: strings.groupShareInvite }))
+
+    expect(openExternalLink).toHaveBeenCalledWith(expect.stringContaining(encodeURIComponent(INVITE_URL)))
+    await user.click(screen.getByRole('button', { name: strings.later }))
+    expect(await screen.findByRole('heading', { name: strings.groupsTitle })).toBeInTheDocument()
   })
 
   it('shows members and the invite link but hides owner actions from a member', async () => {

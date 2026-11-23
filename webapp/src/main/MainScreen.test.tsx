@@ -288,7 +288,8 @@ describe('MainScreen dashboard', () => {
     await userEvent.type(screen.getByRole('textbox', { name: strings.nameLabel }), 'Квартира')
     await userEvent.click(screen.getByRole('button', { name: strings.createGroup }))
 
-    expect(await screen.findByText(strings.groupCreatedToast('Квартира'))).toBeInTheDocument()
+    expect(await screen.findByText(strings.groupReadyTitle('Квартира'))).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: strings.later }))
     await userEvent.click(screen.getByRole('button', { name: strings.back }))
     await userEvent.click(screen.getByRole('button', { name: strings.back }))
     await userEvent.click(screen.getByRole('button', { name: strings.tabHome }))

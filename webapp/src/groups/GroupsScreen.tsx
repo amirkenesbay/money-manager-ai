@@ -10,12 +10,14 @@ import { ScreenHeader } from '../ui/ScreenHeader'
 import type { Notify } from '../ui/useToast'
 import { GroupDetail } from './GroupDetail'
 import { GroupForm } from './GroupForm'
+import { GroupReady } from './GroupReady'
+import type { GroupPurpose } from './groupPurposes'
 import { groupMeta } from './groupMeta'
 import { cn } from '../ui/cn'
 import { BADGE, CAPTION } from '../ui/textStyles'
 import { ICON_CIRCLE, ROWS, ROW_BUTTON, ROW_MAIN, ROW_TITLE } from '../ui/rowStyles'
 
-type Mode = { kind: 'list' } | { kind: 'create' } | { kind: 'detail'; groupId: string }
+type Mode = { kind: 'list' } | { kind: 'create' } | { kind: 'ready'; group: Group; purpose: GroupPurpose | null } | { kind: 'detail'; groupId: string }
 
 export interface GroupActions {
   created: (group: Group) => void
@@ -40,13 +42,15 @@ export function GroupsScreen({ me, groups, actions, notify, onBack }: {
       <GroupForm
         defaultCurrency={groups.find((group) => group.isActive)?.currency ?? 'KZT'}
         onBack={toList}
-        onCreated={(group) => {
+        onCreated={(group, purpose) => {
           actions.created(group)
-          notify({ title: strings.groupCreatedToast(group.name) })
-          setMode({ kind: 'detail', groupId: group.id })
+          setMode({ kind: 'ready', group, purpose })
         }}
       />
     )
+  }
+  if (mode.kind === 'ready') {
+    return <GroupReady group={mode.group} purpose={mode.purpose} onLater={() => setMode({ kind: 'detail', groupId: mode.group.id })} />
   }
   if (selected) {
     return (

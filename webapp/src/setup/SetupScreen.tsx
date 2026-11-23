@@ -40,7 +40,7 @@ export function SetupScreen({ me, languageOnly, onDone }: { me: Me; languageOnly
       <div className={TOP_BAR}>
         <button type="button" className={cn(ROUND_GLASS, stepIndex === 0 && 'invisible')} aria-label={strings.setupBack} onClick={() => setStepIndex(stepIndex - 1)}><ChevronLeftIcon /></button>
         <StepDots count={steps.length} current={stepIndex} />
-        <button type="button" className={cn(LATER_BUTTON, step !== 'amount' && 'invisible')} onClick={() => void finish(false)}>{strings.setupLater}</button>
+        <button type="button" className={cn(LATER_BUTTON, step !== 'amount' && 'invisible')} onClick={() => void finish(false)}>{strings.later}</button>
       </div>
       {step === 'language' && <LanguageStep language={language} actionLabel={languageOnly ? strings.done : strings.setupNext} pending={submit.pending} error={submit.error?.message ?? null} onPick={setLanguage} onNext={next} />}
       {step === 'currency' && <CurrencyStep currency={currency} onPick={setPickedCurrency} onNext={next} />}

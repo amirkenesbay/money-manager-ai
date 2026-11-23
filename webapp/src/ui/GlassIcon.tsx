@@ -6,6 +6,7 @@ export type GlassKind =
   | 'food' | 'cafe' | 'car' | 'health' | 'home' | 'fun' | 'pay' | 'gift' | 'other' | 'kids' | 'plane' | 'work' | 'phone' | 'bell'
   | 'groups' | 'categories' | 'recurring' | 'debts' | 'converter' | 'export' | 'import' | 'digests'
   | 'chat' | 'language' | 'currency' | 'clock' | 'calendar' | 'wallet' | 'help' | 'device' | 'theme'
+  | 'family' | 'pair' | 'flat' | 'trip' | 'office' | 'custom'
 
 interface Shape {
   tone: string
@@ -39,6 +40,12 @@ const SHAPES: Record<GlassKind, Shape> = {
   export: { tone: 'slate', back: <path className={BK} d="M3 14h5l1.5 2.5h5L16 14h5v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />, front: <path className={FR} d="M10.5 2.5h3v6h3L12 13 7.5 8.5h3z" /> },
   import: { tone: 'slate', back: <path className={BK} d="M3 14h5l1.5 2.5h5L16 14h5v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />, front: <path className={FR} d="M10.5 13h3V7h3L12 2.5 7.5 7h3z" /> },
   digests: { tone: 'green', back: <path className={BK} d="M5.1 11h1.3A1.6 1.6 0 0 1 8 12.6v6.3a1.6 1.6 0 0 1-1.6 1.6H5.1a1.6 1.6 0 0 1-1.6-1.6v-6.3A1.6 1.6 0 0 1 5.1 11zM17.6 8h1.3a1.6 1.6 0 0 1 1.6 1.6v9.3a1.6 1.6 0 0 1-1.6 1.6h-1.3a1.6 1.6 0 0 1-1.6-1.6V9.6A1.6 1.6 0 0 1 17.6 8z" />, front: <rect className={FR} x="9.75" y="3.5" width="4.5" height="17" rx="1.6" /> },
+  family: { tone: 'amber', back: <path className={BK} d="M3 11l9-7.5 9 7.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z" />, front: <path className={FR} d="M9 21v-5.5a3 3 0 0 1 6 0V21z" /> },
+  pair: { tone: 'pink', back: <path className={BK} d="M2 12a6 6 0 1 1 12 0 6 6 0 0 1-12 0z" />, front: <path className={FR} d="M10 12a6 6 0 1 1 12 0 6 6 0 0 1-12 0z" /> },
+  flat: { tone: 'blue', back: <path className={BK} d="M3.5 4.5A1.5 1.5 0 0 1 5 3h8a1.5 1.5 0 0 1 1.5 1.5V21h-11z" />, front: <path className={FR} d="M11.5 10A1.5 1.5 0 0 1 13 8.5h6a1.5 1.5 0 0 1 1.5 1.5v11h-9z" /> },
+  trip: { tone: 'teal', back: <path className={BK} d="M2.5 12a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z" />, front: <path className={FR} d="M8.2 12c0-5 1.9-8.6 3.8-8.6s3.8 3.6 3.8 8.6-1.9 8.6-3.8 8.6S8.2 17 8.2 12z" /> },
+  office: { tone: 'violet', back: <path className={BK} d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7h-2V5.5a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5V7z" />, front: <path className={FR} d="M2.5 9A2 2 0 0 1 4.5 7h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z" /> },
+  custom: { tone: 'green', back: <path className={BK} d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19z" />, front: <path className={FR} d="M11 7h2v4h4v2h-4v4h-2v-4H7v-2h4z" /> },
   language: { tone: 'blue', back: <circle className={BK} cx="12" cy="12" r="8.8" />, front: <ellipse className={FR} cx="12" cy="12" rx="3.6" ry="8.8" /> },
   currency: { tone: 'amber', back: <circle className={BK} cx="12" cy="12" r="8.8" />, front: <circle className={FR} cx="12" cy="12" r="5" /> },
   theme: { tone: 'violet', back: <circle className={BK} cx="12" cy="12" r="8.8" />, front: <path className={FR} d="M12 3.2a8.8 8.8 0 0 1 0 17.6z" /> },
