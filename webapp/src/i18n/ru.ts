@@ -835,6 +835,7 @@ export const ru = {
   accountWillBe: (amount: string) => `станет ${amount}`,
   accountRepayDebt: 'Погасить долг',
   accountTransferButton: 'Перевести',
+  accountTransferAmount: (amount: string) => `Перевести ${amount}`,
   accountTransferDone: 'Переведено',
   accountTransferExit: 'Выйти из перевода',
   accountSwap: 'Поменять местами',

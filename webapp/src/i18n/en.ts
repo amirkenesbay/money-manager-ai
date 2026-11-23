@@ -836,6 +836,7 @@ export const en: Strings = {
   accountWillBe: (amount: string) => `will be ${amount}`,
   accountRepayDebt: 'Pay off debt',
   accountTransferButton: 'Transfer',
+  accountTransferAmount: (amount: string) => `Transfer ${amount}`,
   accountTransferDone: 'Transferred',
   accountTransferExit: 'Leave transfer',
   accountSwap: 'Swap',

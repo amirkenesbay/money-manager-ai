@@ -1,5 +1,5 @@
 import type { AccountKind, Currency } from '../../api/types'
-import { CURRENCY_CATALOG } from '../../currencies'
+import { unitAmounts } from '../unitAmounts'
 
 export type NewAccountStep = 'bank' | 'kind' | 'balance' | 'creditLimit' | 'limit'
 
@@ -12,7 +12,7 @@ export function stepsOf(kind: AccountKind, withBankStep: boolean): NewAccountSte
   return steps
 }
 
-export const limitPresetsOf = (currency: Currency): number[] => LIMIT_PRESET_UNITS.map((units) => units * CURRENCY_CATALOG[currency].unit)
+export const limitPresetsOf = (currency: Currency): number[] => unitAmounts(currency, LIMIT_PRESET_UNITS)
 
 export const initialBalanceOf = (kind: AccountKind, amount: string): string => (kind === 'CREDIT' ? String(-Number(amount)) : amount)
 
