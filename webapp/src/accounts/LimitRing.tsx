@@ -18,9 +18,9 @@ export function RowLimitRing({ limit, children }: { limit: AccountLimit; childre
   return <LimitRing limit={limit} size={ROW_RING_SIZE} className={ROW_RING_OVERLAP}>{children}</LimitRing>
 }
 
-export function LimitRing({ limit, onCard = false, size = LIMIT_RING_SIZE, className, children }: { limit: AccountLimit; onCard?: boolean; size?: number; className?: string; children: ReactNode }) {
+export function LimitRing({ limit, onCard = false, size = LIMIT_RING_SIZE, stroke = LIMIT_RING_STROKE, className, children }: { limit: AccountLimit; onCard?: boolean; size?: number; stroke?: number; className?: string; children: ReactNode }) {
   return (
-    <ProgressRing share={limit.share} size={size} stroke={LIMIT_RING_STROKE} strokeClassName={(onCard ? CARD_STROKES : PLAIN_STROKES)[limit.tone]} trackClassName={onCard ? CARD_TRACK : PLAIN_TRACK} className={className}>
+    <ProgressRing share={limit.share} size={size} stroke={stroke} strokeClassName={(onCard ? CARD_STROKES : PLAIN_STROKES)[limit.tone]} trackClassName={onCard ? CARD_TRACK : PLAIN_TRACK} className={className}>
       {children}
     </ProgressRing>
   )

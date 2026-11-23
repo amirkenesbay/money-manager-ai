@@ -55,3 +55,19 @@ export function limitChip({ account, limit }: LimitedAccount, named: boolean, cu
   if (!named) return { name: null, value: over ? strings.limitOver(money) : strings.limitLeft(money) }
   return { name: strings.limitChipName(account.name), value: over ? `${NEGATIVE_SIGN}${money}` : money }
 }
+
+export interface LimitLine {
+  text: string
+  tone: BudgetTone
+}
+
+export function limitLinesOf(account: Account, currency: Currency, language: string): LimitLine[] {
+  const limit = limitOf(account)
+  const lines: LimitLine[] = []
+  if (limit) {
+    const text = limit.tone === 'over' ? limitRowNote(limit, currency, language) : strings.limitLeftOf(moneyOf(limit.remaining, currency, language), moneyOf(limit.limit, currency, language))
+    lines.push({ text, tone: limit.tone })
+  }
+  if (account.creditLimit !== null) lines.push({ text: strings.accountCreditLimitLine(moneyOf(Number(account.creditLimit), currency, language)), tone: 'ok' })
+  return lines
+}

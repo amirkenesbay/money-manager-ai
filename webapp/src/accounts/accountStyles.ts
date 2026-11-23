@@ -12,8 +12,6 @@ export const BANK_SURFACE = 'bg-[linear-gradient(150deg,color-mix(in_srgb,var(--
 
 export const CARD_TEXT_SHADOW = '[text-shadow:0_1px_2px_var(--acc-card-shadow)]'
 
-export const CARD_KIND = 'relative block px-[1.125rem] pt-1 text-sm'
-
 export const ROWS = 'glass flex flex-col rounded-[22px] p-1'
 
 export const ROW = "flex min-h-[58px] w-full items-center gap-3 rounded-[18px] border-0 bg-transparent py-0 pr-3 pl-2 text-left text-text row-divider disabled:opacity-50 [&+&]:before:content-[''] in-[[data-drag-row]+[data-drag-row]]:before:content-['']"

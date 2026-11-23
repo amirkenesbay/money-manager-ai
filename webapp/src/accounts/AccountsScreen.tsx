@@ -4,6 +4,7 @@ import type { Account, AccountsOverview, Group } from '../api/types'
 import { strings } from '../strings'
 import { banksOf } from './accountLook'
 import type { AccountChange } from './accountChange'
+import { AccountScreen } from './AccountScreen'
 import { AccountsList } from './AccountsList'
 import { BankScreen } from './BankScreen'
 import { type ReconcileRecord, ReconcileScreen } from './ReconcileScreen'
@@ -33,15 +34,22 @@ export function AccountsScreen({ group, userId, language, initialBank, startCrea
   const accounts = useAccounts(group.id)
   const owners = useOwners(group, userId)
   const [bankName, setBankName] = useState<string | null>(initialBank)
+  const [accountId, setAccountId] = useState<string | null>(null)
   const [overview, setOverview] = useState<AccountsOverview | null>(null)
   const [reconciling, setReconciling] = useState<Reconciling | null>(null)
   const [freshId, setFreshId] = useState<string | null>(null)
   const current = overview ?? (accounts.state.status === 'ready' ? accounts.state.data : null)
-  const bank = current && bankName ? banksOf(current.accounts).find((candidate) => candidate.name === bankName) ?? null : null
+  const account = current?.accounts.find((candidate) => candidate.id === accountId) ?? null
+  const openBankName = account?.bank ?? bankName
+  const banks = current ? banksOf(current.accounts) : []
+  const bank = banks.find((candidate) => candidate.name === openBankName) ?? null
 
   const changed = (change: AccountChange) => {
     setOverview(change.overview)
-    if (!change.overview) accounts.reload()
+    if (!change.overview) {
+      accounts.reload()
+      setAccountId(null)
+    }
     setFreshId(change.createdId ?? null)
     const created = change.overview?.accounts.find((account) => account.id === change.createdId)
     if (created) setBankName(created.bank)
@@ -62,28 +70,35 @@ export function AccountsScreen({ group, userId, language, initialBank, startCrea
     )
   }
 
+  const reconcile = (list: Account[]) => setReconciling({ place: list.length === 1 ? list[0].name : openBankName, accounts: list })
+
+  const leaveBank = () => (initialBank ? navigation.onBack() : setBankName(null))
+
   return (
     <LayoutGroup>
-      {bank && current
-        ? <BankScreen group={group} bank={bank} freshId={freshId} banks={banksOf(current.accounts)} owners={owners} language={language} onBack={() => (initialBank ? navigation.onBack() : setBankName(null))} onTransfer={navigation.onTransfer}
-            onReconcile={(list) => setReconciling({ place: list.length === 1 ? list[0].name : bank.name, accounts: list })} onChanged={changed} />
-        : (
-          <AccountsList
-            group={group}
-            startCreating={startCreating}
-            owners={owners}
-            language={language}
-            overview={current}
-            loading={accounts.state.status === 'loading' && current === null}
-            error={accounts.state.status === 'error' ? { message: accounts.state.message, retry: accounts.reload } : null}
-            onBack={navigation.onBack}
-            onOpenBank={setBankName}
-            onTransfer={() => navigation.onTransfer(null)}
-            onReconcileAll={(list) => setReconciling({ place: null, accounts: list })}
-            onReordered={(next, toast) => { setOverview(next); navigation.onChanged(toast) }}
-            onChanged={changed}
-          />
-        )}
+      {bank && account && (
+        <AccountScreen group={group} account={account} banks={banks} owners={owners} language={language} onBack={() => setAccountId(null)} onTransfer={navigation.onTransfer} onReconcile={reconcile} onChanged={changed} />
+      )}
+      {bank && !account && (
+        <BankScreen group={group} bank={bank} freshId={freshId} banks={banks} owners={owners} language={language} onBack={leaveBank} onOpenAccount={setAccountId} onTransfer={navigation.onTransfer} onReconcile={reconcile} onChanged={changed} />
+      )}
+      {!bank && (
+        <AccountsList
+          group={group}
+          startCreating={startCreating}
+          owners={owners}
+          language={language}
+          overview={current}
+          loading={accounts.state.status === 'loading' && current === null}
+          error={accounts.state.status === 'error' ? { message: accounts.state.message, retry: accounts.reload } : null}
+          onBack={navigation.onBack}
+          onOpenBank={setBankName}
+          onTransfer={() => navigation.onTransfer(null)}
+          onReconcileAll={(list) => setReconciling({ place: null, accounts: list })}
+          onReordered={(next, toast) => { setOverview(next); navigation.onChanged(toast) }}
+          onChanged={changed}
+        />
+      )}
     </LayoutGroup>
   )
 }
