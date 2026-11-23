@@ -1,8 +1,7 @@
 package ai.moneymanager.chat.telegram
 
-import ai.moneymanager.chat.reply.common.shortDateFormatter
-import ai.moneymanager.domain.model.imports.ImportPreview
-import ai.moneymanager.domain.model.imports.ImportSource
+import ai.moneymanager.chat.telegram.widget.MessageCards
+import ai.moneymanager.chat.telegram.widget.WidgetSender
 import ai.moneymanager.service.GroupService
 import ai.moneymanager.service.LocalizationService
 import ai.moneymanager.service.UserInfoService
@@ -18,14 +17,9 @@ import org.telegram.telegrambots.meta.api.objects.Document
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup
 
 private val IMPORT_EXTENSIONS = setOf(".csv", ".xlsx", ".txt")
-private const val READY_KEY = "import.bot.ready"
-private const val COLUMNS_KEY = "import.bot.columns"
 private const val FAILED_KEY = "import.bot.failed"
 private const val NO_GROUP_KEY = "ai.error.no_active_group"
 private const val OPEN_BUTTON_KEY = "import.bot.open"
-private const val SOURCE_KEY_PREFIX = "import.source."
-private const val FILE_SOURCE_KEY = "import.source.file"
-private val NAMED_SOURCES = setOf(ImportSource.ZENMONEY, ImportSource.COINKEEPER, ImportSource.MONEY_MANAGER)
 
 fun isImportFile(document: Document?): Boolean =
     document?.fileName?.lowercase()?.let { name -> IMPORT_EXTENSIONS.any { name.endsWith(it) } } == true
@@ -38,6 +32,8 @@ class ImportNotifier(
     private val groupService: GroupService,
     private val localizationService: LocalizationService,
     private val miniAppGateway: MiniAppGateway,
+    private val messageCards: MessageCards,
+    private val widgetSender: WidgetSender,
     @Value("\${chat-machinist.bot.token}")
     botToken: String,
 ) : DefaultAbsSender(DefaultBotOptions(), botToken) {
@@ -51,19 +47,10 @@ class ImportNotifier(
             ?.let { bytes -> runCatching { importService.read(userId, group, bytes) }.getOrNull() }
             ?: return send(chatId, t(FAILED_KEY, language), null)
         val open = miniAppGateway.button(OPEN_BUTTON_KEY, language, MiniAppScreen.IMPORT, importToken = preview.token)
-        send(chatId, textOf(preview, language), InlineKeyboardMarkup(listOf(listOf(open))))
+        val keyboard = InlineKeyboardMarkup(listOf(listOf(open)))
+        runCatching { widgetSender.sendCard(messageCards.import(preview, language), chatId, keyboard) { execute(it).messageId } }
+            .onFailure { log.warn("Failed to send import card to {}: {}", chatId, it.message) }
     }
-
-    private fun textOf(preview: ImportPreview, language: String?): String {
-        val from = preview.from ?: return t(COLUMNS_KEY, language)
-        val to = checkNotNull(preview.to)
-        return t(READY_KEY, language, sourceOf(preview.source, language), preview.count, from.format(shortDateFormatter), to.format(shortDateFormatter))
-    }
-
-    private fun sourceOf(source: ImportSource?, language: String?): String =
-        source?.takeIf { it in NAMED_SOURCES }
-            ?.let { t(SOURCE_KEY_PREFIX + it.name.lowercase(), language) }
-            ?: t(FILE_SOURCE_KEY, language)
 
     private fun send(chatId: Long, text: String, keyboard: InlineKeyboardMarkup?) {
         val message = SendMessage(chatId.toString(), text).apply {

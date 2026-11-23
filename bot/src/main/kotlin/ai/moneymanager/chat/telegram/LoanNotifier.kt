@@ -5,6 +5,11 @@ import ai.moneymanager.metrics.MessageMetrics
 import ai.moneymanager.chat.reply.common.resolveCurrency
 import ai.moneymanager.chat.reply.common.shortDateFormatter
 import ai.moneymanager.chat.reply.loan.LoanFormatter
+import ai.moneymanager.chat.telegram.widget.CardSpec
+import ai.moneymanager.chat.telegram.widget.MessageCards
+import ai.moneymanager.chat.telegram.widget.WidgetSender
+import ai.moneymanager.domain.model.loan.LoanDirection
+import ai.moneymanager.domain.text.formatAmount
 import ai.moneymanager.repository.entity.LoanEntity
 import ai.moneymanager.service.GroupService
 import ai.moneymanager.service.LocalizationService
@@ -43,6 +48,8 @@ class LoanNotifier(
     private val localizationService: LocalizationService,
     private val miniAppGateway: MiniAppGateway,
     private val messageMetrics: MessageMetrics,
+    private val messageCards: MessageCards,
+    private val widgetSender: WidgetSender,
     private val clock: Clock,
     @Value("\${chat-machinist.bot.token}")
     botToken: String,
@@ -80,7 +87,9 @@ class LoanNotifier(
         if (due.isAfter(now.toLocalDate()) || now.toLocalTime().isBefore(REMIND_TIME)) return
         if (!loanService.claimDueReminder(loan)) return
         val language = user.language
-        send(loan.creatorId, loanFormatter.due(loan, resolveCurrency(groupService, loan.groupId), language), keyboard(checkNotNull(loan.id), language))
+        val amount = formatAmount(loan.remaining, resolveCurrency(groupService, loan.groupId))
+        val card = messageCards.loanDue(loan, loan.direction == LoanDirection.LENT, amount, now.toLocalDate(), language)
+        sendCard(loan.creatorId, card, keyboard(checkNotNull(loan.id), language))
     }
 
     private fun keyboard(loanId: ObjectId, language: String?): InlineKeyboardMarkup {
@@ -97,6 +106,11 @@ class LoanNotifier(
     private fun todayOf(userId: Long): LocalDate {
         val zone = userInfoService.getUserInfoByTelegramId(userId)?.zone ?: clock.zone
         return LocalDate.now(clock.withZone(zone))
+    }
+
+    private fun sendCard(chatId: Long, spec: CardSpec, keyboard: InlineKeyboardMarkup?) {
+        runCatching { messageMetrics.track(MessageType.LOAN, chatId) { widgetSender.sendCard(spec, chatId, keyboard) { execute(it).messageId } } }
+            .onFailure { log.warn("Failed to send loan card to {}: {}", chatId, it.message) }
     }
 
     private fun send(chatId: Long, text: String, keyboard: InlineKeyboardMarkup?) {

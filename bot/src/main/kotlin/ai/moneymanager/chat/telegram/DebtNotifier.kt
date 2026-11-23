@@ -1,6 +1,10 @@
 package ai.moneymanager.chat.telegram
 
 import ai.moneymanager.chat.reply.common.escapeHtml
+import ai.moneymanager.chat.telegram.widget.CardSpec
+import ai.moneymanager.chat.telegram.widget.MessageCards
+import ai.moneymanager.chat.telegram.widget.Party
+import ai.moneymanager.chat.telegram.widget.WidgetSender
 import ai.moneymanager.domain.event.DebtReminderRequested
 import ai.moneymanager.domain.event.SettlementRecorded
 import ai.moneymanager.domain.model.MoneyGroup
@@ -22,8 +26,6 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKe
 import java.math.BigDecimal
 import java.time.LocalDate
 
-private const val REMIND_KEY = "debt.remind"
-private const val SETTLED_KEY = "debt.settled"
 private const val PAID_KEY = "debt.paid"
 private const val PAID_MISSING_KEY = "debt.paid_missing"
 private const val OPEN_BUTTON_KEY = "debt.button.open"
@@ -36,6 +38,8 @@ class DebtNotifier(
     private val userInfoService: UserInfoService,
     private val localizationService: LocalizationService,
     private val miniAppGateway: MiniAppGateway,
+    private val messageCards: MessageCards,
+    private val widgetSender: WidgetSender,
     @Value("\${chat-machinist.bot.token}")
     botToken: String,
     @Value("\${chat-machinist.bot.name}")
@@ -47,8 +51,8 @@ class DebtNotifier(
     fun onReminder(event: DebtReminderRequested) {
         val group = groupService.getGroup(event.groupId) ?: return
         val language = languageOf(event.debtorId)
-        val text = t(REMIND_KEY, language, escapeHtml(nameOf(event.creditorId)), money(event.amount, group), escapeHtml(group.name))
-        send(event.debtorId, text, reminderKeyboard(group, event.creditorId, language))
+        val card = messageCards.debtReminder(nameOf(event.creditorId), money(event.amount, group), group, userInfoService.memberNames(group), language)
+        sendCard(event.debtorId, card, reminderKeyboard(group, event.creditorId, language))
     }
 
     @EventListener
@@ -57,8 +61,10 @@ class DebtNotifier(
         val settlement = event.settlement
         val recipientId = if (event.actorId == settlement.fromId) settlement.toId else settlement.fromId
         val names = userInfoService.displayNames(setOf(settlement.fromId, settlement.toId))
-        val text = t(SETTLED_KEY, languageOf(recipientId), escapeHtml(group.name), escapeHtml(names.getValue(settlement.fromId)), escapeHtml(names.getValue(settlement.toId)), money(settlement.amount, group))
-        send(recipientId, text, null)
+        val from = Party(names.getValue(settlement.fromId), isYou = recipientId == settlement.fromId)
+        val to = Party(names.getValue(settlement.toId), isYou = recipientId == settlement.toId)
+        val card = messageCards.debtSettled(from, to, money(settlement.amount, group), group, userInfoService.memberNames(group), languageOf(recipientId))
+        sendCard(recipientId, card, null)
     }
 
     fun markPaid(chatId: Long, debtorId: Long, request: DebtPaidRequest, today: LocalDate, language: String?) {
@@ -84,6 +90,11 @@ class DebtNotifier(
             replyMarkup = keyboard
         }
         runCatching { execute(message) }.onFailure { log.warn("Failed to send debt notice to {}: {}", chatId, it.message) }
+    }
+
+    private fun sendCard(chatId: Long, spec: CardSpec, keyboard: InlineKeyboardMarkup?) {
+        runCatching { widgetSender.sendCard(spec, chatId, keyboard) { execute(it).messageId } }
+            .onFailure { log.warn("Failed to send debt card to {}: {}", chatId, it.message) }
     }
 
     private fun money(amount: BigDecimal, group: MoneyGroup): String = formatAmount(amount, group.currency)

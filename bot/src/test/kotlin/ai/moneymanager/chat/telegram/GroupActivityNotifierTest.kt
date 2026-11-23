@@ -20,6 +20,7 @@ import ai.moneymanager.domain.model.account.AccountLimit
 import ai.moneymanager.repository.entity.AccountEntity
 import ai.moneymanager.service.account.AccountLimitAlert
 import ai.moneymanager.service.account.AccountLimitAlertService
+import ai.moneymanager.service.account.AccountService
 import ai.moneymanager.service.BudgetAlert
 import ai.moneymanager.service.BudgetAlertService
 import ai.moneymanager.service.BudgetService
@@ -67,9 +68,9 @@ class GroupActivityNotifierTest {
     private val localization = testLocalizationService()
     private val notifier = spy(
         GroupActivityNotifier(
-            groupService, budgetAlertService, accountLimitAlertService, userInfoService, localization,
+            groupService, budgetAlertService, accountLimitAlertService, userInfoService,
             MiniAppGateway(MiniAppProperties(), userInfoService, localization, BOT_TOKEN),
-            GroupNoticeFormatter(localization), OperationNoticeBuffer(clock), NoticeCardRenderer(localization, clock), mock(BudgetService::class.java), textOnlyWidgetSender(), BOT_TOKEN,
+            GroupNoticeFormatter(localization), OperationNoticeBuffer(clock), NoticeCardRenderer(localization, clock), mock(BudgetService::class.java), mock(AccountService::class.java), textOnlyWidgetSender(), BOT_TOKEN,
         )
     )
 
@@ -92,7 +93,7 @@ class GroupActivityNotifierTest {
         notifier.onOperationsChanged(OperationsChanged(groupId))
 
         assertThat(sent().map { it.chatId }).containsExactlyInAnyOrder(TEST_USER_ID.toString(), PARTNER.toString())
-        assertThat(sent().first().text).contains("🚕 Такси", "85%", "17 000", "20 000", "31.10", "3 000")
+        assertThat(sent().first().text).contains("🚕 Такси", "85%", "3 000₸", "из 20 000₸", "Семья")
     }
 
     @Test
@@ -103,7 +104,7 @@ class GroupActivityNotifierTest {
         notifier.onOperationsChanged(OperationsChanged(groupId))
 
         assertThat(sent().map { it.chatId }).containsExactlyInAnyOrder(TEST_USER_ID.toString(), PARTNER.toString())
-        assertThat(sent().first().text).isEqualTo("Kaspi Gold: 85% лимита на Октябрь. Осталось 15 000₸ из 100 000₸.")
+        assertThat(sent().first().text).contains("💳 Kaspi Gold", "85%", "15 000₸", "из 100 000₸")
     }
 
     @Test
@@ -113,7 +114,7 @@ class GroupActivityNotifierTest {
 
         notifier.onOperationsChanged(OperationsChanged(groupId))
 
-        assertThat(sent().first().text).isEqualTo("Kaspi Gold: лимит на Октябрь превышен на 12 000₸.")
+        assertThat(sent().first().text).contains("💳 Kaspi Gold", "112%", "+12 000₸", "сверх лимита 100 000₸")
     }
 
     @Test

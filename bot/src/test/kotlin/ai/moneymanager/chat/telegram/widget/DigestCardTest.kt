@@ -32,6 +32,8 @@ class DigestCardTest {
     private val cafe = Category(ObjectId(), "Кафе", "☕", CategoryType.EXPENSE, ObjectId())
     private val november = MonthPeriod(YearMonth.of(2026, 11), LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30))
 
+    private fun DigestCardRenderer.render(digest: Digest, language: String?): String = spec(digest, language).html()
+
     private fun digest(
         kind: DigestKind,
         start: LocalDate = DAY,
@@ -47,7 +49,7 @@ class DigestCardTest {
     fun `day shows the total, top three and what is left for tomorrow`() {
         val html = renderer.render(digest(DigestKind.DAY), "ru")
 
-        assertThat(html).contains("10 ноября", "8 400₸", "Продукты", "Такси", "Кафе", "На завтра", "12 300₸").doesNotContain("Жильё")
+        assertThat(html).contains("10 ноября", "8 400₸", "Продукты", "Такси", "Кафе", "На завтра", "12 300₸", "class=\"tube\"").doesNotContain("Жильё")
     }
 
     @Test
@@ -69,7 +71,7 @@ class DigestCardTest {
         val over = Budget(cafe, BigDecimal("1000"), BigDecimal("1500"), november)
         val html = renderer.render(digest(DigestKind.MONTH, start = november.start, end = november.end, income = "20000", previous = "10000", budgets = listOf(over)), "ru")
 
-        assertThat(html).contains("Ноябрь", "−16% к прошлому месяцу", "Продукты", "50%", "Доход", "20 000₸", "Остаток", "11 600₸", "⚠️ ☕ Кафе", "+500₸")
+        assertThat(html).contains("Ноябрь", "−16% к прошлому месяцу", "Продукты", "50%", "Доход", "20 000₸", "Расход", "Остаток 11 600₸", "⚠️ ☕ Кафе", "+500₸").doesNotContain("class=\"over\"")
         assertFitsWidgetLimits(html)
     }
 
@@ -77,7 +79,14 @@ class DigestCardTest {
     fun `month marks spending growth`() {
         val html = renderer.render(digest(DigestKind.MONTH, start = november.start, end = november.end, previous = "4200"), "ru")
 
-        assertThat(html).contains("u x", "+100% к прошлому месяцу")
+        assertThat(html).contains("bdg g soon", "+100% к прошлому месяцу")
+    }
+
+    @Test
+    fun `month shows the overflow tip when spending beats income`() {
+        val html = renderer.render(digest(DigestKind.MONTH, start = november.start, end = november.end, spent = "25000", income = "20000"), "ru")
+
+        assertThat(html).contains("class=\"over\" style=\"width:20.0%\"", "+5 000₸").doesNotContain("Остаток")
     }
 
     @Test

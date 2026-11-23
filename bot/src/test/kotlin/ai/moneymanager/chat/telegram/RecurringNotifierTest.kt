@@ -1,5 +1,7 @@
 package ai.moneymanager.chat.telegram
 
+import ai.moneymanager.chat.telegram.widget.MessageCards
+import ai.moneymanager.chat.telegram.widget.textOnlyWidgetSender
 import ai.moneymanager.domain.model.CategoryType
 import ai.moneymanager.metrics.MessageMetrics
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
@@ -63,7 +65,7 @@ class RecurringNotifierTest {
         notifier.processDuePayments()
 
         val message = sent(notifier).single()
-        assertThat(message.text).contains("📺 Подписки · Netflix", "−3 500")
+        assertThat(message.text).contains("📺 Подписки · Netflix", "−3 500", "записано")
         assertThat((message.replyMarkup as InlineKeyboardMarkup).keyboard.single().single().url)
             .isEqualTo(startLink(BOT_NAME, undoOperationParameter(checkNotNull(operation.id))))
     }
@@ -87,12 +89,12 @@ class RecurringNotifierTest {
 
         notifier.processDuePayments()
 
-        assertThat(sent(notifier).single().text).contains("Netflix", "напомню")
+        assertThat(sent(notifier).single().text).contains("Netflix", "завтра", "напомню")
     }
 
     private fun notifierAt(now: LocalDateTime): RecurringNotifier {
         val clock = Clock.fixed(now.toInstant(ZoneOffset.UTC), ZoneOffset.UTC)
-        val notifier = spy(RecurringNotifier(service, userInfoService, groupService, testLocalizationService(), MessageMetrics(SimpleMeterRegistry()), clock, BOT_TOKEN, BOT_NAME))
+        val notifier = spy(RecurringNotifier(service, userInfoService, groupService, testLocalizationService(), MessageMetrics(SimpleMeterRegistry()), MessageCards(testLocalizationService()), textOnlyWidgetSender(), clock, BOT_TOKEN, BOT_NAME))
         doReturn(Message()).`when`(notifier).execute(any(SendMessage::class.java))
         return notifier
     }

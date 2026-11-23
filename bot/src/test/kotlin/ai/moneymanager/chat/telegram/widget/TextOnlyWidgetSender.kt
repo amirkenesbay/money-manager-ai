@@ -1,18 +1,15 @@
 package ai.moneymanager.chat.telegram.widget
 
-import ai.moneymanager.testing.anyOf
-import org.mockito.Mockito
-import org.mockito.Mockito.anyString
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.`when`
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboard
 
-fun anyFallback(): () -> Int {
-    Mockito.any(Function0::class.java)
-    return { 0 }
+private const val TEST_TOKEN = "123456:TEST"
+
+private class TextOnlyWidgetSender : WidgetSender(TEST_TOKEN) {
+    override fun sendCard(message: SendMessage, html: String, fallback: () -> Int): Int = fallback()
+
+    override fun sendCard(spec: CardSpec, chatId: Long, keyboard: ReplyKeyboard?, fallback: (SendMessage) -> Int): Int =
+        fallback(spec.message(chatId, keyboard))
 }
 
-@Suppress("UNCHECKED_CAST")
-fun textOnlyWidgetSender(): WidgetSender = mock(WidgetSender::class.java).also { sender ->
-    `when`(sender.sendCard(anyOf(SendMessage::class.java), anyString(), anyFallback())).thenAnswer { (it.getArgument<Any>(2) as () -> Int)() }
-}
+fun textOnlyWidgetSender(): WidgetSender = TextOnlyWidgetSender()

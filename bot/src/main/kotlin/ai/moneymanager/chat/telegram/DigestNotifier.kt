@@ -18,7 +18,6 @@ import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import org.telegram.telegrambots.bots.DefaultAbsSender
 import org.telegram.telegrambots.bots.DefaultBotOptions
-import org.telegram.telegrambots.meta.api.methods.ParseMode
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton
@@ -74,16 +73,8 @@ class DigestNotifier(
         }
     }
 
-    private fun send(telegramUserId: Long, digest: Digest, language: String?): Int {
-        val message = message(telegramUserId, digest, language)
-        return widgetSender.sendCard(message, digestCardRenderer.render(digest, language)) { execute(message).messageId }
-    }
-
-    private fun message(telegramUserId: Long, digest: Digest, language: String?): SendMessage =
-        SendMessage(telegramUserId.toString(), digestFormatter.format(digest, language)).apply {
-            parseMode = ParseMode.HTML
-            replyMarkup = keyboard(digest, language)
-        }
+    private fun send(telegramUserId: Long, digest: Digest, language: String?): Int =
+        widgetSender.sendCard(digestCardRenderer.spec(digest, language), telegramUserId, keyboard(digest, language)) { execute(it).messageId }
 
     private fun keyboard(digest: Digest, language: String?): InlineKeyboardMarkup {
         val kind = digest.period.kind

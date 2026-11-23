@@ -5,7 +5,10 @@ import ai.moneymanager.metrics.MessageType
 import ai.moneymanager.metrics.MessageMetrics
 import ai.moneymanager.chat.reply.common.formatOperationLabel
 import ai.moneymanager.chat.reply.common.formatSignedAmount
-import ai.moneymanager.chat.reply.common.shortDateFormatter
+import ai.moneymanager.chat.telegram.widget.CardSpec
+import ai.moneymanager.chat.telegram.widget.MessageCards
+import ai.moneymanager.chat.telegram.widget.RecurringStatus
+import ai.moneymanager.chat.telegram.widget.WidgetSender
 import ai.moneymanager.domain.model.Currency
 import ai.moneymanager.domain.model.RecurringMode
 import ai.moneymanager.domain.model.UserInfo
@@ -44,6 +47,8 @@ class RecurringNotifier(
     private val groupService: GroupService,
     private val localizationService: LocalizationService,
     private val messageMetrics: MessageMetrics,
+    private val messageCards: MessageCards,
+    private val widgetSender: WidgetSender,
     private val clock: Clock,
     @Value("\${chat-machinist.bot.token}")
     botToken: String,
@@ -92,18 +97,19 @@ class RecurringNotifier(
         val currency = currencyOf(payment.groupId)
         val operation = occurrence.operation
         if (operation != null) {
-            val date = if (occurrence.date == today) "" else DOT_SEPARATOR + occurrence.date.format(shortDateFormatter)
-            send(chatId, t("recurring.recorded", language, paymentLabel(payment), amount(operation, currency), date), button("recurring.button.undo", language, undoOperationParameter(checkNotNull(operation.id))))
+            val undo = button("recurring.button.undo", language, undoOperationParameter(checkNotNull(operation.id)))
+            sendCard(chatId, messageCards.recurring(payment, occurrence.date, amount(operation, currency), RecurringStatus.RECORDED, language), undo)
             return
         }
         if (payment.mode == RecurringMode.AUTO) return
         val record = button("recurring.button.record", language, recordRecurringParameter(checkNotNull(payment.id), occurrence.date))
-        send(chatId, t("recurring.remind", language, paymentLabel(payment), paymentAmount(payment, currency)), record)
+        sendCard(chatId, messageCards.recurring(payment, occurrence.date, paymentAmount(payment, currency), RecurringStatus.DUE_TODAY, language), record)
     }
 
     private fun headsUp(user: UserInfo, payment: RecurringPaymentEntity) {
-        val key = if (payment.mode == RecurringMode.AUTO) "recurring.heads_up.auto" else "recurring.heads_up.remind"
-        send(checkNotNull(user.telegramUserId), t(key, user.language, paymentLabel(payment), paymentAmount(payment, currencyOf(payment.groupId))), null)
+        val status = if (payment.mode == RecurringMode.AUTO) RecurringStatus.TOMORROW_AUTO else RecurringStatus.TOMORROW_REMIND
+        val amount = paymentAmount(payment, currencyOf(payment.groupId))
+        sendCard(checkNotNull(user.telegramUserId), messageCards.recurring(payment, payment.nextDate, amount, status, user.language), null)
     }
 
     private fun button(textKey: String, language: String?, parameter: String): InlineKeyboardMarkup =
@@ -117,7 +123,10 @@ class RecurringNotifier(
         runCatching { messageMetrics.track(MessageType.RECURRING, chatId) { execute(message) } }.onFailure { log.warn("Failed to send recurring payment notice to {}: {}", chatId, it.message) }
     }
 
-    private fun paymentLabel(payment: RecurringPaymentEntity): String = formatOperationLabel(payment.categoryIcon, payment.categoryName, payment.description)
+    private fun sendCard(chatId: Long, spec: CardSpec, keyboard: InlineKeyboardMarkup?) {
+        runCatching { messageMetrics.track(MessageType.RECURRING, chatId) { widgetSender.sendCard(spec, chatId, keyboard) { execute(it).messageId } } }
+            .onFailure { log.warn("Failed to send recurring payment card to {}: {}", chatId, it.message) }
+    }
 
     private fun operationLabel(operation: FinanceOperationEntity): String = formatOperationLabel(operation.categoryIcon, operation.categoryName, operation.description)
 

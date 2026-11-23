@@ -1,11 +1,9 @@
-📊 <b>June · Семья &amp; &lt;друзья&gt;</b>
-
-Spent <b>312 400₸</b>
-
-💰 Income <code>300 000₸</code>
-⚠️ Spent <code>12 400₸</code> more than earned
-
-<blockquote expandable><b>Where it went</b>
-🛒 Продукты — <code>74 000₸</code> · 24%
-🚕 Такси — <code>15 200₸</code> · 5%
-Кафе — <code>9 800₸</code> · 3%</blockquote>
+<b>📊 June</b>
+Семья &amp; &lt;друзья&gt;
+<b>312 400₸</b>
+🛒 Продукты: 74 000₸ · 24%
+🚕 Такси: 15 200₸ · 5%
+Кафе: 9 800₸ · 3%
+Income: 300 000₸
+Expense: 312 400₸
+Over: 12 400₸

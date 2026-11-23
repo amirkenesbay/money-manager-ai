@@ -25,9 +25,6 @@ class LoanFormatter(
         return t("loan.repaid", language, escapeHtml(loan.person), formatAmount(last.amount, currency), formatAmount(loan.remaining, currency))
     }
 
-    fun due(loan: LoanEntity, currency: Currency, language: String?): String =
-        t("loan.due_today", language, escapeHtml(loan.person), formatAmount(loan.remaining, currency))
-
     fun notFound(person: String, language: String?): String = t("loan.not_found", language, escapeHtml(person))
 
     private fun t(key: String, language: String?, vararg args: Any): String = localizationService.t(key, language, *args)
