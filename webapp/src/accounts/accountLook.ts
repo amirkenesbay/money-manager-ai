@@ -56,7 +56,7 @@ export function banksOf(accounts: Account[]): Bank[] {
   }))
 }
 
-export const bankShape = (bank: Bank): AccountShape => (isCashBank(bank.name) ? 'cash' : 'card')
+export const bankShape = (bankName: string): AccountShape => (isCashBank(bankName) ? 'cash' : 'card')
 
 export interface AccountTotals {
   available: number

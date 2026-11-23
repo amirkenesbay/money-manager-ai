@@ -71,7 +71,7 @@ export function StackCard({ bank, layer, owners, currency, language, onOpen }: {
 
 export function StackCardFace({ bank, owners, currency, language, onOpen }: { bank: Bank; owners: Owners | null; currency: Currency; language: string; onOpen?: () => void }) {
   return (
-    <AccountCard shared={onOpen !== undefined} name={bank.name} balance={<MoneyFlow amount={bank.balance} currency={currency} language={language} memoryKey={`acc-${bank.name}`} />} tint={tintOf(bank.color)} shape={bankShape(bank)}
+    <AccountCard shared={onOpen !== undefined} name={bank.name} balance={<MoneyFlow amount={bank.balance} currency={currency} language={language} memoryKey={`acc-${bank.name}`} />} tint={tintOf(bank.color)} shape={bankShape(bank.name)}
       badge={<OwnerAvatars owners={owners} ownerIds={ownerIdsOf(bank.accounts)} />}
       footer={<span className={CARD_KIND}>{bankCaption(bank)}</span>}
       limit={tightestLimit(bank.accounts)?.limit}

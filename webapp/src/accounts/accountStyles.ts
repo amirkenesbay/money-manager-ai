@@ -8,6 +8,8 @@ export const SPACER = 'flex-1'
 
 export const CARD_SURFACE = 'relative flex flex-col overflow-hidden border-0 bg-[color-mix(in_srgb,var(--t)_var(--acc-card-mix),transparent)] p-0 text-left text-(--acc-card-text) [-webkit-backdrop-filter:blur(24px)_saturate(1.4)] [backdrop-filter:blur(24px)_saturate(1.4)]'
 
+export const BANK_SURFACE = 'bg-[linear-gradient(150deg,color-mix(in_srgb,var(--t)_88%,#fff),var(--t)_55%,color-mix(in_srgb,var(--t)_68%,#000))] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_1px_rgba(255,255,255,0.2),0_14px_30px_var(--glass-shade)]'
+
 export const CARD_TEXT_SHADOW = '[text-shadow:0_1px_2px_var(--acc-card-shadow)]'
 
 export const CARD_KIND = 'relative block px-[1.125rem] pt-1 text-sm'

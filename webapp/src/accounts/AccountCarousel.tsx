@@ -57,7 +57,7 @@ export function AccountCarousel({ banks, total, active, currency, language, onSe
 }) {
   const slides: Slide[] = [
     { key: ALL_KEY, name: strings.accountsAll, balance: total, tint: ALL_TINT, shape: ALL_SHAPE, limited: null, accountCount: 0 },
-    ...banks.map((bank) => ({ key: bank.name, name: bank.name, balance: bank.balance, tint: tintOf(bank.color), shape: bankShape(bank), limited: tightestLimit(bank.accounts), accountCount: bank.accounts.length })),
+    ...banks.map((bank) => ({ key: bank.name, name: bank.name, balance: bank.balance, tint: tintOf(bank.color), shape: bankShape(bank.name), limited: tightestLimit(bank.accounts), accountCount: bank.accounts.length })),
   ]
   const last = slides.length - 1
   const strip = useDragControls()

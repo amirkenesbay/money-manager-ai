@@ -10,9 +10,10 @@ import { ScreenHeader } from '../ui/ScreenHeader'
 import { SkeletonRows } from '../ui/Skeleton'
 import { AccountIcon } from './AccountIcon'
 import { banksOf, tintOf } from './accountLook'
-import { AccountSheet, type AccountSheetResult } from './AccountSheet'
+import type { AccountChange } from './accountChange'
 import { reorderAccounts } from './accountsApi'
 import { BankScreen } from './BankScreen'
+import { NewAccountFlow } from './newAccount/NewAccountFlow'
 import { type ReconcileRecord, ReconcileScreen } from './ReconcileScreen'
 import { type Owners, useOwners, ALL_OWNERS, type OwnerFilter } from './owners'
 import { useAccounts } from './useAccounts'
@@ -26,7 +27,7 @@ const SKELETON_ROWS = 3
 export interface AccountsNavigation {
   onBack: () => void
   onTransfer: (fromAccountId: string | null, toAccountId?: string | null) => void
-  onChanged: (toast: string) => void
+  onChanged: (toast: string, detail?: string) => void
   onRecord: (record: ReconcileRecord) => void
 }
 
@@ -48,13 +49,17 @@ export function AccountsScreen({ group, userId, language, initialBank, startCrea
   const [bankName, setBankName] = useState<string | null>(initialBank)
   const [overview, setOverview] = useState<AccountsOverview | null>(null)
   const [reconciling, setReconciling] = useState<Reconciling | null>(null)
+  const [freshId, setFreshId] = useState<string | null>(null)
   const current = overview ?? (accounts.state.status === 'ready' ? accounts.state.data : null)
   const bank = current && bankName ? banksOf(current.accounts).find((candidate) => candidate.name === bankName) ?? null : null
 
-  const changed = (result: AccountSheetResult) => {
-    setOverview(result.overview)
-    if (!result.overview) accounts.reload()
-    navigation.onChanged(result.toast)
+  const changed = (change: AccountChange) => {
+    setOverview(change.overview)
+    if (!change.overview) accounts.reload()
+    setFreshId(change.createdId ?? null)
+    const created = change.overview?.accounts.find((account) => account.id === change.createdId)
+    if (created) setBankName(created.bank)
+    navigation.onChanged(change.toast, change.detail)
   }
 
   const finishReconcile = (next: AccountsOverview | null) => {
@@ -74,7 +79,7 @@ export function AccountsScreen({ group, userId, language, initialBank, startCrea
   return (
     <LayoutGroup>
       {bank && current
-        ? <BankScreen group={group} bank={bank} banks={banksOf(current.accounts)} owners={owners} language={language} onBack={() => (initialBank ? navigation.onBack() : setBankName(null))} onTransfer={navigation.onTransfer}
+        ? <BankScreen group={group} bank={bank} freshId={freshId} banks={banksOf(current.accounts)} owners={owners} language={language} onBack={() => (initialBank ? navigation.onBack() : setBankName(null))} onTransfer={navigation.onTransfer}
             onReconcile={(list) => setReconciling({ place: list.length === 1 ? list[0].name : bank.name, accounts: list })} onChanged={changed} />
         : (
           <AccountsList
@@ -108,7 +113,7 @@ function AccountsList({ group, startCreating, owners, language, overview, loadin
   onOpenBank: (name: string) => void
   onReconcileAll: (accounts: Account[]) => void
   onReordered: (overview: AccountsOverview, toast: string) => void
-  onChanged: (result: AccountSheetResult) => void
+  onChanged: (change: AccountChange) => void
 }) {
   const [creating, setCreating] = useState(startCreating)
   const [filter, setFilter] = useState<OwnerFilter>(ALL_OWNERS)
@@ -158,7 +163,7 @@ function AccountsList({ group, startCreating, owners, language, overview, loadin
         </>
       )}
       {creating && overview && (
-        <AccountSheet groupId={group.id} banks={banksOf(overview.accounts)} owners={owners} account={null} initialBank={null} currency={group.currency} language={language}
+        <NewAccountFlow groupId={group.id} banks={banksOf(overview.accounts)} owners={owners} currency={group.currency} language={language} initialBank={null}
           onDone={(result) => { setCreating(false); onChanged(result) }} onClose={() => setCreating(false)} />
       )}
     </div>

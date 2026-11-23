@@ -210,6 +210,10 @@
   50% { transform: translate(-30px, 24px) scale(1.15); }
 }
 
+@keyframes acc-float {
+  50% { transform: translateY(-3px) rotate(-0.4deg); }
+}
+
 @keyframes acc-sweep {
   to { transform: translateX(60%); }
 }

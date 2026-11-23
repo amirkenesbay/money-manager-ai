@@ -7,6 +7,7 @@ import type { Strings } from './ru'
 import { currencyDisplayName } from '../currencies'
 
 const ACCOUNT_KIND_LABELS: Record<AccountKind, string> = { CARD: 'Карта', DEPOSIT: 'Депозит', CREDIT: 'Кредит карта' }
+const ACCOUNT_KIND_HINTS: Record<AccountKind, string> = { CARD: 'Күнделікті жұмсау', DEPOSIT: 'Жинақ', CREDIT: 'Банк ақшасы' }
 
 const INTERVAL_FORMS: Record<IntervalUnit, string> = {
   days: 'күн',
@@ -766,6 +767,7 @@ export const kk: Strings = {
   accountsEmptyTitle: 'Әзірге шот жоқ',
   accountsEmptyHint: 'Карта, депозит не қолма-қол',
   accountKind: (kind: AccountKind) => ACCOUNT_KIND_LABELS[kind],
+  accountKindHint: (kind: AccountKind) => ACCOUNT_KIND_HINTS[kind],
   accountNameLabel: 'Атауы',
   accountBankLabel: 'Шот',
   accountBankName: 'Банк немесе әмиян',
@@ -792,9 +794,19 @@ export const kk: Strings = {
   limitNoteLeft: (name: string, money: string) => `${name} лимиті: ${money} қалады`,
   limitNoteOver: (name: string, money: string) => `${name} лимиті: ${money} асады`,
   accountCreditAvailable: (amount: string) => `Қолжетімді ${amount}`,
-  accountAdd: 'Қосу',
   accountDone: 'Дайын',
-  accountCreated: 'Шот қосылды',
+  accountNewBankQuestion: 'Қай банкте?',
+  accountNewKindQuestion: (bank: string) => `${bank} ішіндегі бұл қандай шот?`,
+  accountNewAmountQuestion: 'Қазір онда қанша бар?',
+  accountNewDebtQuestion: 'Қазір қарыз қанша?',
+  accountNewCreditLimitQuestion: 'Несие лимиті қанша?',
+  accountNewLimitQuestion: 'Айына қанша жұмсауға болады?',
+  accountNewLimitHint: 'Аз қалғанда ескертемін',
+  accountLimitNone: 'Лимитсіз',
+  accountLimitCustom: 'Өз сомам',
+  accountAddTo: (bank: string) => `${bank} ішіне қосу`,
+  accountAddedTo: (bank: string) => `${bank} ішіне қосылды`,
+  accountCreatedNoLimit: 'Шот қосылды, лимит сақталмады',
   accountSaved: 'Шот сақталды',
   accountDelete: 'Шотты жою',
   accountDeleted: 'Шот жойылды',

@@ -75,7 +75,7 @@ export function OverlayScreens({ overlay, me, group, workspace, importToken, rou
           navigation={{
             onBack: close,
             onTransfer: (fromAccountId, toAccountId) => open({ kind: 'transfer', fromAccountId, toAccountId, amount: '', back: { kind: 'accounts', bank: overlay.bank } }),
-            onChanged: (title) => notify({ title }),
+            onChanged: (title, detail) => notify({ title, detail }),
             onRecord: ({ accountId, amount, type }) => open({ kind: 'form', operation: null, type, amount, accountId }),
           }}
         />

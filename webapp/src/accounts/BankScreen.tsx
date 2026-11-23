@@ -10,7 +10,10 @@ import { AccountRow } from './AccountRow'
 import { tightestLimit } from './accountLimit'
 import { BankRecent } from './BankRecent'
 import { type Bank, bankCaption, bankShape, tintOf } from './accountLook'
-import { AccountSheet, type AccountSheetResult } from './AccountSheet'
+import { AccountSheet } from './AccountSheet'
+import type { AccountChange } from './accountChange'
+import { FreshRow } from './FreshRow'
+import { NewAccountFlow } from './newAccount/NewAccountFlow'
 import { DndContext, DragOverlay, useDraggable, useDroppable } from '@dnd-kit/core'
 import { DND_MEASURING, DROP_ANIMATION, liftFeedback, useDragClickGuard, useHoldSensors } from '../ui/dnd'
 import { OwnerAvatars } from './OwnerAvatars'
@@ -27,16 +30,17 @@ const ROW_STAGGER_S = 0.04
 
 type Editing = { account: Account | null } | null
 
-export function BankScreen({ group, bank, banks, owners, language, onBack, onTransfer, onReconcile, onChanged }: {
+export function BankScreen({ group, bank, banks, freshId, owners, language, onBack, onTransfer, onReconcile, onChanged }: {
   group: Group
   bank: Bank
   banks: Bank[]
+  freshId: string | null
   owners: Owners | null
   language: string
   onBack: () => void
   onTransfer: (fromAccountId: string | null, toAccountId?: string | null) => void
   onReconcile: (accounts: Account[]) => void
-  onChanged: (result: AccountSheetResult) => void
+  onChanged: (change: AccountChange) => void
 }) {
   const [editing, setEditing] = useState<Editing>(null)
   const [dragging, setDragging] = useState<Account | null>(null)
@@ -53,7 +57,7 @@ export function BankScreen({ group, bank, banks, owners, language, onBack, onTra
       <ScreenHeader title={bank.name} onBack={onBack} />
       <motion.span className="-mt-2 flex h-0 justify-center text-muted [transform:translateY(-0.25rem)]" style={{ opacity: hintOpacity }} aria-hidden="true"><ChevronDownIcon /></motion.span>
       <motion.div className="relative z-2 cursor-grab touch-pan-x" drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={PULL_ELASTIC} dragSnapToOrigin style={{ y: pull }} onDragEnd={released}>
-        <AccountCard name={bank.name} balance={<MoneyFlow amount={bank.balance} currency={group.currency} language={language} memoryKey={`acc-${bank.name}`} />} tint={tintOf(bank.color)} shape={bankShape(bank)} open limit={tightestLimit(bank.accounts)?.limit}
+        <AccountCard name={bank.name} balance={<MoneyFlow amount={bank.balance} currency={group.currency} language={language} memoryKey={`acc-${bank.name}`} />} tint={tintOf(bank.color)} shape={bankShape(bank.name)} open limit={tightestLimit(bank.accounts)?.limit}
           badge={<OwnerAvatars owners={owners} ownerIds={ownerIdsOf(bank.accounts)} />}
           footer={(
             <>
@@ -72,7 +76,7 @@ export function BankScreen({ group, bank, banks, owners, language, onBack, onTra
       <motion.div className={ROWS} style={{ opacity: rowsOpacity }}>
         <AnimatePresence initial={false}>
         {bank.accounts.map((account, index) => (
-          <DraggableRow key={account.id} account={account} index={index} group={group} language={language}
+          <DraggableRow key={account.id} account={account} index={index} fresh={account.id === freshId} group={group} language={language}
             onEdit={() => setEditing({ account })} onReconcile={() => onReconcile([account])} />
         ))}
         </AnimatePresence>
@@ -88,17 +92,19 @@ export function BankScreen({ group, bank, banks, owners, language, onBack, onTra
         <button type="button" className="pressable flex h-[62px] flex-col items-center justify-center gap-1 rounded-[20px] border-0 text-sm font-semibold bg-glass-accent text-on-glass-accent shadow-glass-accent press-well" onClick={() => onReconcile(bank.accounts)}><CheckIcon />{strings.accountReconcile(bank.name)}</button>
         <button type="button" className="glass pressable flex h-[62px] flex-col items-center justify-center gap-1 rounded-[20px] border-0 text-sm font-semibold text-text" onClick={() => setEditing({ account: null })}><PlusIcon />{strings.accountBankLabel}</button>
       </div>
-      {editing && (
-        <AccountSheet groupId={group.id} banks={banks} owners={owners} account={editing.account} initialBank={bank.name} currency={group.currency} language={language}
-          onDone={(result) => { setEditing(null); onChanged(result) }} onClose={() => setEditing(null)} />
-      )}
+      {editing && (editing.account
+        ? <AccountSheet groupId={group.id} banks={banks} owners={owners} account={editing.account} currency={group.currency} language={language}
+            onDone={(change) => { setEditing(null); onChanged(change) }} onClose={() => setEditing(null)} />
+        : <NewAccountFlow groupId={group.id} banks={banks} owners={owners} currency={group.currency} language={language} initialBank={bank.name}
+            onDone={(change) => { setEditing(null); onChanged(change) }} onClose={() => setEditing(null)} />)}
     </div>
   )
 }
 
-function DraggableRow({ account, index, group, language, onEdit, onReconcile }: {
+function DraggableRow({ account, index, fresh, group, language, onEdit, onReconcile }: {
   account: Account
   index: number
+  fresh: boolean
   group: Group
   language: string
   onEdit: () => void
@@ -128,7 +134,9 @@ function DraggableRow({ account, index, group, language, onEdit, onReconcile }: 
         { label: strings.accountEdit, icon: <PencilIcon />, onClick: onEdit },
         { label: strings.accountReconcileShort, icon: <CheckIcon />, tone: 'main', onClick: onReconcile },
       ]}>
-        <AccountRow account={account} currency={group.currency} language={language} onClick={() => { if (!justDragged()) onEdit() }} />
+        <FreshRow fresh={fresh}>
+          <AccountRow account={account} currency={group.currency} language={language} onClick={() => { if (!justDragged()) onEdit() }} />
+        </FreshRow>
       </SwipeReveal>
     </motion.div>
   )

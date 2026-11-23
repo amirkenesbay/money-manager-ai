@@ -8,6 +8,7 @@ import type { Strings } from './ru'
 import { currencyDisplayName } from '../currencies'
 
 const ACCOUNT_KIND_LABELS: Record<AccountKind, string> = { CARD: 'Card', DEPOSIT: 'Deposit', CREDIT: 'Credit card' }
+const ACCOUNT_KIND_HINTS: Record<AccountKind, string> = { CARD: 'Everyday spending', DEPOSIT: 'Savings', CREDIT: "Bank's money" }
 
 const rules = new Intl.PluralRules('en')
 const accounts = pluralOf(rules, { zero: 'accounts', one: 'account', two: 'accounts', few: 'accounts', many: 'accounts', other: 'accounts' })
@@ -774,6 +775,7 @@ export const en: Strings = {
   accountsEmptyTitle: 'No accounts yet',
   accountsEmptyHint: 'A card, a deposit or cash',
   accountKind: (kind: AccountKind) => ACCOUNT_KIND_LABELS[kind],
+  accountKindHint: (kind: AccountKind) => ACCOUNT_KIND_HINTS[kind],
   accountNameLabel: 'Name',
   accountBankLabel: 'Account',
   accountBankName: 'Bank or wallet',
@@ -800,9 +802,19 @@ export const en: Strings = {
   limitNoteLeft: (name: string, money: string) => `${name} limit: ${money} left`,
   limitNoteOver: (name: string, money: string) => `${name} limit: ${money} over`,
   accountCreditAvailable: (amount: string) => `Available ${amount}`,
-  accountAdd: 'Add',
   accountDone: 'Done',
-  accountCreated: 'Account added',
+  accountNewBankQuestion: 'Which bank?',
+  accountNewKindQuestion: (bank: string) => `What kind of account in ${bank}?`,
+  accountNewAmountQuestion: 'How much is on it now?',
+  accountNewDebtQuestion: 'What is the debt now?',
+  accountNewCreditLimitQuestion: 'What is the credit limit?',
+  accountNewLimitQuestion: 'How much can you spend a month?',
+  accountNewLimitHint: "I'll warn you when little is left",
+  accountLimitNone: 'No limit',
+  accountLimitCustom: 'Custom amount',
+  accountAddTo: (bank: string) => `Add to ${bank}`,
+  accountAddedTo: (bank: string) => `Added to ${bank}`,
+  accountCreatedNoLimit: 'Account added, limit not saved',
   accountSaved: 'Account saved',
   accountDelete: 'Delete account',
   accountDeleted: 'Account deleted',

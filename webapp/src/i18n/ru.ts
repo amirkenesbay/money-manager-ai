@@ -7,6 +7,7 @@ import { pluralOf } from './plural'
 import { currencyDisplayName } from '../currencies'
 
 const ACCOUNT_KIND_LABELS: Record<AccountKind, string> = { CARD: 'Карта', DEPOSIT: 'Депозит', CREDIT: 'Кредитка' }
+const ACCOUNT_KIND_HINTS: Record<AccountKind, string> = { CARD: 'Тратишь каждый день', DEPOSIT: 'Копишь', CREDIT: 'Деньги банка' }
 
 const rules = new Intl.PluralRules('ru')
 const accounts = pluralOf(rules, { zero: 'счетов', one: 'счёт', two: 'счёта', few: 'счёта', many: 'счетов', other: 'счёта' })
@@ -773,6 +774,7 @@ export const ru = {
   accountsEmptyTitle: 'Счетов пока нет',
   accountsEmptyHint: 'Карта, депозит или наличные',
   accountKind: (kind: AccountKind) => ACCOUNT_KIND_LABELS[kind],
+  accountKindHint: (kind: AccountKind) => ACCOUNT_KIND_HINTS[kind],
   accountNameLabel: 'Название',
   accountBankLabel: 'Счёт',
   accountBankName: 'Банк или кошелёк',
@@ -799,9 +801,19 @@ export const ru = {
   limitNoteLeft: (name: string, money: string) => `Лимит ${name}: останется ${money}`,
   limitNoteOver: (name: string, money: string) => `Лимит ${name}: сверх на ${money}`,
   accountCreditAvailable: (amount: string) => `Доступно ${amount}`,
-  accountAdd: 'Добавить',
   accountDone: 'Готово',
-  accountCreated: 'Счёт добавлен',
+  accountNewBankQuestion: 'В каком банке?',
+  accountNewKindQuestion: (bank: string) => `Что это за счёт в ${bank}?`,
+  accountNewAmountQuestion: 'Сколько на нём сейчас?',
+  accountNewDebtQuestion: 'Какой сейчас долг?',
+  accountNewCreditLimitQuestion: 'Какой кредитный лимит?',
+  accountNewLimitQuestion: 'Сколько можно тратить в месяц?',
+  accountNewLimitHint: 'Предупрежу, когда останется мало',
+  accountLimitNone: 'Без лимита',
+  accountLimitCustom: 'Своя сумма',
+  accountAddTo: (bank: string) => `Добавить в ${bank}`,
+  accountAddedTo: (bank: string) => `Добавлено в ${bank}`,
+  accountCreatedNoLimit: 'Счёт добавлен, лимит не сохранён',
   accountSaved: 'Счёт сохранён',
   accountDelete: 'Удалить счёт',
   accountDeleted: 'Счёт удалён',

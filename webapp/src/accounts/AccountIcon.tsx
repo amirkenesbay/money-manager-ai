@@ -11,7 +11,7 @@ const SHAPES: Record<AccountShape, { back: string; front: string }> = {
   wallet: { back: 'M5.5 5h12A2.5 2.5 0 0 1 20 7.5V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7.5A2.5 2.5 0 0 1 5.5 5z', front: 'M15 10.5h4a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2z' },
 }
 
-type IconSize = 'md' | 'mini' | 'big' | 'chip' | 'bubble'
+type IconSize = 'md' | 'mini' | 'lg' | 'big' | 'hero' | 'chip' | 'bubble'
 
 const TILE = 'grid size-[2.375rem] flex-none place-items-center rounded-xl bg-[color-mix(in_srgb,var(--t)_30%,var(--glass-fill-strong))] shadow-[inset_0_1px_0_var(--glass-rim)] [&>svg]:size-[1.375rem]'
 const LOGO_TILE = 'relative overflow-hidden bg-transparent shadow-[0_4px_12px_var(--glass-shade)] after:absolute after:inset-0 after:rounded-[inherit] after:bg-[linear-gradient(160deg,rgba(255,255,255,0.32),transparent_46%)] after:shadow-[inset_0_1px_0_rgba(255,255,255,0.6),inset_0_0_0_1px_rgba(255,255,255,0.16)]'
@@ -20,7 +20,9 @@ const ON_CARD = 'bg-(--acc-card-chip) shadow-[inset_0_1px_0_rgba(255,255,255,0.6
 const SIZES: Record<IconSize, string> = {
   md: '',
   mini: 'absolute top-2.5 left-2.5 size-7 rounded-[0.5625rem] [&>svg]:size-[1.0625rem]',
+  lg: 'size-[2.875rem] rounded-[0.9375rem] [&>svg]:size-7',
   big: 'size-14 rounded-[1.125rem] [&>svg]:size-8',
+  hero: 'size-[4.75rem] rounded-3xl [&>svg]:size-[2.875rem]',
   chip: 'size-8 rounded-full [&>svg]:size-[1.125rem]',
   bubble: 'size-13 rounded-full bg-[color-mix(in_srgb,var(--t)_55%,var(--glass-fill-strong))] shadow-[inset_0_1px_0_var(--glass-rim),0_6px_16px_var(--glass-shade)] [&>svg]:size-7',
 }

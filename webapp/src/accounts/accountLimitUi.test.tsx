@@ -72,7 +72,7 @@ describe('AccountSheet limit', () => {
 
   const renderSheet = (onDone = vi.fn()) => {
     const existing = kaspi()
-    render(<AccountSheet groupId={group().id} banks={banksOf([existing])} owners={null} account={existing} initialBank="Kaspi" currency="KZT" language={LANGUAGE} onDone={onDone} onClose={vi.fn()} />)
+    render(<AccountSheet groupId={group().id} banks={banksOf([existing])} owners={null} account={existing} currency="KZT" language={LANGUAGE} onDone={onDone} onClose={vi.fn()} />)
     return onDone
   }
 
