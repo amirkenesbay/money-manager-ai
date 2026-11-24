@@ -66,7 +66,7 @@ function EmojiLibrary({ value, onChange }: { value: string; onChange: (emoji: st
       <label className="flex items-center gap-3">
         <span className={CAPTION}>{strings.customIconLabel}</span>
         <input
-          className={cn(TILE, 'w-12 text-text [line-height:inherit] placeholder:text-muted')}
+          className={cn(TILE, 'w-12 text-text caret-transparent [line-height:inherit] placeholder:opacity-40')}
           aria-label={strings.customIconLabel}
           placeholder={strings.customIconPlaceholder}
           onChange={(event) => {

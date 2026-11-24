@@ -73,7 +73,7 @@ export function NewAccountFlow({ groupId, banks, owners, currency, language, ini
         <NewAccountPreview bank={draft.bank} color={draft.color} kind={draft.kind} name={flow.name} typedName={draft.name} amount={debt ? -amount : amount} currency={currency} language={language}
           tag={draft.monthlyLimit !== null && flow.step === 'limit' ? strings.accountLimit(formatMoney(String(draft.monthlyLimit), currency, language)) : strings.accountKind(draft.kind)}
           pouring={flow.pouring} onName={(name) => flow.patch({ name })} />
-        <motion.div key={flow.step} className="flex min-h-0 flex-1 flex-col gap-3.5" initial={STEP_ENTER} animate={STEP_SHOWN} transition={LIQUID_SPRING}>
+        <motion.div key={flow.step} className="-mx-gutter -my-1.5 flex min-h-0 flex-1 flex-col gap-3.5 overflow-x-hidden overflow-y-auto overscroll-contain px-gutter py-1.5 *:shrink-0" initial={STEP_ENTER} animate={STEP_SHOWN} transition={LIQUID_SPRING}>
           {bodies[flow.step]}
         </motion.div>
         {flow.error && <p className={ERROR_TEXT} role="alert">{flow.error.message}</p>}
