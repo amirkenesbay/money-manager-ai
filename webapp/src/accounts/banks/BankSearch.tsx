@@ -37,7 +37,7 @@ export function BankSearch({ query, currency, maxLength, onQuery, onPick }: { qu
       <input className={TEXT_FIELD} enterKeyHint="search" aria-label={strings.accountBankName} placeholder={strings.accountBankExamples} maxLength={maxLength} value={query} onChange={(event) => onQuery(event.target.value)} />
       {!searching && (
         <>
-          <div role="tablist" aria-label={strings.accountBankName} className="-mx-gutter flex gap-2 overflow-x-auto px-gutter [scrollbar-width:none]">
+          <div role="tablist" aria-label={strings.accountBankName} className="-mx-gutter flex shrink-0 gap-2 overflow-x-auto px-gutter [scrollbar-width:none]">
             {regionOrder(currency).map((item) => (
               <button key={item} type="button" role="tab" aria-selected={region === item} className={cn(CHIP, 'flex-none whitespace-nowrap', region === item && TAB_ON)} onClick={() => { selectionTick(); setRegion(item) }}>
                 {strings.bankRegions[item]}

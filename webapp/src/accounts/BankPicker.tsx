@@ -27,7 +27,7 @@ export function BankPicker({ banks, currency, value, onPick, onType }: {
   const pickCatalogBank = (bank: CatalogBank) => pick({ bank: bank.name, color: bank.color })
   return (
     <>
-      <div className="-mx-gutter -my-1.5 flex gap-2 overflow-x-auto px-gutter py-1.5 [scrollbar-width:none]">
+      <div className="-mx-gutter -my-1.5 flex shrink-0 gap-2 overflow-x-auto px-gutter py-1.5 [scrollbar-width:none]">
         {presets.map((preset) => (
           <BankChoice key={preset.bank} preset={preset} count={banks.find((bank) => bank.name === preset.bank)?.accounts.length ?? 0} selected={!custom && value === preset.bank} onPick={() => pick(preset)} />
         ))}
