@@ -11,6 +11,7 @@ const RESPONSE_DELAY_MS = 600
 const SLOW_RESPONSE_DELAY_MS = 4000
 const FLAKY_FAILURES_BEFORE_SUCCESS = 2
 export const PERSONAL_GROUP_ID = '6650a1b2c3d4e5f6a7b8c9d0'
+const LAUNCH_OPERATION_ID = '6650a1b2c3d4e5f6a7b8c9d1'
 const FAMILY_GROUP_ID = '6650a1b2c3d4e5f6a7b8c9d1'
 const PREMIUM_EXPIRES_AT = '2026-12-31T00:00:00Z'
 const NO_CONTENT_STATUS = 204
@@ -101,7 +102,7 @@ const operation = (id: string, type: Operation['type'], amount: string, icon: st
 
 const operations: Record<string, Operation[]> = {
   [PERSONAL_GROUP_ID]: [
-    { ...operation('p1', 'EXPENSE', '3500', '🛒', 'Продукты', 0, 'Магнум #отпуск'), accountId: 'acc-gold' },
+    { ...operation(LAUNCH_OPERATION_ID, 'EXPENSE', '3500', '🛒', 'Продукты', 0, 'Магнум #отпуск'), accountId: 'acc-gold' },
     { ...operation('p2', 'EXPENSE', '1200', '🚕', 'Такси', 1, null), accountId: 'acc-halyk' },
     { ...operation('p3', 'INCOME', '450000', '💰', 'Зарплата', 3, null), accountId: 'acc-gold' },
     operation('p4', 'EXPENSE', '18750.5', '🎬', 'Развлечения', 4, 'Концерт с очень длинным описанием, которое не должно ломать вёрстку'),
@@ -361,6 +362,8 @@ interface OperationInput {
   participantIds?: number[] | null
 }
 
+const OPERATION_NOT_FOUND_MESSAGE = 'Операция не найдена. Возможно, её уже удалили.'
+
 let createdOperations = 0
 
 function toOperation(groupId: string, id: string, input: OperationInput): Operation {
@@ -381,7 +384,7 @@ function mutateOperation(groupId: string, method: string, operationId: string | 
     return { status: 201, body: created }
   }
   const index = groupOperations.findIndex((op) => op.id === operationId)
-  if (index < 0) return { status: 404, body: { code: 'NOT_FOUND', message: 'Операция не найдена. Возможно, её уже удалили.', details: {} } }
+  if (index < 0) return { status: 404, body: { code: 'NOT_FOUND', message: OPERATION_NOT_FOUND_MESSAGE, details: {} } }
   if (method === 'DELETE') {
     operations[groupId] = groupOperations.filter((op) => op.id !== operationId)
     return { status: NO_CONTENT_STATUS, body: null }
@@ -389,6 +392,11 @@ function mutateOperation(groupId: string, method: string, operationId: string | 
   const replaced = toOperation(groupId, groupOperations[index].id, JSON.parse(body) as OperationInput)
   operations[groupId] = groupOperations.map((op) => (op.id === operationId ? replaced : op))
   return ok(replaced)
+}
+
+function findOperation(groupId: string, operationId: string): MockResponse {
+  const found = operations[groupId].find((op) => op.id === operationId)
+  return found ? ok(found) : { status: 404, body: { code: 'NOT_FOUND', message: OPERATION_NOT_FOUND_MESSAGE, details: {} } }
 }
 
 const inAccounts = (op: Operation, accountIds: string[]): boolean => accountIds.length === 0 || accountIds.includes(op.accountId ?? '')
@@ -718,6 +726,7 @@ function groupRoute(path: string, query: URLSearchParams, scenario: string, meth
   if (resource === 'accounts') return accountsRoute(groupId, method, itemId, action, body)
   if (resource === 'operations' && action === 'account') return moveOperation(groupId, itemId, body)
   if (resource === 'operations' && method !== 'GET') return mutateOperation(groupId, method, itemId, body)
+  if (resource === 'operations' && itemId) return findOperation(groupId, itemId)
   if (resource === 'categories' && method !== 'GET') return mutateCategory(groupId, method, itemId && decodeURIComponent(itemId), body)
   const empty = scenario === EMPTY_SCENARIO
   if (resource.startsWith('reports/')) return reportRoute(groupId, resource.slice('reports/'.length), query)

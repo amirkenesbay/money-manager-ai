@@ -12,6 +12,7 @@ import ai.moneymanager.web.error.ApiException
 import org.bson.types.ObjectId
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
@@ -55,6 +56,12 @@ class OperationController(
         val group = groupAccessGuard.requireMember(user, groupId)
         val draft = operationDraftFactory.create(user, group, request)
         return financeResponseFactory.operation(financeOperationService.create(groupId, checkNotNull(user.telegramUserId), draft, request.categoryCorrected))
+    }
+
+    @GetMapping("/{operationId}")
+    fun get(user: UserInfo, @PathVariable groupId: ObjectId, @PathVariable operationId: ObjectId): OperationResponse {
+        groupAccessGuard.requireMember(user, groupId)
+        return financeResponseFactory.operation(financeOperationService.getOperation(groupId, operationId) ?: throw operationNotFound())
     }
 
     @PutMapping("/{operationId}")

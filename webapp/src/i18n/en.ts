@@ -308,6 +308,7 @@ export const en: Strings = {
   deleteFailed: 'Could not delete. Try again',
   savedToast: 'Saved',
   changedToast: 'Changes saved',
+  operationNotFoundToast: 'Operation not found',
   deletedToast: 'Operation deleted',
   undoneToast: 'Operation undone',
   undo: 'Undo',

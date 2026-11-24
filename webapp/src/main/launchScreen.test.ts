@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { launchCategoryId, launchMonth, launchScreen, launchSource } from './launchScreen'
+import { launchCategoryId, launchMonth, launchOperationId, launchScreen, launchSource } from './launchScreen'
 
 describe('launchScreen', () => {
   it('reads the screen the bot asked to open', () => {
@@ -29,6 +29,17 @@ describe('launchCategoryId', () => {
 
   it('ignores anything that is not a category id', () => {
     expect(launchCategoryId('?category=../../me')).toBeNull()
+  })
+})
+
+describe('launchOperationId', () => {
+  it('opens the operation from a card payment button', () => {
+    expect(launchOperationId('?operation=6650a1b2c3d4e5f6a7b8c9d1')).toBe('6650a1b2c3d4e5f6a7b8c9d1')
+  })
+
+  it('ignores anything that is not an operation id', () => {
+    expect(launchOperationId('?operation=../../me')).toBeNull()
+    expect(launchOperationId('')).toBeNull()
   })
 })
 

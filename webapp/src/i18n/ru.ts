@@ -307,6 +307,7 @@ export const ru = {
   deleteFailed: 'Не удалось удалить. Попробуй ещё раз',
   savedToast: 'Сохранено',
   changedToast: 'Изменения сохранены',
+  operationNotFoundToast: 'Операция не найдена',
   deletedToast: 'Операция удалена',
   undoneToast: 'Операция отменена',
   undo: 'Отменить',

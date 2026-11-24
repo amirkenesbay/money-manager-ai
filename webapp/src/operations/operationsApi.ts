@@ -47,6 +47,9 @@ export interface OperationInput {
   accountId?: string | null
 }
 
+export const fetchOperation = (groupId: string, operationId: string): Promise<Operation> =>
+  apiRequest<Operation>(`${operationsPath(groupId)}/${operationId}`)
+
 export const createOperation = (groupId: string, input: OperationInput): Promise<Operation> =>
   apiRequest<Operation>(operationsPath(groupId), { method: 'POST', body: JSON.stringify(input) })
 

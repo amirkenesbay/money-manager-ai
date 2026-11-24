@@ -31,6 +31,13 @@ class MiniAppGatewayTest {
     }
 
     @Test
+    fun `opens the edit form of one operation`() {
+        val operationId = "6563f1a2b3c4d5e6f7a8b9c0"
+
+        assertThat(miniAppUrl(APP_URL, MiniAppLink(MiniAppScreen.HOME, operationId = operationId))).isEqualTo("$APP_URL?operation=$operationId")
+    }
+
+    @Test
     fun `builds a single Mini App button for the screen`() {
         val keyboard = gateway(enabled = true, url = APP_URL).keyboard(ADD_OPERATION_BUTTON_KEY, "ru", MiniAppScreen.ADD_OPERATION)
 

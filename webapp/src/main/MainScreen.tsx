@@ -28,13 +28,14 @@ import { type Tab, TABS } from '../ui/tabs'
 import { IslandToaster } from '../ui/Toast'
 import { useRefreshOnReturn } from '../ui/useRefreshOnReturn'
 import { useToast } from '../ui/useToast'
-import { launchImportToken, launchMonth, launchScreen } from './launchScreen'
+import { launchImportToken, launchMonth, launchOperationId, launchScreen } from './launchScreen'
 import { reportLaunchSource } from './launchSourceReport'
 import { launchOverlay, launchTab } from './launchState'
 import type { Navigation, Overlay, SecondaryTab, Workspace } from './mainTypes'
 import { type OverlayRoutes, OverlayScreens } from './OverlayScreens'
 import { TabContent, TabPanel } from './TabContent'
 import { useGroupList } from './useGroupList'
+import { useLaunchOperation } from './useLaunchOperation'
 import { AccountPickerSheet } from '../accounts/AccountPickerSheet'
 import { useAccounts } from '../accounts/useAccounts'
 import { useOperationMutations } from './useOperationMutations'
@@ -88,7 +89,7 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
   const accounts = useAccounts(groupId)
   const accountList = accounts.state.status === 'ready' ? accounts.state.data.accounts : []
   const hints = useHints()
-  const [welcomeOpen, setWelcomeOpen] = useState(() => !hints.isSeen('WELCOME') && launchScreen() === null)
+  const [welcomeOpen, setWelcomeOpen] = useState(() => !hints.isSeen('WELCOME') && launchScreen() === null && launchOperationId() === null)
   const toast = useToast()
   useEffect(() => reportLaunchSource(), [])
   const summary = (operation: Operation) => group ? operationSummary(operation, group.currency, me.language) : undefined
@@ -97,6 +98,7 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
     setOverlay(next)
     after?.()
   })
+  useLaunchOperation(groupId, (operation) => open({ kind: 'form', operation }), () => toast.show({ title: strings.operationNotFoundToast }))
   const refreshData = () => setEpoch((value) => value + 1)
   useRefreshOnReturn(refreshData)
   const switchTab = (next: Tab) => {

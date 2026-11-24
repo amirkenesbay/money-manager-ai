@@ -2,6 +2,7 @@ const SCREEN_PARAMETER = 'screen'
 const MONTH_PARAMETER = 'month'
 const IMPORT_PARAMETER = 'import'
 const CATEGORY_PARAMETER = 'category'
+const OPERATION_PARAMETER = 'operation'
 const SOURCE_PARAMETER = 'src'
 const OBJECT_ID = /^[0-9a-f]{24}$/
 const ISO_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
@@ -23,6 +24,11 @@ export const launchImportToken = (search: string = window.location.search): stri
 
 export function launchCategoryId(search: string = window.location.search): string | null {
   const requested = new URLSearchParams(search).get(CATEGORY_PARAMETER)
+  return requested && OBJECT_ID.test(requested) ? requested : null
+}
+
+export function launchOperationId(search: string = window.location.search): string | null {
+  const requested = new URLSearchParams(search).get(OPERATION_PARAMETER)
   return requested && OBJECT_ID.test(requested) ? requested : null
 }
 

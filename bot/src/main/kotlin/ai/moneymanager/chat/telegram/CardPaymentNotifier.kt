@@ -20,7 +20,8 @@ import org.telegram.telegrambots.bots.DefaultBotOptions
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton
 
-private const val UNDO_BUTTON_KEY = "recurring.button.undo"
+private const val EDIT_BUTTON_KEY = "card_payment.button.edit"
+private const val DELETE_BUTTON_KEY = "card_payment.button.delete"
 
 @Service
 class CardPaymentNotifier(
@@ -32,6 +33,7 @@ class CardPaymentNotifier(
     private val noticeCardRenderer: NoticeCardRenderer,
     private val widgetSender: WidgetSender,
     private val localizationService: LocalizationService,
+    private val miniAppGateway: MiniAppGateway,
     private val messageMetrics: MessageMetrics,
     @Value("\${chat-machinist.bot.token}")
     botToken: String,
@@ -47,8 +49,15 @@ class CardPaymentNotifier(
         val language = userInfoService.getUserInfoByTelegramId(event.userId)?.language
         val account = operation.accountId?.let { accountService.account(event.groupId, it) }
         val card = noticeCardRenderer.cardPayment(operation, group, budgetService.budgets(group), account, language)
-        val undo = InlineKeyboardButton(localizationService.t(UNDO_BUTTON_KEY, language)).apply { url = startLink(botUsername, undoOperationParameter(event.operationId)) }
-        runCatching { messageMetrics.track(MessageType.CARD_PAYMENT, event.userId) { widgetSender.sendCard(card, event.userId, InlineKeyboardMarkup(listOf(listOf(undo)))) { execute(it).messageId } } }
+        val buttons = listOfNotNull(editButton(event, language), deleteButton(event, language))
+        runCatching { messageMetrics.track(MessageType.CARD_PAYMENT, event.userId) { widgetSender.sendCard(card, event.userId, InlineKeyboardMarkup(listOf(buttons))) { execute(it).messageId } } }
             .onFailure { log.warn("Failed to announce a card payment to {}: {}", event.userId, it.message) }
     }
+
+    private fun editButton(event: CardPaymentRecorded, language: String?): InlineKeyboardButton? =
+        if (!miniAppGateway.enabled) null
+        else miniAppGateway.linkButton(localizationService.t(EDIT_BUTTON_KEY, language), MiniAppLink(MiniAppScreen.HOME, operationId = event.operationId.toHexString()))
+
+    private fun deleteButton(event: CardPaymentRecorded, language: String?) =
+        InlineKeyboardButton(localizationService.t(DELETE_BUTTON_KEY, language)).apply { url = startLink(botUsername, undoOperationParameter(event.operationId)) }
 }

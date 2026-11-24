@@ -40,6 +40,7 @@ import org.springframework.context.annotation.Primary
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
@@ -236,6 +237,24 @@ class OperationControllerTest {
     }
 
     @Test
+    fun `reads one operation of the group`() {
+        val draft = OperationDraft(CategoryType.EXPENSE, BigDecimal("5000"), groceries, TODAY, "Magnum")
+        `when`(financeOperationService.getOperation(groupId, operationId)).thenReturn(saved(draft))
+
+        mockMvc.perform(get("/api/v1/groups/$groupId/operations/$operationId").withTelegramAuth())
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.id").value(operationId.toHexString()))
+            .andExpect(jsonPath("$.description").value("Magnum"))
+    }
+
+    @Test
+    fun `reports a missing operation on read`() {
+        mockMvc.perform(get("/api/v1/groups/$groupId/operations/$operationId").withTelegramAuth())
+            .andExpect(status().isNotFound)
+            .andExpect(jsonPath("$.message").value("Операция не найдена. Возможно, её уже удалили."))
+    }
+
+    @Test
     fun `deletes an operation`() {
         `when`(financeOperationService.deleteOperation(TEST_USER_ID, groupId, operationId)).thenReturn(true)
 
@@ -248,6 +267,8 @@ class OperationControllerTest {
         mockMvc.perform(put("/api/v1/groups/$foreignGroupId/operations/$operationId").withTelegramAuth().json(body(categoryId = foreignCategory.id!!)))
             .andExpect(status().isForbidden)
         mockMvc.perform(delete("/api/v1/groups/$foreignGroupId/operations/$operationId").withTelegramAuth())
+            .andExpect(status().isForbidden)
+        mockMvc.perform(get("/api/v1/groups/$foreignGroupId/operations/$operationId").withTelegramAuth())
             .andExpect(status().isForbidden)
 
         verifyNoInteractions(financeOperationService)

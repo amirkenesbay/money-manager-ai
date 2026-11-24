@@ -11,7 +11,7 @@ import { fetchCategories } from '../categories/categoriesApi'
 import { fetchBalance, fetchMonthSummary, fetchRecentOperations } from '../dashboard/dashboardApi'
 import { activateGroup, createGroup, fetchBans, fetchGroups, fetchInvite, fetchMembers } from '../groups/groupsApi'
 import { fetchReminders } from '../reminders/remindersApi'
-import { createOperation, deleteOperation, fetchOperations } from '../operations/operationsApi'
+import { createOperation, deleteOperation, fetchOperation, fetchOperations } from '../operations/operationsApi'
 import { markHintSeen } from '../me/meApi'
 
 vi.mock('../groups/groupsApi', () => ({ fetchGroups: vi.fn(), activateGroup: vi.fn(), createGroup: vi.fn(), fetchMembers: vi.fn(), fetchBans: vi.fn(() => Promise.resolve([])), fetchInvite: vi.fn() }))
@@ -29,6 +29,7 @@ vi.mock('../operations/operationsApi', () => ({
   OPERATIONS_PAGE_SIZE: 20,
   NO_FILTERS: { from: null, to: null, type: null, categoryId: null },
   fetchOperations: vi.fn(),
+  fetchOperation: vi.fn(),
   createOperation: vi.fn(),
   replaceOperation: vi.fn(),
   deleteOperation: vi.fn(),
@@ -36,6 +37,7 @@ vi.mock('../operations/operationsApi', () => ({
 }))
 
 const LANGUAGE = 'ru'
+const OPERATION_ID = '6650a1b2c3d4e5f6a7b8c9d1'
 const familyGroup = group({ id: FAMILY_GROUP_ID, name: 'Семья', type: 'SHARED', isActive: false, memberCount: 3 })
 
 const visible = (elements: HTMLElement[]) => elements.filter((element) => !element.closest('[hidden]'))
@@ -175,6 +177,33 @@ describe('MainScreen dashboard', () => {
       renderDashboard()
 
       expect(await screen.findByRole('textbox', { name: strings.amountLabel })).toBeInTheDocument()
+    } finally {
+      window.history.replaceState(null, '', '/')
+    }
+  })
+
+  it('opens the edit form of the operation from a card payment button', async () => {
+    window.history.replaceState(null, '', `/?operation=${OPERATION_ID}`)
+    vi.mocked(fetchCategories).mockResolvedValue([category()])
+    vi.mocked(fetchOperation).mockResolvedValue(operation({ id: OPERATION_ID, amount: '3500' }))
+    try {
+      renderDashboard()
+
+      expect(await screen.findByRole('button', { name: strings.saveChanges })).toBeInTheDocument()
+      expect(fetchOperation).toHaveBeenCalledWith(PERSONAL_GROUP_ID, OPERATION_ID)
+    } finally {
+      window.history.replaceState(null, '', '/')
+    }
+  })
+
+  it('stays home and says so when the operation of a card payment is gone', async () => {
+    window.history.replaceState(null, '', `/?operation=${OPERATION_ID}`)
+    vi.mocked(fetchOperation).mockRejectedValue(new ApiRequestError('Not found', 404, null))
+    try {
+      renderDashboard()
+
+      expect(await screen.findByText(strings.operationNotFoundToast)).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: strings.saveChanges })).not.toBeInTheDocument()
     } finally {
       window.history.replaceState(null, '', '/')
     }

@@ -300,6 +300,7 @@ export const kk: Strings = {
   deleteFailed: 'Жою мүмкін болмады. Қайталап көр',
   savedToast: 'Сақталды',
   changedToast: 'Өзгерістер сақталды',
+  operationNotFoundToast: 'Операция табылмады',
   deletedToast: 'Операция жойылды',
   undoneToast: 'Операция болдырылмады',
   undo: 'Болдырмау',
