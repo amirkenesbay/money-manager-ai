@@ -11,7 +11,7 @@ import { ScreenHeader } from '../ui/ScreenHeader'
 import { useConfirmClosing } from '../ui/useConfirmClosing'
 import { useNameInput } from '../ui/useNameInput'
 import { useSubmit } from '../ui/useSubmit'
-import { CurrencyChoices } from './CurrencyChoices'
+import { CurrencyPickerRow } from './CurrencyPickerRow'
 import { CUSTOM_PURPOSE, type GroupPurpose, purposeIcon } from './groupPurposes'
 import { GroupPurposeTiles } from './GroupPurposeTiles'
 import { createGroup } from './groupsApi'
@@ -69,11 +69,10 @@ export function GroupForm({ defaultCurrency, onBack, onCreated }: {
         <legend className={FIELD_LABEL}>{strings.groupPurposeLabel}</legend>
         <GroupPurposeTiles value={purpose} onPick={pickPurpose} />
       </fieldset>
-      <fieldset className={FIELD_GROUP}>
-        <legend className={FIELD_LABEL}>{strings.currencyFieldLabel}</legend>
-        <CurrencyChoices value={currency} onChange={setCurrency} />
+      <div className={FIELD_GROUP}>
+        <CurrencyPickerRow value={currency} onChange={setCurrency} />
         <p className={CAPTION}>{strings.currencyFieldHint}</p>
-      </fieldset>
+      </div>
       {otherError && <p className={ERROR_TEXT} role="alert">{otherError}</p>}
       <BottomBar>
         <Button disabled={submit.pending} onClick={save}>{submit.pending ? strings.saving : strings.createGroup}</Button>

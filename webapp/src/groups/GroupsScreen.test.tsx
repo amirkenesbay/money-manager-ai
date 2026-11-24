@@ -57,7 +57,11 @@ describe('GroupsScreen', () => {
     await user.click(screen.getByRole('button', { name: strings.createGroup }))
     await user.click(screen.getByRole('radio', { name: new RegExp(strings.groupPurposes.flat.name) }))
     expect(await screen.findByDisplayValue(strings.groupPurposes.flat.name)).toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: `${strings.currencyName('EUR')} EUR` })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: new RegExp(strings.currencyFieldLabel) }))
     await user.click(screen.getByRole('radio', { name: `${strings.currencyName('EUR')} EUR` }))
+    expect(screen.queryByRole('radio', { name: `${strings.currencyName('EUR')} EUR` })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: new RegExp(`€ ${strings.currencyName('EUR')}`) })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: strings.createGroup }))
 
     expect(createGroup).toHaveBeenCalledWith(strings.groupPurposes.flat.name, 'EUR')
