@@ -1,5 +1,6 @@
 package ai.moneymanager.chat.transition.feedback
 
+import ai.moneymanager.chat.reply.feedback.FEEDBACK_TYPE_BUTTONS
 import ai.moneymanager.chat.state.MoneyManagerButtonType
 import ai.moneymanager.chat.state.MoneyManagerContext
 import ai.moneymanager.chat.state.MoneyManagerState
@@ -12,12 +13,15 @@ import ai.moneymanager.domain.model.feedback.FeedbackAttachment
 import ai.moneymanager.domain.model.feedback.FeedbackDraft
 import ai.moneymanager.domain.model.feedback.FeedbackLimitReachedException
 import ai.moneymanager.domain.model.feedback.FeedbackSource
+import ai.moneymanager.domain.model.feedback.FeedbackType
 import ai.moneymanager.service.FeedbackService
 import ai.moneymanager.service.UserInfoService
 import kz.rmr.chatmachinist.api.transition.ChatBuilder
+import kz.rmr.chatmachinist.api.transition.DialogBuilder
 import kz.rmr.chatmachinist.model.ActionContext
 import kz.rmr.chatmachinist.model.EventType
 import org.bson.types.ObjectId
+import org.telegram.telegrambots.meta.api.objects.Message
 import java.time.Duration
 
 private const val FEEDBACK_DIALOG_NAME = "Feedback Dialog"
@@ -38,18 +42,19 @@ fun ChatBuilder<MoneyManagerState, MoneyManagerContext>.feedbackDialogs(
         dialogName = FEEDBACK_DIALOG_NAME,
         userInfoService = userInfoService,
         telegramFileService = telegramFileService,
-        enterState = MoneyManagerState.FEEDBACK_ENTER,
+        enterStates = listOf(MoneyManagerState.FEEDBACK_ENTER, MoneyManagerState.FEEDBACK_TYPED_ENTER),
         sentState = MoneyManagerState.FEEDBACK_SENT,
         answerEvents = listOf(EventType.TEXT, EventType.PHOTO),
         startsWhen = { update.message?.text?.split(" ")?.firstOrNull() == FEEDBACK_COMMAND },
-        onStart = {},
+        onStart = { context.feedbackType = null },
         onAnswer = { saveBotFeedback(feedbackService) },
+        extraTransitions = { feedbackTypeTransitions() },
     )
     promptDialog(
         dialogName = FEEDBACK_REPLY_DIALOG_NAME,
         userInfoService = userInfoService,
         telegramFileService = telegramFileService,
-        enterState = MoneyManagerState.FEEDBACK_REPLY_ENTER,
+        enterStates = listOf(MoneyManagerState.FEEDBACK_REPLY_ENTER),
         sentState = MoneyManagerState.FEEDBACK_REPLY_SENT,
         answerEvents = listOf(EventType.TEXT),
         startsWhen = { feedbackReplyId(update.message?.text) != null && adminService.isAdmin(user.id) },
@@ -65,12 +70,13 @@ private fun ChatBuilder<MoneyManagerState, MoneyManagerContext>.promptDialog(
     dialogName: String,
     userInfoService: UserInfoService,
     telegramFileService: TelegramFileService,
-    enterState: MoneyManagerState,
+    enterStates: List<MoneyManagerState>,
     sentState: MoneyManagerState,
     answerEvents: List<EventType>,
     startsWhen: FeedbackAction.() -> Boolean,
     onStart: FeedbackAction.() -> Unit,
     onAnswer: FeedbackAction.() -> Unit,
+    extraTransitions: DialogBuilder<MoneyManagerState, MoneyManagerContext>.() -> Unit = {},
 ) {
     dialog {
         name = dialogName
@@ -91,43 +97,69 @@ private fun ChatBuilder<MoneyManagerState, MoneyManagerContext>.promptDialog(
             }
 
             then {
-                to = enterState
+                to = enterStates.first()
             }
         }
 
+        extraTransitions()
+
+        enterStates.forEach { enterState ->
+            transition {
+                name = "$dialogName: take the message in ${enterState.name}"
+
+                condition {
+                    from = enterState
+                    eventTypes = answerEvents
+                    guard { isStillAnswering() }
+                }
+
+                action {
+                    onAnswer()
+                }
+
+                then {
+                    to = sentState
+                }
+            }
+
+            transition {
+                name = "$dialogName: cancel in ${enterState.name}"
+
+                condition {
+                    from = enterState
+                    button = MoneyManagerButtonType.CANCEL
+                }
+
+                action {
+                    update.callbackQuery?.message?.messageId?.let { telegramFileService.deleteMessage(chat.id, it) }
+                }
+
+                then {
+                    to = MoneyManagerState.MENU
+                    noReply = true
+                }
+            }
+        }
+    }
+}
+
+private fun DialogBuilder<MoneyManagerState, MoneyManagerContext>.feedbackTypeTransitions() {
+    FEEDBACK_TYPE_BUTTONS.forEach { (feedbackType, buttonType) ->
         transition {
-            name = "$dialogName: take the message"
+            name = "$FEEDBACK_DIALOG_NAME: choose ${feedbackType.name.lowercase()}"
 
             condition {
-                from = enterState
-                eventTypes = answerEvents
+                from = MoneyManagerState.FEEDBACK_ENTER
+                button = buttonType
                 guard { isStillAnswering() }
             }
 
             action {
-                onAnswer()
+                context.feedbackType = feedbackType
             }
 
             then {
-                to = sentState
-            }
-        }
-
-        transition {
-            name = "$dialogName: cancel"
-
-            condition {
-                from = enterState
-                button = MoneyManagerButtonType.CANCEL
-            }
-
-            action {
-                update.callbackQuery?.message?.messageId?.let { telegramFileService.deleteMessage(chat.id, it) }
-            }
-
-            then {
-                to = MoneyManagerState.MENU
-                noReply = true
+                to = MoneyManagerState.FEEDBACK_TYPED_ENTER
             }
         }
     }
@@ -140,14 +172,13 @@ private fun FeedbackAction.isStillAnswering(): Boolean {
 
 private fun FeedbackAction.saveBotFeedback(feedbackService: FeedbackService) {
     try {
-        feedbackService.submit(botFeedback())
+        feedbackService.submit(botFeedbackDraft(user.id, user.isPremium == true, checkNotNull(update.message), context.feedbackType))
     } catch (limit: FeedbackLimitReachedException) {
         context.feedbackLimit = limit.limit
     }
 }
 
-private fun FeedbackAction.botFeedback(): FeedbackDraft {
-    val message = checkNotNull(update.message)
+internal fun botFeedbackDraft(userId: Long, isPremium: Boolean, message: Message, type: FeedbackType?): FeedbackDraft {
     val photos = message.photo.orEmpty().lastOrNull()?.let { listOf(FeedbackAttachment(AttachmentKind.PHOTO, it.fileId)) }.orEmpty()
-    return FeedbackDraft(user.id, null, message.text ?: message.caption, FeedbackSource.BOT, user.isPremium == true, photos)
+    return FeedbackDraft(userId, type, message.text ?: message.caption, FeedbackSource.BOT, isPremium, photos)
 }

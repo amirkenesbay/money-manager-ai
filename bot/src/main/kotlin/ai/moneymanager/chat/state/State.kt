@@ -5,6 +5,7 @@ import ai.moneymanager.domain.model.Category
 import ai.moneymanager.domain.model.CategoryCreationResult
 import ai.moneymanager.domain.model.CategoryType
 import ai.moneymanager.domain.model.FrequencyType
+import ai.moneymanager.domain.model.feedback.FeedbackType
 import ai.moneymanager.domain.model.MoneyGroup
 import ai.moneymanager.domain.model.UserInfo
 import ai.moneymanager.domain.model.nlp.AiPendingAction
@@ -119,6 +120,7 @@ enum class MoneyManagerState {
     MINI_APP_GATEWAY,
 
     FEEDBACK_ENTER,
+    FEEDBACK_TYPED_ENTER,
     FEEDBACK_SENT,
     FEEDBACK_REPLY_ENTER,
     FEEDBACK_REPLY_SENT,
@@ -225,6 +227,9 @@ enum class MoneyManagerButtonType {
     CONFIRM_JOIN,
     CONFIRM_DELETE,
     CANCEL,
+    FEEDBACK_IDEA,
+    FEEDBACK_BUG,
+    FEEDBACK_PRAISE,
     BACK_TO_MENU,
     BACK_TO_FINANCE,
     BACK_TO_FINANCE_DATE,
@@ -437,6 +442,7 @@ class MoneyManagerContext {
     var aiCategoriesCache: List<Category>? = null
 
     var feedbackPromptedAtMillis: Long? = null
+    var feedbackType: FeedbackType? = null
     var feedbackReplyTarget: String? = null
     var feedbackLimit: Int? = null
     var feedbackReplyDelivered: Boolean = true
