@@ -74,6 +74,7 @@ function EmojiLibrary({ value, onChange }: { value: string; onChange: (emoji: st
             if (emoji) onChange(emoji)
           }}
         />
+        <span className={cn(CAPTION, 'min-w-0')}>{strings.customIconHint}</span>
       </label>
     </div>
   )

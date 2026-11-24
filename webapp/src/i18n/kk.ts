@@ -444,6 +444,7 @@ export const kk: Strings = {
   iconSearchPlaceholder: 'Кофе, такси, жалға…',
   iconSearchEmpty: 'Ештеңе табылмады',
   customIconPlaceholder: '🙂',
+  customIconHint: 'Пернетақтадан 🙂 бас',
   emojiGroupNames: {
     food: 'Тамақ', transport: 'Көлік', home: 'Үй және байланыс', health: 'Денсаулық және сұлулық', shopping: 'Сатып алу',
     fun: 'Демалыс', family: 'Отбасы және оқу', money: 'Ақша', other: 'Басқа',

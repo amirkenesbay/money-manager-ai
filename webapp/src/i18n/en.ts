@@ -452,6 +452,7 @@ export const en: Strings = {
   iconSearchPlaceholder: 'Coffee, taxi, rent…',
   iconSearchEmpty: 'Nothing found',
   customIconPlaceholder: '🙂',
+  customIconHint: 'Tap 🙂 on your keyboard',
   emojiGroupNames: {
     food: 'Food', transport: 'Transport', home: 'Home & bills', health: 'Health & beauty', shopping: 'Shopping',
     fun: 'Leisure', family: 'Family & study', money: 'Money', other: 'Other',

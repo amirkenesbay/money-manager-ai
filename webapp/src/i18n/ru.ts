@@ -451,6 +451,7 @@ export const ru = {
   iconSearchPlaceholder: 'Кофе, такси, аренда…',
   iconSearchEmpty: 'Ничего не нашлось',
   customIconPlaceholder: '🙂',
+  customIconHint: 'Нажми 🙂 на клавиатуре',
   emojiGroupNames: {
     food: 'Еда', transport: 'Транспорт', home: 'Дом и связь', health: 'Здоровье и красота', shopping: 'Покупки',
     fun: 'Отдых', family: 'Семья и учёба', money: 'Деньги', other: 'Другое',
