@@ -30,7 +30,7 @@ export function BalanceSheet({ group, onSaved, onClose }: { group: Group; onSave
 }
 
 function BalanceForm({ group, balance, onSaved }: { group: Group; balance: Balance; onSaved: (group: Group) => void }) {
-  const [text, setText] = useState(balance.total)
+  const [text, setText] = useState(() => (Number(balance.total) < 0 ? '' : balance.total))
   const submit = useSubmit()
   const current = parseBalance(text)
   const invalid = text.trim() !== '' && current === null

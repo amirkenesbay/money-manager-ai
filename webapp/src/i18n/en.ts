@@ -232,6 +232,8 @@ export const en: Strings = {
   operationsEmptyIcon: '🔍',
   operationsEmptyTitle: 'Nothing found',
   operationsEmptyHint: 'Try another period or category',
+  operationsBlankTitle: 'Nothing here yet',
+  operationsBlankHint: 'All the group\'s operations will show up here',
   resetFilters: 'Reset filters',
   operationsEnd: 'These are all operations for the period',
   loadMore: 'Show more',

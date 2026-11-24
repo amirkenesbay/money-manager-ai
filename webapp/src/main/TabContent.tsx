@@ -27,7 +27,7 @@ export function TabContent({ tab, workspace, navigation, reportsMonth, operation
   const { me, group, groups, actions, notify, onMeChanged } = workspace
   switch (tab) {
     case 'operations':
-      return <OperationsScreen me={me} group={group} initialSearch={operationsSearch} actions={operationActions} onSelectOperation={navigation.selectOperation} />
+      return <OperationsScreen me={me} group={group} initialSearch={operationsSearch} actions={operationActions} onSelectOperation={navigation.selectOperation} onAddOperation={() => navigation.addOperation()} />
     case 'reports':
       return <ReportsScreen me={me} group={group} initialMonth={reportsMonth} onAddOperation={() => navigation.addOperation()} onAsk={navigation.ask} />
     default:

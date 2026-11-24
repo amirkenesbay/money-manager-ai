@@ -224,6 +224,8 @@ export const kk: Strings = {
   operationsEmptyIcon: '🔍',
   operationsEmptyTitle: 'Ештеңе табылмады',
   operationsEmptyHint: 'Басқа кезеңді немесе санатты таңдап көр',
+  operationsBlankTitle: 'Әзірге бос',
+  operationsBlankHint: 'Топтың барлық операциялары осы жерде шығады',
   resetFilters: 'Сүзгілерді тазарту',
   operationsEnd: 'Кезеңдегі барлық операция осы',
   loadMore: 'Тағы көрсету',

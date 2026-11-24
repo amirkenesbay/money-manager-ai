@@ -231,6 +231,8 @@ export const ru = {
   operationsEmptyIcon: '🔍',
   operationsEmptyTitle: 'Ничего не найдено',
   operationsEmptyHint: 'Попробуй выбрать другой период или категорию',
+  operationsBlankTitle: 'Пока пусто',
+  operationsBlankHint: 'Здесь появятся все операции группы',
   resetFilters: 'Сбросить фильтры',
   operationsEnd: 'Это все операции за период',
   loadMore: 'Показать ещё',

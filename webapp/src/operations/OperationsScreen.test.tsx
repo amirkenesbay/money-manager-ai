@@ -24,7 +24,8 @@ const PAGE_SIZE = 20
 const firstPage = Array.from({ length: PAGE_SIZE }, (_, index) => operation({ id: `op-${index}`, categoryName: `Покупка ${index}` }))
 
 const onSelectOperation = vi.fn()
-const renderScreen = () => render(<OperationsScreen me={me()} group={group()} onSelectOperation={onSelectOperation} />)
+const onAddOperation = vi.fn()
+const renderScreen = () => render(<OperationsScreen me={me()} group={group()} onSelectOperation={onSelectOperation} onAddOperation={onAddOperation} />)
 const lastQuery = () => vi.mocked(fetchOperations).mock.lastCall?.[1]
 
 describe('OperationsScreen', () => {
@@ -63,7 +64,7 @@ describe('OperationsScreen', () => {
 
   it('filters a shared group by who recorded the operation', async () => {
     vi.mocked(fetchMembers).mockResolvedValue([{ userId: 7, name: 'Аня', isOwner: true }, { userId: 8, name: 'Даня', isOwner: false }])
-    render(<OperationsScreen me={me()} group={group({ type: 'SHARED', memberCount: 2 })} onSelectOperation={onSelectOperation} />)
+    render(<OperationsScreen me={me()} group={group({ type: 'SHARED', memberCount: 2 })} onSelectOperation={onSelectOperation} onAddOperation={onAddOperation} />)
 
     await userEvent.selectOptions(await screen.findByRole('combobox', { name: strings.memberFilterLabel }), '8')
 
@@ -149,6 +150,17 @@ describe('OperationsScreen', () => {
 
     expect(lastQuery()).toMatchObject({ ...periodRange('last30Days', new Date()), type: null, categoryId: null })
     expect(screen.getByRole('radio', { name: strings.typeFilter(null) })).toBeChecked()
+  })
+
+  it('offers to record the first operation when nothing is filtered and nothing exists', async () => {
+    vi.mocked(fetchOperations).mockResolvedValue(operationsPage([]))
+    renderScreen()
+
+    expect(await screen.findByText(strings.operationsBlankTitle)).toBeInTheDocument()
+    expect(screen.queryByText(strings.operationsEmptyTitle)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: strings.addFirstOperation }))
+
+    expect(onAddOperation).toHaveBeenCalled()
   })
 
   it('groups operations by day with the day total', async () => {

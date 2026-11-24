@@ -30,12 +30,13 @@ const FEED_SKELETON_ROWS = 6
 const ALL_MEMBERS = ''
 const SEARCH_DELAY_MS = 300
 
-export function OperationsScreen({ me, group, initialSearch = null, actions, onSelectOperation }: {
+export function OperationsScreen({ me, group, initialSearch = null, actions, onSelectOperation, onAddOperation }: {
   me: Me
   group: Group
   initialSearch?: string | null
   actions?: OperationActions
   onSelectOperation: (operation: Operation) => void
+  onAddOperation: () => void
 }) {
   const [period, setPeriod] = useState<Period>(DEFAULT_PERIOD)
   const [type, setType] = useState<CategoryType | null>(null)
@@ -59,6 +60,7 @@ export function OperationsScreen({ me, group, initialSearch = null, actions, onS
     setCreatorId(null)
     setSearchText('')
   }
+  const filtered = period !== DEFAULT_PERIOD || type !== null || categoryId !== null || creatorId !== null || search !== ''
   const visibleCategories = categories.state.status === 'ready'
     ? categories.state.data.filter((category) => type === null || category.type === type)
     : []
@@ -98,17 +100,19 @@ export function OperationsScreen({ me, group, initialSearch = null, actions, onS
         )}
         {group.type === 'SHARED' && <MemberFilter groupId={group.id} value={creatorId} onChange={setCreatorId} />}
       </div>
-      <OperationsFeed me={me} group={group} query={query} actions={actions} onResetFilters={resetFilters} onSelectOperation={onSelectOperation} />
+      <OperationsFeed me={me} group={group} query={query} actions={actions} filtered={filtered} onResetFilters={resetFilters} onAddOperation={onAddOperation} onSelectOperation={onSelectOperation} />
     </>
   )
 }
 
-function OperationsFeed({ me, group, query, actions, onResetFilters, onSelectOperation }: {
+function OperationsFeed({ me, group, query, actions, filtered, onResetFilters, onAddOperation, onSelectOperation }: {
   me: Me
   group: Group
   query: OperationsQuery
   actions?: OperationActions
+  filtered: boolean
   onResetFilters: () => void
+  onAddOperation: () => void
   onSelectOperation: (operation: Operation) => void
 }) {
   const feed = useOperationsFeed(group.id, query)
@@ -116,11 +120,17 @@ function OperationsFeed({ me, group, query, actions, onResetFilters, onSelectOpe
   if (feed.state.status === 'loading' && !feed.refreshing) return <SkeletonRows count={FEED_SKELETON_ROWS} label={strings.operationsLoading} />
   if (feed.state.status === 'error') return <LoadError message={feed.state.message} onRetry={feed.reload} />
   if (feed.items.length === 0 && !feed.refreshing) {
-    return (
-      <StateView icon={strings.operationsEmptyIcon} title={strings.operationsEmptyTitle} body={strings.operationsEmptyHint}>
-        <Button variant="secondary" size="small" onClick={onResetFilters}>{strings.resetFilters}</Button>
-      </StateView>
-    )
+    return filtered
+      ? (
+        <StateView icon={strings.operationsEmptyIcon} title={strings.operationsEmptyTitle} body={strings.operationsEmptyHint}>
+          <Button variant="secondary" size="small" onClick={onResetFilters}>{strings.resetFilters}</Button>
+        </StateView>
+      )
+      : (
+        <StateView icon={strings.operationsEmptyIcon} title={strings.operationsBlankTitle} body={strings.operationsBlankHint}>
+          <Button variant="secondary" size="small" onClick={onAddOperation}>{strings.addFirstOperation}</Button>
+        </StateView>
+      )
   }
   return (
     <section className="flex flex-col gap-2.5 [transition:opacity_var(--appear)] aria-busy:pointer-events-none aria-busy:opacity-45" {...tourTarget('operations-feed')} aria-busy={feed.refreshing}>

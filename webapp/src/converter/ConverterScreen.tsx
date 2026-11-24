@@ -17,7 +17,7 @@ import { ScreenHeader } from '../ui/ScreenHeader'
 import { Sheet } from '../ui/Sheet'
 import { saveCurrencies, savedCurrencies } from './converterCurrencies'
 import { Chip } from '../ui/Chip'
-import { FORM_KEYPAD } from '../operation/operationStyles'
+import { BAR_AFTER_ENTRY, FORM_KEYPAD } from '../operation/operationStyles'
 import { AMOUNT, CAPTION, SHEET_TITLE } from '../ui/textStyles'
 import { cn } from '../ui/cn'
 import { ICON_CIRCLE, ROWS, ROW_BUTTON, ROW_MAIN, ROW_TITLE } from '../ui/rowStyles'
@@ -93,7 +93,7 @@ export function ConverterScreen({ group, language, onBack, onRecord }: {
         })}
       </ul>
 
-      <BottomBar>
+      <BottomBar className={BAR_AFTER_ENTRY}>
         <div className={FORM_KEYPAD}>
           <AmountPad onPress={press} />
           <Button disabled={amount === null} onClick={() => amount !== null && onRecord(base, amount)}>
