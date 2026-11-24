@@ -1,6 +1,5 @@
 package ai.moneymanager.domain.model
 
-private const val BOT_USERNAME = "moneyManagerAIbot"
 private const val START_LINK_TEMPLATE = "https://t.me/%s?start=%s"
 
 object StartParameters {
@@ -16,5 +15,7 @@ object StartParameters {
     const val FEEDBACK_DONE_PREFIX = "fbdone_"
 }
 
-fun buildInviteLink(inviteToken: String): String =
-    START_LINK_TEMPLATE.format(BOT_USERNAME, StartParameters.JOIN_PREFIX + inviteToken)
+fun startLink(botUsername: String, parameter: String): String = START_LINK_TEMPLATE.format(botUsername, parameter)
+
+fun buildInviteLink(botUsername: String, inviteToken: String): String =
+    startLink(botUsername, StartParameters.JOIN_PREFIX + inviteToken)

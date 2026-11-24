@@ -10,6 +10,8 @@ import ai.moneymanager.web.security.TelegramInitDataValidator
 import org.springframework.context.annotation.Import
 import org.springframework.test.context.TestPropertySource
 
+const val TEST_BOT_NAME = "testStandBot"
+
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.RUNTIME)
 @Import(
@@ -20,5 +22,5 @@ import org.springframework.test.context.TestPropertySource
     LocalizationService::class,
     ClockConfig::class,
 )
-@TestPropertySource(properties = ["chat-machinist.bot.token=$TEST_BOT_TOKEN"])
+@TestPropertySource(properties = ["chat-machinist.bot.token=$TEST_BOT_TOKEN", "chat-machinist.bot.name=$TEST_BOT_NAME"])
 annotation class ApiWebLayerSetup

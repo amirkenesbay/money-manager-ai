@@ -60,6 +60,7 @@ import ai.moneymanager.service.LocalizationService
 import ai.moneymanager.service.SubscriptionLimitsService
 import kz.rmr.chatmachinist.api.reply.RepliesBuilder
 import kz.rmr.chatmachinist.api.reply.replies
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -70,7 +71,8 @@ class MoneyManagerReplyConfig {
         financeHistoryService: FinanceHistoryService,
         localizationService: LocalizationService,
         groupService: GroupService,
-        subscriptionLimitsService: SubscriptionLimitsService
+        subscriptionLimitsService: SubscriptionLimitsService,
+        @Value("\${chat-machinist.bot.name}") botUsername: String
     ): RepliesBuilder<MoneyManagerState, MoneyManagerContext> {
         return replies {
             chatName = "Money Manager Chat"
@@ -123,7 +125,7 @@ class MoneyManagerReplyConfig {
 
             groupManagementReply(localizationService)
             groupCreateEnterNameReply(localizationService)
-            groupInviteShowReply(localizationService)
+            groupInviteShowReply(localizationService, botUsername)
             groupJoinConfirmReply(localizationService)
             groupListReply(localizationService)
             groupActionsReply(localizationService)

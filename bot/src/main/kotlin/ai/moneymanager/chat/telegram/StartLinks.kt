@@ -6,11 +6,8 @@ import org.bson.types.ObjectId
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
-private const val START_LINK_TEMPLATE = "https://t.me/%s?start=%s"
 private const val START_COMMAND = "/start "
 private const val PARAMETER_SEPARATOR = "_"
-
-fun startLink(botUsername: String, parameter: String): String = START_LINK_TEMPLATE.format(botUsername, parameter)
 
 fun startParameterOf(messageText: String?): String? =
     messageText?.takeIf { it.startsWith(START_COMMAND) }?.removePrefix(START_COMMAND)?.trim()

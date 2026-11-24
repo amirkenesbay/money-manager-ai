@@ -13,6 +13,7 @@ import ai.moneymanager.testing.TEST_USER_ID
 import ai.moneymanager.testing.testGroup
 import ai.moneymanager.testing.testUser
 import ai.moneymanager.web.ApiWebLayerSetup
+import ai.moneymanager.web.TEST_BOT_NAME
 import ai.moneymanager.web.access.GroupAccessGuard
 import ai.moneymanager.web.json
 import ai.moneymanager.web.mockInvoked
@@ -244,7 +245,7 @@ class GroupControllerTest {
         mockMvc.perform(get("/api/v1/groups/${familyGroup.id}/invite").withTelegramAuth())
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.inviteToken").value(familyGroup.inviteToken))
-            .andExpect(jsonPath("$.url").value(buildInviteLink(familyGroup.inviteToken)))
+            .andExpect(jsonPath("$.url").value(buildInviteLink(TEST_BOT_NAME, familyGroup.inviteToken)))
         mockMvc.perform(get("/api/v1/groups/${personalGroup.id}/invite").withTelegramAuth())
             .andExpect(status().isBadRequest)
     }

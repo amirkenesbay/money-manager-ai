@@ -19,6 +19,7 @@ import ai.moneymanager.web.error.badRequest
 import ai.moneymanager.web.input.requireName
 import ai.moneymanager.web.input.requireNotNegativeBalance
 import org.bson.types.ObjectId
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -45,6 +46,7 @@ class GroupController(
     private val groupService: GroupService,
     private val groupAccessGuard: GroupAccessGuard,
     private val userInfoService: UserInfoService,
+    @param:Value("\${chat-machinist.bot.name}") private val botUsername: String,
 ) {
     @GetMapping
     fun groups(user: UserInfo): List<GroupResponse> {
@@ -153,7 +155,7 @@ class GroupController(
     fun invite(user: UserInfo, @PathVariable groupId: ObjectId): InviteResponse {
         val group = groupAccessGuard.requireMember(user, groupId)
         if (group.type == GroupType.PERSONAL) throw badRequest(PERSONAL_GROUP_INVITE_KEY)
-        return InviteResponse(group.inviteToken, buildInviteLink(group.inviteToken))
+        return InviteResponse(group.inviteToken, buildInviteLink(botUsername, group.inviteToken))
     }
 
     @PutMapping("/{groupId}/initial-balance")

@@ -1,5 +1,6 @@
 package ai.moneymanager.chat.telegram
 
+import ai.moneymanager.domain.model.startLink
 import ai.moneymanager.metrics.MessageType
 import ai.moneymanager.metrics.MessageMetrics
 import ai.moneymanager.chat.reply.common.resolveCurrency

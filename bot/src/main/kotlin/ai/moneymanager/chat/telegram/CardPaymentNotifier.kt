@@ -1,5 +1,6 @@
 package ai.moneymanager.chat.telegram
 
+import ai.moneymanager.domain.model.startLink
 import ai.moneymanager.chat.telegram.widget.NoticeCardRenderer
 import ai.moneymanager.chat.telegram.widget.WidgetSender
 import ai.moneymanager.domain.event.CardPaymentRecorded

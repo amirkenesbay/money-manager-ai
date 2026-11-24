@@ -1,5 +1,6 @@
 package ai.moneymanager.chat.telegram
 
+import ai.moneymanager.domain.model.startLink
 import ai.moneymanager.chat.reply.common.escapeHtml
 import ai.moneymanager.chat.telegram.widget.CardSpec
 import ai.moneymanager.chat.telegram.widget.MessageCards

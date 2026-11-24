@@ -1,5 +1,6 @@
 package ai.moneymanager.chat.telegram
 
+import ai.moneymanager.domain.model.startLink
 import ai.moneymanager.domain.event.FeedbackReceived
 import ai.moneymanager.domain.model.feedback.FeedbackDelivery
 import ai.moneymanager.domain.model.feedback.FeedbackSource

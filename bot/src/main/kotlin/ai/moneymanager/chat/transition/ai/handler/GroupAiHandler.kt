@@ -12,6 +12,7 @@ import ai.moneymanager.domain.model.nlp.BotCommand
 import ai.moneymanager.service.GroupService
 import ai.moneymanager.service.LocalizationService
 import ai.moneymanager.service.UserInfoService
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 
 private const val OWNER_MARKER = " 👑"
@@ -22,7 +23,8 @@ private const val LIST_LINE_SEPARATOR = "\n"
 class GroupAiHandler(
     private val groupService: GroupService,
     private val userInfoService: UserInfoService,
-    private val localizationService: LocalizationService
+    private val localizationService: LocalizationService,
+    @param:Value("\${chat-machinist.bot.name}") private val botUsername: String
 ) : AiDomainHandler {
     override fun canHandle(command: BotCommand): Boolean = when (command) {
         is BotCommand.CreateGroup,
@@ -138,7 +140,7 @@ class GroupAiHandler(
                 refreshUserInfo(userId, context)
                 val inviteAnchor = link(
                     localizationService.t("ai.group.invite_link_label", lang),
-                    buildInviteLink(result.group.inviteToken)
+                    buildInviteLink(botUsername, result.group.inviteToken)
                 )
                 localizationService.t("ai.group.created", lang, escapeHtml(result.group.name), inviteAnchor)
             }

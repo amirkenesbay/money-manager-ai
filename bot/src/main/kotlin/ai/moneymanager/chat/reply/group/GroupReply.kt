@@ -112,7 +112,8 @@ fun RepliesBuilder<MoneyManagerState, MoneyManagerContext>.groupCreateEnterNameR
 }
 
 fun RepliesBuilder<MoneyManagerState, MoneyManagerContext>.groupInviteShowReply(
-    localizationService: LocalizationService
+    localizationService: LocalizationService,
+    botUsername: String
 ) {
     reply {
         state = MoneyManagerState.GROUP_INVITE_SHOW
@@ -135,7 +136,7 @@ fun RepliesBuilder<MoneyManagerState, MoneyManagerContext>.groupInviteShowReply(
                     |$title
                     |
                     |$description
-                    |${buildInviteLink(group.inviteToken)}$activeNotice
+                    |${buildInviteLink(botUsername, group.inviteToken)}$activeNotice
                 """.trimMargin()
             } else {
                 text = localizationService.t("group.error.not_found", lang)
