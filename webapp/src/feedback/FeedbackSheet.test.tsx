@@ -89,14 +89,14 @@ describe('FeedbackSheet', () => {
     expect(await screen.findByText(strings.feedbackProblems.unsupported)).toBeInTheDocument()
   })
 
-  it('keeps the draft and shows the server message when sending fails', async () => {
-    vi.mocked(sendFeedback).mockRejectedValue(new Error('offline'))
+  it('thanks the user right away while the upload is still running', async () => {
+    vi.mocked(sendFeedback).mockReturnValue(new Promise(() => undefined))
     renderSheet()
 
     await userEvent.type(screen.getByRole('textbox', { name: strings.feedbackTextLabel }), TEXT)
     await send()
 
-    expect(await screen.findByText(strings.feedbackFailed)).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: strings.feedbackTextLabel })).toHaveValue(TEXT)
+    expect(await screen.findByText(strings.feedbackThanks)).toBeInTheDocument()
+    expect(sendFeedback).toHaveBeenCalledWith('IDEA', TEXT, [])
   })
 })

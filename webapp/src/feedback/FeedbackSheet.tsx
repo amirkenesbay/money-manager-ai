@@ -9,9 +9,8 @@ import { LIQUID_SPRING } from '../ui/liquid'
 import { Segmented } from '../ui/Segmented'
 import { Sheet } from '../ui/Sheet'
 import { CAPTION, ERROR_TEXT, SHEET_TITLE } from '../ui/textStyles'
-import { useSubmit } from '../ui/useSubmit'
-import { sendFeedback } from './feedbackApi'
 import { FEEDBACK_TYPES, type FeedbackType, MAX_FEEDBACK_TEXT, MAX_PHOTOS, canAttach, formatDuration, isEmptyFeedback } from './feedbackRules'
+import { useBackgroundFeedback } from './useBackgroundFeedback'
 import { type Attachment, useFeedbackFiles } from './useFeedbackFiles'
 
 const ACCEPTED_FILES = 'image/jpeg,image/png,image/webp,video/mp4,video/quicktime'
@@ -52,18 +51,18 @@ export function FeedbackSheet({ onClose }: { onClose: () => void }) {
   const [empty, setEmpty] = useState(false)
   const [sent, setSent] = useState(false)
   const files = useFeedbackFiles()
-  const submit = useSubmit()
+  const sendInBackground = useBackgroundFeedback()
   const kinds = files.attachments.map((attachment) => attachment.kind)
   const hint = kinds.length === 0 ? strings.feedbackFilesEmpty : kinds.includes('video') ? strings.feedbackVideoLimit : strings.feedbackFilesLeft(MAX_PHOTOS - kinds.length, MAX_PHOTOS)
-  const problem = empty ? strings.feedbackEmpty : files.problem ? strings.feedbackProblems[files.problem] : submit.error?.message
+  const problem = empty ? strings.feedbackEmpty : files.problem ? strings.feedbackProblems[files.problem] : null
 
-  const send = async () => {
+  const send = () => {
     if (isEmptyFeedback(text, files.attachments.length)) {
       setEmpty(true)
       return
     }
-    const result = await submit.run(() => sendFeedback(type, text, files.attachments.map((attachment) => attachment.file)), strings.feedbackFailed)
-    if (result.ok) setSent(true)
+    sendInBackground({ type, text, files: files.attachments.map((attachment) => attachment.file) })
+    setSent(true)
   }
 
   return (
@@ -104,7 +103,7 @@ export function FeedbackSheet({ onClose }: { onClose: () => void }) {
             <span className={CAPTION}>{hint}</span>
           </div>
           {problem && <p className={ERROR_TEXT} role="alert">{problem}</p>}
-          <Button disabled={submit.pending} onClick={() => void send()}>{submit.pending ? strings.feedbackSending : strings.feedbackSend}</Button>
+          <Button onClick={send}>{strings.feedbackSend}</Button>
         </>
       )}
     </Sheet>

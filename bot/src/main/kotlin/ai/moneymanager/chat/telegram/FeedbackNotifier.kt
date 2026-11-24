@@ -13,6 +13,7 @@ import org.bson.types.ObjectId
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.event.EventListener
+import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Service
 import org.telegram.telegrambots.bots.DefaultAbsSender
 import org.telegram.telegrambots.bots.DefaultBotOptions
@@ -56,6 +57,7 @@ class FeedbackNotifier(
 ) : DefaultAbsSender(DefaultBotOptions(), botToken) {
     private val log = LoggerFactory.getLogger(this::class.java)
 
+    @Async
     @EventListener
     fun onFeedbackReceived(event: FeedbackReceived) {
         val feedback = event.feedback

@@ -22,10 +22,12 @@ import org.mockito.Mockito.mockingDetails
 import org.mockito.Mockito.spy
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
+import org.springframework.scheduling.annotation.Async
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText
 import org.telegram.telegrambots.meta.api.objects.Message
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup
+import kotlin.concurrent.thread
 
 private const val BOT_TOKEN = "123456:TEST"
 private const val BOT_NAME = "testBot"
@@ -60,6 +62,21 @@ class FeedbackNotifierTest {
             startLink(BOT_NAME, feedbackReplyParameter(feedbackId)),
             startLink(BOT_NAME, feedbackDoneParameter(feedbackId)),
         )
+        verify(feedbackService).recordDelivery(
+            feedbackId,
+            FeedbackDelivery(emptyList(), mapOf(FIRST_ADMIN.toString() to FIRST_ADMIN_MESSAGE_ID, SECOND_ADMIN.toString() to FIRST_ADMIN_MESSAGE_ID)),
+        )
+    }
+
+    @Test
+    fun `delivers to admins from a separate thread and is marked asynchronous`() {
+        val notifier = notifier()
+        val listener = FeedbackNotifier::class.java.getMethod("onFeedbackReceived", FeedbackReceived::class.java)
+        assertThat(listener.isAnnotationPresent(Async::class.java)).isTrue()
+
+        thread { notifier.onFeedbackReceived(FeedbackReceived(feedback, emptyList())) }.join()
+
+        assertThat(executed(notifier, SendMessage::class.java)).hasSize(2)
         verify(feedbackService).recordDelivery(
             feedbackId,
             FeedbackDelivery(emptyList(), mapOf(FIRST_ADMIN.toString() to FIRST_ADMIN_MESSAGE_ID, SECOND_ADMIN.toString() to FIRST_ADMIN_MESSAGE_ID)),
