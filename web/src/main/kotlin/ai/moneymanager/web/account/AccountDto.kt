@@ -6,6 +6,7 @@ import ai.moneymanager.domain.model.account.AccountKind
 import ai.moneymanager.domain.model.account.AccountSpending
 import ai.moneymanager.domain.model.account.AccountsOverview
 import ai.moneymanager.repository.entity.AccountTransferEntity
+import com.fasterxml.jackson.annotation.JsonAlias
 import org.bson.types.ObjectId
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -37,7 +38,7 @@ data class TransferRequest(
 )
 
 data class AccountLimitRequest(
-    val limit: BigDecimal?,
+    @param:JsonAlias("monthlyLimit") val limit: BigDecimal?,
 )
 
 data class AccountResponse(

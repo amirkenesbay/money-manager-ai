@@ -194,6 +194,31 @@ class AccountControllerTest {
     }
 
     @Test
+    fun `refuses an absurd or negative monthly limit sent under the response field name`() {
+        listOf("-5", "1e30").forEach { limit ->
+            mockMvc.perform(put("/api/v1/groups/$groupId/accounts/${ObjectId()}/limit").withTelegramAuth().json("""{"monthlyLimit":$limit}"""))
+                .andExpect(status().isBadRequest)
+        }
+
+        verifyNoInteractions(accountLimitService)
+    }
+
+    @Test
+    fun `refuses an account balance or credit limit beyond the maximum`() {
+        listOf(
+            """"kind":"CARD","initialBalance":1e30""",
+            """"kind":"CARD","initialBalance":-1e30""",
+            """"kind":"CREDIT","creditLimit":1e30""",
+        ).forEach { amounts ->
+            val body = """{"name":"Kaspi Gold","bank":"Kaspi","color":"RED",$amounts}"""
+            mockMvc.perform(post("/api/v1/groups/$groupId/accounts").withTelegramAuth().json(body)).andExpect(status().isBadRequest)
+            mockMvc.perform(put("/api/v1/groups/$groupId/accounts/${ObjectId()}").withTelegramAuth().json(body)).andExpect(status().isBadRequest)
+        }
+
+        verifyNoInteractions(accountService)
+    }
+
+    @Test
     fun `refuses to set the limit of an unknown account`() {
         mockMvc.perform(put("/api/v1/groups/$groupId/accounts/${ObjectId()}/limit").withTelegramAuth().json("""{"limit":1000}"""))
             .andExpect(status().isNotFound)

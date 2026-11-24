@@ -38,6 +38,7 @@ const val MAX_ACCOUNT_NAME_LENGTH = 30
 val MAX_ACCOUNT_LIMIT: BigDecimal = BigDecimal("1000000000000")
 
 private const val INVALID_ACCOUNT_OWNER_KEY = "${API_ERROR_KEY_PREFIX}invalid_account_owner"
+private const val INVALID_ACCOUNT_BALANCE_KEY = "${API_ERROR_KEY_PREFIX}invalid_account_balance"
 private const val INVALID_CREDIT_LIMIT_KEY = "${API_ERROR_KEY_PREFIX}invalid_credit_limit"
 private const val INVALID_ACCOUNT_LIMIT_KEY = "${API_ERROR_KEY_PREFIX}invalid_account_limit"
 private const val INVALID_TRANSFER_KEY = "${API_ERROR_KEY_PREFIX}invalid_transfer"
@@ -142,8 +143,9 @@ class AccountController(
         val name = requireName(request.name, MAX_ACCOUNT_NAME_LENGTH)
         val bank = requireName(request.bank, MAX_ACCOUNT_NAME_LENGTH)
         if (request.ownerId != null && request.ownerId !in group.memberIds) throw badRequest(INVALID_ACCOUNT_OWNER_KEY)
+        if (request.initialBalance.abs() > MAX_ACCOUNT_LIMIT) throw badRequest(INVALID_ACCOUNT_BALANCE_KEY)
         val limit = request.creditLimit?.takeIf { request.kind == AccountKind.CREDIT }
-        if (limit != null && limit.signum() <= 0) throw badRequest(INVALID_CREDIT_LIMIT_KEY)
+        if (limit != null && (limit.signum() <= 0 || limit > MAX_ACCOUNT_LIMIT)) throw badRequest(INVALID_CREDIT_LIMIT_KEY)
         return AccountDraft(name, bank, request.kind, request.color, request.ownerId, request.initialBalance, limit)
     }
 
