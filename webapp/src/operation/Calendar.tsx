@@ -13,7 +13,7 @@ const LOCALES: Record<string, Partial<DayPickerLocale>> = { ru, kk, en: enUS }
 
 const CLASS_NAMES = {
   root: 'relative',
-  months: '',
+  months: 'relative -mx-2 overflow-x-clip px-2',
   month: 'flex flex-col gap-3',
   nav: '',
   button_previous: cn(MONTH_ARROW, 'absolute top-0 left-0'),

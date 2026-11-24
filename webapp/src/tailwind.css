@@ -347,3 +347,22 @@
   0% { transform: scale(0.3); opacity: 0; }
   60% { transform: scale(1.12, 0.9); opacity: 1; }
 }
+
+:root {
+  --calendar-shift-duration: 0.32s;
+  --calendar-shift-easing: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+@keyframes calendar-in-from-left { from { transform: translateX(-100%); opacity: 0; } }
+@keyframes calendar-in-from-right { from { transform: translateX(100%); opacity: 0; } }
+@keyframes calendar-out-to-left { to { transform: translateX(-100%); opacity: 0; } }
+@keyframes calendar-out-to-right { to { transform: translateX(100%); opacity: 0; } }
+@keyframes calendar-fade-in { from { opacity: 0; } }
+@keyframes calendar-fade-out { to { opacity: 0; } }
+
+.rdp-weeks_before_enter { animation: calendar-in-from-left var(--calendar-shift-duration) var(--calendar-shift-easing) forwards; }
+.rdp-weeks_before_exit { animation: calendar-out-to-left var(--calendar-shift-duration) var(--calendar-shift-easing) forwards; }
+.rdp-weeks_after_enter { animation: calendar-in-from-right var(--calendar-shift-duration) var(--calendar-shift-easing) forwards; }
+.rdp-weeks_after_exit { animation: calendar-out-to-right var(--calendar-shift-duration) var(--calendar-shift-easing) forwards; }
+.rdp-caption_before_enter, .rdp-caption_after_enter { animation: calendar-fade-in var(--calendar-shift-duration) var(--calendar-shift-easing) forwards; }
+.rdp-caption_before_exit, .rdp-caption_after_exit { animation: calendar-fade-out var(--calendar-shift-duration) var(--calendar-shift-easing) forwards; }
