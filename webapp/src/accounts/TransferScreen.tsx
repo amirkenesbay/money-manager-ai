@@ -3,7 +3,7 @@ import type { AccountsOverview, Group } from '../api/types'
 import { formatNumber } from '../format'
 import { AmountPad } from '../operation/AmountPad'
 import { dateChipLabel, quickDateOptions } from '../operation/dateChip'
-import { BAR_AFTER_ENTRY, FORM_KEYPAD } from '../operation/operationStyles'
+import { FORM_KEYPAD } from '../operation/operationStyles'
 import { strings } from '../strings'
 import { selectionTick } from '../telegram/haptics'
 import { BottomBar } from '../ui/BottomBar'
@@ -26,7 +26,7 @@ import { type TransferStart, useTransferForm } from './useTransferForm'
 
 const SKELETON_ROWS = 2
 const QUICK_UNITS = [20, 100, 200]
-const KEYPAD_RESERVE = '[--entry-reserve:34rem]'
+const KEYPAD_RESERVE = '[--entry-reserve:38rem]'
 
 export function TransferScreen({ group, userId, language, initialFromId, initialToId = null, initialAmount, onBack, onExit, onDone }: {
   group: Group
@@ -91,7 +91,7 @@ function TransferFields({ group, owners, language, overview, start, onBack, onEx
         <Chip className="ml-auto" aria-label={strings.accountTransferExit} onClick={onExit}><CloseIcon /></Chip>
       </div>
       {form.error && <p className={ERROR_TEXT} role="alert">{form.error}</p>}
-      <BottomBar className={cn(BAR_AFTER_ENTRY, KEYPAD_RESERVE)}>
+      <BottomBar className={KEYPAD_RESERVE}>
         <div className={FORM_KEYPAD}>
           <AmountPad onPress={form.entry.press} />
           <Button disabled={!form.from || !form.to || form.amount === null || form.saving} onClick={form.save}>
