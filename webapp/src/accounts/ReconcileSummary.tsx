@@ -48,11 +48,22 @@ export function ReconcileSummary({ group, place, accounts, actual, language, mon
   const missing = accounts.reduce((sum, account) => sum + Math.abs(differenceOf(account)), 0)
   const net = accounts.reduce((sum, account) => sum + differenceOf(account), 0)
 
-  const toUntracked = async (account: Account) => {
+  const toUntracked = async (account: Account): Promise<AccountsOverview | null> => {
     const result = await submit.run(() => reconcileAccount(group.id, account.id, String(actual[account.id])), strings.saveFailed)
-    if (!result.ok) return
+    if (!result.ok) return null
     setOverview(result.value)
     setSettled((current) => [...current, account.id])
+    return result.value
+  }
+
+  const finish = async () => {
+    let latest = overview
+    for (const account of open) {
+      const next = await toUntracked(account)
+      if (!next) return
+      latest = next
+    }
+    onFinished(latest)
   }
 
   return (
@@ -72,7 +83,7 @@ export function ReconcileSummary({ group, place, accounts, actual, language, mon
               <span className={cn(AMOUNT, 'text-[2.25rem] font-bold tracking-[-0.02em]', net < 0 ? 'text-negative' : 'text-accent')}>{money(missing)}</span>
             </>
           )}
-        <small className={CAPTION}>{open.length === 0 && settled.length === 0 ? strings.accountAllMatch : strings.accountFixedCount(open.length + settled.length)}</small>
+        {(open.length === 0 || settled.length > 0) && <small className={CAPTION}>{settled.length === 0 ? strings.accountAllMatch : strings.accountFixedCount(settled.length)}</small>}
       </motion.section>
       <div className={ROWS}>
         {accounts.map((account, index) => (
@@ -84,7 +95,7 @@ export function ReconcileSummary({ group, place, accounts, actual, language, mon
       </div>
       {submit.error && <p className={ERROR_TEXT} role="alert">{submit.error.message}</p>}
       <span className={SPACER} />
-      <Button onClick={() => onFinished(overview)}>{strings.accountDone}</Button>
+      <Button disabled={submit.pending} onClick={() => void finish()}>{strings.accountDone}</Button>
     </div>
   )
 }

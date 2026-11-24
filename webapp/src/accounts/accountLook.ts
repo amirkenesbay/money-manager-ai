@@ -82,10 +82,7 @@ export const bankIds = (bank: Bank): string[] => bank.accounts.map((account) => 
 
 export const primaryAccountOf = (bank: Bank): Account => bank.accounts.find((account) => account.kind === 'CARD') ?? bank.accounts[0]
 
-export function bankCaption(bank: Bank): string {
-  if (bank.accounts.length > 1) return strings.accountsCount(bank.accounts.length)
-  return isCashBank(bank.name) ? strings.accountCashNote : strings.accountKind(bank.accounts[0].kind)
-}
+export const bankCaption = (bank: Bank): string => strings.accountsCount(bank.accounts.length)
 
 export function accountNote(account: Account, currency: Currency, language: string): string {
   const available = creditAvailable(account)

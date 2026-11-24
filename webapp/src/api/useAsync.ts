@@ -20,6 +20,10 @@ const cache = new Map<string, unknown>()
 
 export const clearAsyncCache = (): void => cache.clear()
 
+export const rememberAsync = (cacheKey: string, data: unknown): void => {
+  cache.set(cacheKey, data)
+}
+
 const isRefreshOf = (previous: Request, next: Request): boolean =>
   previous.load === next.load && previous.attempt === next.attempt && previous.epoch !== next.epoch
 

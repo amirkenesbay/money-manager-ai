@@ -835,6 +835,7 @@ export const ru = {
   accountTransferBetween: 'Перевести между счетами',
   accountFrom: 'Откуда',
   accountTo: 'Куда',
+  accountPick: 'Выбери счёт',
   accountWillBe: (amount: string) => `станет ${amount}`,
   accountRepayDebt: 'Погасить долг',
   accountTransferButton: 'Перевести',

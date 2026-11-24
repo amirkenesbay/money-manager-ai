@@ -9,7 +9,7 @@ import { AccountsList } from './AccountsList'
 import { BankScreen } from './BankScreen'
 import { type ReconcileRecord, ReconcileScreen } from './ReconcileScreen'
 import { useOwners } from './owners'
-import { useAccounts } from './useAccounts'
+import { rememberAccounts, useAccounts } from './useAccounts'
 
 export interface AccountsNavigation {
   onBack: () => void
@@ -44,8 +44,13 @@ export function AccountsScreen({ group, userId, language, initialBank, startCrea
   const banks = current ? banksOf(current.accounts) : []
   const bank = banks.find((candidate) => candidate.name === openBankName) ?? null
 
+  const showOverview = (next: AccountsOverview | null) => {
+    setOverview(next)
+    if (next) rememberAccounts(group.id, next)
+  }
+
   const changed = (change: AccountChange) => {
-    setOverview(change.overview)
+    showOverview(change.overview)
     if (!change.overview) {
       accounts.reload()
       setAccountId(null)
@@ -59,7 +64,7 @@ export function AccountsScreen({ group, userId, language, initialBank, startCrea
   const finishReconcile = (next: AccountsOverview | null) => {
     setReconciling(null)
     if (!next) return
-    setOverview(next)
+    showOverview(next)
     navigation.onChanged(strings.accountReconciled)
   }
 
@@ -95,7 +100,7 @@ export function AccountsScreen({ group, userId, language, initialBank, startCrea
           onOpenBank={setBankName}
           onTransfer={() => navigation.onTransfer(null)}
           onReconcileAll={(list) => setReconciling({ place: null, accounts: list })}
-          onReordered={(next, toast) => { setOverview(next); navigation.onChanged(toast) }}
+          onReordered={(next, toast) => { showOverview(next); navigation.onChanged(toast) }}
           onChanged={changed}
         />
       )}

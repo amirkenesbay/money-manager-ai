@@ -27,12 +27,13 @@ interface Slot {
 function RouteCard({ slot, sending, money, onClick }: { slot: Slot; sending: boolean; money: (value: number | string) => string; onClick: () => void }) {
   const { account, role, after } = slot
   const outgoing = role === 'from'
+  const roleLabel = outgoing ? strings.accountFrom : strings.accountTo
   return (
     <motion.button type="button" layout transition={LIQUID_SPRING} className={CARD} animate={sending ? (outgoing ? SQUEEZE : SWELL) : undefined} onClick={onClick}>
       {account && <AccountIcon shape={shapeOf(account)} tint={tintOf(account.color)} bank={account.bank} size="lg" />}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[1rem] font-semibold">{account?.name ?? (outgoing ? strings.accountFrom : strings.accountTo)}</span>
-        <span className="text-sm text-muted">{outgoing ? strings.accountFrom : strings.accountTo}</span>
+        <span className="truncate text-[1rem] font-semibold">{account?.name ?? roleLabel}</span>
+        <span className="text-sm text-muted">{account ? roleLabel : strings.accountPick}</span>
       </span>
       {account && (
         <span className={cn(AMOUNT, 'flex flex-col text-right')}>

@@ -828,6 +828,7 @@ export const kk: Strings = {
   accountTransferBetween: 'Шоттар арасында аудару',
   accountFrom: 'Қайдан',
   accountTo: 'Қайда',
+  accountPick: 'Шотты таңда',
   accountWillBe: (amount: string) => `болады ${amount}`,
   accountRepayDebt: 'Қарызды жабу',
   accountTransferButton: 'Аудару',

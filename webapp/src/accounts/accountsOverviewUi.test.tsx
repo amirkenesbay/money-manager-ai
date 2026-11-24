@@ -6,7 +6,7 @@ import { formatMoney } from '../format'
 import { strings } from '../strings'
 import { account } from '../test/fixtures'
 import { asRendered } from '../test/text'
-import { banksOf } from './accountLook'
+import { bankCaption, banksOf } from './accountLook'
 import { AccountsHero } from './AccountsHero'
 import { BankCard } from './BankCard'
 
@@ -39,8 +39,22 @@ describe('AccountsHero', () => {
   it('shows what sits outside the accounts', () => {
     renderHero(overview([gold, deposit], '78750'))
 
-    expect(screen.getByText(strings.accountsUnassigned)).toBeInTheDocument()
+    expect(screen.getAllByText(strings.accountsUnassigned)).toHaveLength(2)
     expect(screen.getByText(strings.accountsDeposits)).toBeInTheDocument()
+  })
+
+  it('adds a legend entry and a tube segment for what sits outside the accounts', () => {
+    const { container } = renderHero(overview([gold], '450000'))
+
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Kaspi', strings.accountsUnassigned])
+    expect(container.querySelectorAll('section i[style*="width"]')).toHaveLength(2)
+  })
+
+  it('draws no outside segment when the unassigned amount is negative', () => {
+    const { container } = renderHero(overview([gold], '-5000'))
+
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Kaspi'])
+    expect(container.querySelectorAll('section i[style*="width"]')).toHaveLength(1)
   })
 
   it('names every bank in the legend', () => {
@@ -48,6 +62,14 @@ describe('AccountsHero', () => {
 
     expect(screen.getByText('Kaspi')).toBeInTheDocument()
     expect(screen.getByText('Halyk')).toBeInTheDocument()
+  })
+})
+
+describe('bankCaption', () => {
+  it.each([[1, '1 счёт'], [2, '2 счёта'], [5, '5 счетов']])('counts %i accounts in Russian', (count, expected) => {
+    const accounts = Array.from({ length: count }, (_, index) => account({ id: `acc-${index}` }))
+
+    expect(bankCaption(banksOf(accounts)[0])).toBe(expected)
   })
 })
 

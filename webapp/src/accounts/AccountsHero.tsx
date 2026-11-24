@@ -8,6 +8,8 @@ import { SplitBar } from './SplitBar'
 
 const TUBE = 'h-4 rounded-lg bg-line shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)]'
 const WAVE = 'absolute inset-0 animate-[acc-wave_3.2s_ease-in-out_infinite] bg-[linear-gradient(100deg,transparent_30%,rgba(255,255,255,0.4)_50%,transparent_70%)] motion-reduce:animate-none'
+const OUTSIDE_COLOR = 'var(--muted)'
+const OUTSIDE_OPACITY = 0.45
 const FACT = 'glass flex flex-col gap-0.5 rounded-[20px] px-3.5 py-2.5 text-left'
 const FACT_VALUE = cn(AMOUNT, 'text-[1.0625rem] font-bold')
 
@@ -21,7 +23,11 @@ export function AccountsHero({ overview, banks, shared, currency, language, mone
 }) {
   const totals = totalsOf(overview.accounts)
   const unassigned = Number(overview.unassigned)
-  const segments = positiveShares(banks, (bank) => bank.balance).map(({ item, share }) => ({ key: item.name, share, color: tintOf(item.color) }))
+  const parts = [
+    ...banks.map((bank) => ({ key: bank.name, value: bank.balance, color: tintOf(bank.color), opacity: undefined })),
+    { key: strings.accountsUnassigned, value: unassigned, color: OUTSIDE_COLOR, opacity: OUTSIDE_OPACITY },
+  ]
+  const segments = positiveShares(parts, (part) => part.value).map(({ item, share }) => ({ key: item.key, share, color: item.color, opacity: item.opacity }))
   const facts = [
     { label: strings.accountsAvailable, value: totals.available, negative: false, shown: true },
     { label: strings.accountsDeposits, value: totals.deposits, negative: false, shown: totals.deposits > 0 },
@@ -36,7 +42,7 @@ export function AccountsHero({ overview, banks, shared, currency, language, mone
         <SplitBar segments={segments} className={TUBE}><span className={WAVE} /></SplitBar>
         <ul className="m-0 flex list-none flex-wrap gap-x-3.5 gap-y-1 p-0 text-sm text-muted">
           {segments.map((segment) => (
-            <li key={segment.key} className="flex items-center gap-1.5"><i className="size-[9px] rounded-full" style={{ background: segment.color }} />{segment.key}</li>
+            <li key={segment.key} className="flex items-center gap-1.5"><i className="size-[9px] rounded-full" style={{ background: segment.color, opacity: segment.opacity }} />{segment.key}</li>
           ))}
         </ul>
       </section>
