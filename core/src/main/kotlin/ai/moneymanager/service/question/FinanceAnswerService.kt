@@ -229,7 +229,7 @@ class FinanceAnswerService(
             .entries.sortedByDescending { it.value }
             .map { (memberId, total) -> AnswerRow(MEMBER_ICON, scope.members[memberId] ?: memberId.toString(), text.money(total), "${text.percent(total, slice.total)}%") }
         return AnswerCard(
-            title = text.t("members.title", text.period(slice.range)),
+            title = membersTitle(selection, scope, text.period(slice.range)),
             headline = text.money(slice.total),
             lines = emptyList(),
             rows = rows,
@@ -388,6 +388,12 @@ class FinanceAnswerService(
             val category = byId[categoryId] ?: Category(categoryId, first.categoryName, first.categoryIcon, first.type, checkNotNull(scope.group.id))
             category to group.fold(BigDecimal.ZERO) { sum, operation -> sum + operation.amount }
         }.sortedByDescending { it.second }
+    }
+
+    private fun membersTitle(selection: Selection, scope: Scope, period: String): String {
+        val title = scope.text.t("members.title", period)
+        val filtered = selection.categories.isNotEmpty() || selection.place != null || selection.tag != null
+        return if (filtered) subject(selection, scope) + DESCRIPTION_SEPARATOR + title else title
     }
 
     private fun subject(selection: Selection, scope: Scope): String {

@@ -57,15 +57,15 @@ class AskSuggestionServiceTest {
 
         val sum = suggestions.topics.first { it.topic == AskTopic.SUM }
         assertThat(sum.title).isEqualTo("Сколько")
-        assertThat(sum.questions).containsExactly("Сколько на такси в этом месяце?", "Сколько на кафе в этом месяце?", "Сколько я потратил в прошлом месяце?")
-        assertThat(suggestions.questions.first()).isEqualTo("Сколько на такси в этом месяце?")
+        assertThat(sum.questions).containsExactly("«такси»: сколько в этом месяце?", "«кафе»: сколько в этом месяце?", "Сколько я потратил в прошлом месяце?")
+        assertThat(suggestions.questions.first()).isEqualTo("«такси»: сколько в этом месяце?")
     }
 
     @Test
     fun `asks about a budget close to its limit and who spent what in a shared group`() {
         val suggestions = service.suggestions(group, RUSSIAN, TODAY)
 
-        assertThat(suggestions.topics.first { it.topic == AskTopic.BUDGETS }.questions.first()).isEqualTo("Уложусь в бюджет на такси?")
+        assertThat(suggestions.topics.first { it.topic == AskTopic.BUDGETS }.questions.first()).isEqualTo("Бюджет «такси»: уложусь?")
         assertThat(suggestions.topics.first { it.topic == AskTopic.WHERE }.questions).contains("Кто сколько потратил?")
     }
 

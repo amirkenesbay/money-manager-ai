@@ -108,6 +108,13 @@ class FinanceAnswerServiceTest {
     }
 
     @Test
+    fun `names the category when splitting by who recorded it`() {
+        val card = ask(FinanceQuestion(FinanceIntent.MEMBERS, categories = listOf("кафе"), period = PeriodSpec.Month(YearMonth.of(2026, 11))))
+
+        assertThat(card.title).isEqualTo("☕ Кафе · Кто сколько потратил · Ноябрь")
+    }
+
+    @Test
     fun `tells what can be spent per day this month`() {
         val card = ask(FinanceQuestion(FinanceIntent.BALANCE))
 
