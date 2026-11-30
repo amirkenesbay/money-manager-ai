@@ -1,6 +1,7 @@
 package ai.moneymanager.domain.text
 
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import java.math.BigDecimal
@@ -27,5 +28,10 @@ class PaymentAmountsTest {
     @CsvSource(value = ["''", "₸", "0,00", "abc"])
     fun `refuses text without a positive amount`(text: String) {
         assertThat(parsePaymentAmount(text)).isNull()
+    }
+
+    @Test
+    fun `refuses an amount text too long to be a real payment`() {
+        assertThat(parsePaymentAmount("9".repeat(1_000_000))).isNull()
     }
 }

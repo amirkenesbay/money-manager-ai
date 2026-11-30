@@ -170,6 +170,14 @@ class OperationControllerTest {
     }
 
     @Test
+    fun `rejects an amount beyond one trillion`() {
+        mockMvc.perform(post("/api/v1/groups/$groupId/operations").withTelegramAuth().json(body(amount = "1e20")))
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.message").value("Слишком большая сумма: не больше триллиона."))
+        verifyNoInteractions(financeOperationService)
+    }
+
+    @Test
     fun `rejects a zero amount in a foreign currency`() {
         mockMvc.perform(post("/api/v1/groups/$groupId/operations").withTelegramAuth().json(body(extra = originalJson("0", Currency.EUR))))
             .andExpect(status().isBadRequest)

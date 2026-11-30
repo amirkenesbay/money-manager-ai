@@ -68,6 +68,9 @@ class PaymentHookControllerTest {
         mockMvc.perform(post(PAYMENT_HOOK_PATH).header(HttpHeaders.AUTHORIZATION, "Bearer $TOKEN").json("""{"amount":"₸"}"""))
             .andExpect(status().isBadRequest)
             .andExpect(jsonPath("$.message").value("Не нашли сумму оплаты."))
+        mockMvc.perform(post(PAYMENT_HOOK_PATH).header(HttpHeaders.AUTHORIZATION, "Bearer $TOKEN").json("""{"amount":"9999999999999"}"""))
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.message").value("Слишком большая сумма: не больше триллиона."))
     }
 
     @Test

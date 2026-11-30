@@ -124,6 +124,9 @@ class AccountControllerTest {
         mockMvc.perform(post("/api/v1/groups/$groupId/accounts/transfers").withTelegramAuth()
             .json("""{"fromAccountId":"${ObjectId().toHexString()}","toAccountId":"${ObjectId().toHexString()}","amount":0}"""))
             .andExpect(status().isBadRequest)
+        mockMvc.perform(post("/api/v1/groups/$groupId/accounts/transfers").withTelegramAuth()
+            .json("""{"fromAccountId":"${ObjectId().toHexString()}","toAccountId":"${ObjectId().toHexString()}","amount":1e20}"""))
+            .andExpect(status().isBadRequest)
 
         verifyNoInteractions(accountService)
     }

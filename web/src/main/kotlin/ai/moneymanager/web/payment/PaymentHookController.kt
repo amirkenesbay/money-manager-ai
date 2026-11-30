@@ -11,6 +11,7 @@ import ai.moneymanager.web.error.API_ERROR_KEY_PREFIX
 import ai.moneymanager.web.error.ApiErrorCode
 import ai.moneymanager.web.error.ApiException
 import ai.moneymanager.web.error.badRequest
+import ai.moneymanager.web.input.requireWithinMax
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -48,6 +49,7 @@ class PaymentHookController(
         val token = authorization?.takeIf { it.startsWith(BEARER_PREFIX) }?.removePrefix(BEARER_PREFIX)?.trim()?.takeIf { it.isNotEmpty() }
             ?: throw ApiException(ApiErrorCode.UNAUTHORIZED)
         val amount = parsePaymentAmount(request.amount) ?: throw badRequest(PAYMENT_AMOUNT_KEY)
+        requireWithinMax(amount)
         val payment = CardPayment(amount, request.merchant.cleaned(), request.card.cleaned())
         return when (paymentHookService.record(token, payment)) {
             is PaymentRecordResult.Recorded -> ResponseEntity.status(HttpStatus.CREATED).body(PaymentHookResponse(recorded = true))
