@@ -22,7 +22,7 @@ import { themeName } from '../theme/theme'
 import { TimezoneSheet } from './TimezoneSheet'
 import { DIGEST_KINDS } from './digestKinds'
 import { DigestsSheet } from './DigestsSheet'
-import { PaymentHookSheet } from './PaymentHookSheet'
+import { ApplePaySoonSheet } from './ApplePaySoonSheet'
 import { ExportSheet } from './ExportSheet'
 import { BalanceSheet } from './BalanceSheet'
 import { LanguageSheet } from './LanguageSheet'
@@ -138,7 +138,7 @@ export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdate
       {sheet === 'timezone' && <TimezoneSheet me={me} onChanged={onMeChanged} onFailed={() => notify({ title: strings.saveFailed })} onClose={() => setSheet(null)} />}
       {sheet === 'currency' && <CurrencySheet group={group} language={me.language} onSaved={(next, undo) => groupSaved(next, strings.currencyChangedToast, undo)} onClose={() => setSheet(null)} />}
       {sheet === 'monthStart' && <MonthStartSheet group={group} onSaved={(next) => groupSaved(next, strings.monthStartChangedToast)} onClose={() => setSheet(null)} />}
-      {sheet === 'paymentHook' && <PaymentHookSheet notify={notify} onClose={() => setSheet(null)} />}
+      {sheet === 'paymentHook' && <ApplePaySoonSheet language={me.language} onClose={() => setSheet(null)} />}
       {sheet === 'feedback' && <FeedbackSheet onClose={() => setSheet(null)} />}
       {sheet === 'balance' && <BalanceSheet group={group} onSaved={(next) => groupSaved(next, strings.balanceSavedToast)} onClose={() => setSheet(null)} />}
     </>
