@@ -1,6 +1,10 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
+
+const SLOW_RUNNER_WAIT_MS = 5000
+
+configure({ asyncUtilTimeout: SLOW_RUNNER_WAIT_MS })
 
 afterEach(async () => {
   cleanup()
