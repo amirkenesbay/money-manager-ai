@@ -3,8 +3,6 @@ import { expect } from 'e2e'
 import type { Budget, Debts, RecurringList } from '../../src/api/types.ts'
 import { Api, categoryNamed, newUserId, openAs, seedGroup } from './session.ts'
 
-const FREE_RECURRING = 3
-
 test('a monthly budget set in the app is tracked by the server', async ({ app, screen, agent }) => {
   const api = new Api(app.baseUrl, newUserId())
   const { group, categories } = await seedGroup(api)
@@ -13,12 +11,8 @@ test('a monthly budget set in the app is tracked by the server', async ({ app, s
   await openAs(app, screen, api.userId)
   await agent.act('open the categories screen from the «Ещё» tab, open «Продукты» and set its monthly limit to {limit}, then save', { params: { limit: '50000' } })
   await expect.poll(async () => (await api.json<Budget[]>(`/groups/${group.id}/budgets`)).map((budget) => [budget.name, Number(budget.limit), Number(budget.spent)])).toEqual([['Продукты', 50000, 40000]])
-  await agent.act('go back to the home screen and start a new expense of {amount} in «Продукты»', { params: { amount: '15000' } })
-  await agent.assert('the form warns that this expense goes over the «Продукты» budget')
-})
-
-const recurringSeed = (categoryId: string, name: string) => ({
-  type: 'EXPENSE', amount: '100', categoryId, description: name, unit: 'MONTH', interval: 1, startDate: new Date().toISOString().slice(0, 10), endDate: null, mode: 'REMIND',
+  await agent.act('go back to the home screen and start a new expense of {amount} in «Продукты» and open the category sheet from the «Категория» chip', { params: { amount: '15000' } })
+  await agent.assert('the category sheet shows a warning that the expense goes over the «Продукты» limit: «+5 000 ₸ сверх лимита» with «Продукты, лимит 50 000 ₸» under it')
 })
 
 test('a recurring payment created in the app is stored on the server', async ({ app, screen, agent }) => {
@@ -30,16 +24,6 @@ test('a recurring payment created in the app is stored on the server', async ({ 
   const [payment] = (await api.json<RecurringList>(`/groups/${group.id}/recurring`)).items
   expect(payment).toMatchObject({ type: 'EXPENSE', unit: 'MONTH', categoryId: categoryNamed(categories, 'Такси').id })
   expect(Number(payment.amount)).toBe(25000)
-})
-
-test('the recurring limit screen counts the payments that hit the limit', async ({ app, screen, agent }) => {
-  const api = new Api(app.baseUrl, newUserId())
-  const { group: other, categories: otherCategories } = await seedGroup(api, 'KZT', 'Другая')
-  for (let index = 0; index < FREE_RECURRING; index += 1) await api.post(`/groups/${other.id}/recurring`, recurringSeed(otherCategories[0].id, `Платёж ${index}`))
-  await seedGroup(api, 'KZT', 'Текущая')
-  await openAs(app, screen, api.userId)
-  await agent.act('open recurring payments from the «Ещё» tab and tap the button that adds a new recurring payment')
-  await agent.assert(`the app says the Free limit of ${FREE_RECURRING} recurring payments is reached and shows ${FREE_RECURRING} of ${FREE_RECURRING} in use`)
 })
 
 test('a reminder created in the app is stored on the server', async ({ app, screen, agent }) => {

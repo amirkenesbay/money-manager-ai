@@ -57,7 +57,7 @@ test('undo after recording removes the operation from the server', async ({ app,
   await openAs(app, screen, api.userId)
   await screen.getByRole('button', text.manualEntryLabel).tap()
   await screen.getByLabel(text.amountLabel).fill('777')
-  await screen.getByRole('button', text.save).tap()
+  await screen.getByRole('button', text.record).tap()
   await expect(screen.getByText(text.savedToast)).toBeVisible()
   await expect.poll(async () => (await api.operations(group.id)).length).toBe(1)
   await screen.getByRole('button', text.undo).tap()

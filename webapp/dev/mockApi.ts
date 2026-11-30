@@ -7,6 +7,8 @@ const API_PREFIX = '/api/v1'
 const SCENARIO_PARAM = 'mock'
 const DEFAULT_SCENARIO = 'ok'
 const EMPTY_SCENARIO = 'empty'
+const NOGROUP_SCENARIO = 'nogroup'
+const INVITED_SCENARIO = 'invited'
 const RESPONSE_DELAY_MS = 600
 const SLOW_RESPONSE_DELAY_MS = 4000
 const FLAKY_FAILURES_BEFORE_SUCCESS = 2
@@ -157,15 +159,15 @@ const emptySummary = (groupId: string): MonthSummary =>
   ({ ...summaryOf(groupId), income: '0', expense: '0', net: '0', operationCount: 0, expenseByCategory: [], dailyExpense: [] })
 
 let activeGroupId = PERSONAL_GROUP_ID
-const setup = { done: false }
+const setupDone = new Set<string>()
 let flakyCalls = 0
 
 const meScenarios: Record<string, () => MockResponse> = {
   ok: () => ok(me(activeGroupId, 'FREE')),
   [EMPTY_SCENARIO]: () => ok(me(activeGroupId, 'FREE')),
   premium: () => ok(me(activeGroupId, 'PAID')),
-  nogroup: () => ok(setup.done ? me(activeGroupId, 'FREE') : { ...me(null, 'FREE'), languageSelected: false, onboardingCompleted: false }),
-  invited: () => ok({ ...me(FAMILY_GROUP_ID, 'FREE'), languageSelected: setup.done }),
+  [NOGROUP_SCENARIO]: () => ok(setupDone.has(NOGROUP_SCENARIO) ? me(activeGroupId, 'FREE') : { ...me(null, 'FREE'), languageSelected: false, onboardingCompleted: false }),
+  [INVITED_SCENARIO]: () => ok({ ...me(FAMILY_GROUP_ID, 'FREE'), languageSelected: setupDone.has(INVITED_SCENARIO) }),
   error: () => serverError,
   slow: () => ok(me(activeGroupId, 'FREE'), SLOW_RESPONSE_DELAY_MS),
   flaky: () => (flakyCalls++ % (FLAKY_FAILURES_BEFORE_SUCCESS + 1) < FLAKY_FAILURES_BEFORE_SUCCESS
@@ -857,7 +859,7 @@ let paymentHookEnabled = false
 function completeOnboarding(scenario: string, body: string): MockResponse {
   const choice = JSON.parse(body) as { language: string; currency: Currency; initialBalance?: string }
   profile.language = choice.language
-  setup.done = true
+  setupDone.add(scenario)
   activeGroupId = PERSONAL_GROUP_ID
   operations[PERSONAL_GROUP_ID] = []
   accounts[PERSONAL_GROUP_ID] = []
@@ -870,7 +872,7 @@ export function route(path: string, query: URLSearchParams, scenario: string, me
     if (method === 'PATCH') {
       const changes = JSON.parse(body) as { language?: string }
       Object.assign(profile, changes)
-      if (changes.language) setup.done = true
+      if (changes.language) setupDone.add(scenario)
     }
     return meScenarios[scenario]()
   }

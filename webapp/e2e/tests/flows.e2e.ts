@@ -30,8 +30,8 @@ test('switches the interface language to English', async ({ app, screen, agent }
 test('opens the debts of the shared group', async ({ app, screen, agent }) => {
   await openApp(app, screen)
   await agent.act('switch the active group to «Семья», then open its debts')
-  await expect(screen.getByRole('button', 'Айгерим вернёт 30 $ · Семья')).toBeVisible()
-  await screen.getByRole('tab', new RegExp(text.debtsTabMine)).tap()
+  await expect(screen.getByRole('button', 'Айгерим Семья +30 $')).toBeVisible()
+  await expect(screen.getByRole('button', /^Данияр Семья/)).toBeVisible()
   await agent.assert('the screen now shows a debt of 15 $ owed by me to Данияр')
 })
 

@@ -1,5 +1,6 @@
 import { test } from '@e2e-dev/web'
 import { expect } from 'e2e'
+import { openNewCategorySheet } from '../categorySheet.ts'
 import { openApp, text } from './app.ts'
 
 async function openNewOperation(screen: Parameters<typeof openApp>[1]) {
@@ -7,12 +8,13 @@ async function openNewOperation(screen: Parameters<typeof openApp>[1]) {
   await expect(screen.getByRole('heading', text.newOperationTitle)).toBeVisible()
 }
 
+
 test('records an expense by hand', async ({ app, screen, agent }) => {
   await openApp(app, screen)
   await openNewOperation(screen)
   await screen.getByLabel(text.amountLabel).fill('2500')
-  await screen.getByRole('button', /Продукты/).tap()
-  await screen.getByRole('button', text.save).tap()
+  await screen.getByRole('radio', /Продукты/).tap()
+  await screen.getByRole('button', text.record).tap()
   await expect(screen.getByText(text.savedToast)).toBeVisible()
   await agent.assert('a 2 500 ₸ expense in «Продукты» is now listed among recent operations')
 })
@@ -20,7 +22,7 @@ test('records an expense by hand', async ({ app, screen, agent }) => {
 test('refuses to save without an amount', async ({ app, screen }) => {
   await openApp(app, screen)
   await openNewOperation(screen)
-  await screen.getByRole('button', text.save).tap()
+  await screen.getByRole('button', text.record).tap()
   await expect(screen.getByRole('alert')).toHaveText(text.amountInvalid)
 })
 
@@ -28,22 +30,20 @@ test('creates a missing category from the picker', async ({ app, screen }) => {
   await openApp(app, screen)
   await openNewOperation(screen)
   await screen.getByLabel(text.amountLabel).fill('900')
-  await screen.getByRole('button', text.addCategory).tap()
-  const sheet = screen.getByRole('dialog', text.newCategoryTitle)
+  const sheet = await openNewCategorySheet(screen)
   await sheet.getByLabel(text.nameLabel).fill('Кальян')
   await sheet.getByRole('button', '🎬').tap()
   await sheet.getByRole('button', text.save).tap()
   await expect(sheet).toBeHidden()
-  await expect(screen.getByRole('button', /Кальян/)).toHaveAttribute('aria-pressed', 'true')
-  await screen.getByRole('button', text.save).tap()
+  await expect(screen.getByRole('radio', /Кальян/)).toHaveAttribute('aria-checked', 'true')
+  await screen.getByRole('button', text.record).tap()
   await expect(screen.getByText(text.savedToast)).toBeVisible()
 })
 
 test('new category sheet asks for a name', async ({ app, screen }) => {
   await openApp(app, screen)
   await openNewOperation(screen)
-  await screen.getByRole('button', text.addCategory).tap()
-  const sheet = screen.getByRole('dialog', text.newCategoryTitle)
+  const sheet = await openNewCategorySheet(screen)
   await sheet.getByRole('button', text.save).tap()
   await expect(sheet.getByRole('alert')).toHaveText(text.nameRequired)
 })

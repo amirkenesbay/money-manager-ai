@@ -105,7 +105,7 @@ test('a whitelisted user has Premium forever with nothing to pay', async ({ app,
   expect(subscription.tier).toBe('PAID')
   expect(subscription.expiresAt).toBeNull()
   await openPremium(app, screen, api.userId)
-  await expect(screen.getByText(text.premiumForeverBody)).toBeVisible()
+  await expect(screen.getByText(text.premiumForeverBody).first()).toBeVisible()
   await expect(screen.getByRole('button', text.extendPremium)).toBeHidden()
   await expect(screen.getByRole('button', text.subscribePremium)).toBeHidden()
 })

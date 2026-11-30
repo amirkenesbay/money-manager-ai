@@ -6,6 +6,14 @@ import { openApp, text, waitForHome } from './app.ts'
 test('user without a group starts onboarding', async ({ app, screen }) => {
   await app.open(launchPath('nogroup'))
   await expect(screen.getByText(text.setupLanguageQuestion)).toBeVisible()
+  await screen.getByRole('button', text.setupNext).tap()
+  await expect(screen.getByText(text.setupCurrencyTitle)).toBeVisible()
+  await screen.getByRole('button', text.setupNext).tap()
+  await expect(screen.getByText(text.setupAmountTitle)).toBeVisible()
+  await screen.getByRole('button', '5').tap()
+  await screen.getByRole('button', text.done).tap()
+  await waitForHome(screen)
+  await expect(screen.getByRole('region', text.accountsUnassigned)).toBeVisible()
 })
 
 test('server error offers a retry', async ({ app, screen }) => {
