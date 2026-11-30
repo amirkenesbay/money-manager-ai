@@ -44,6 +44,9 @@ private const val INVALID_CREDIT_LIMIT_KEY = "${API_ERROR_KEY_PREFIX}invalid_cre
 private const val INVALID_ACCOUNT_LIMIT_KEY = "${API_ERROR_KEY_PREFIX}invalid_account_limit"
 private const val INVALID_TRANSFER_KEY = "${API_ERROR_KEY_PREFIX}invalid_transfer"
 private const val ACCOUNT_NOT_FOUND_KEY = "${API_ERROR_KEY_PREFIX}account_not_found"
+private const val ACCOUNT_OWNER_ONLY_KEY = "${API_ERROR_KEY_PREFIX}account_owner_only"
+private const val TRANSFER_AUTHOR_ONLY_KEY = "${API_ERROR_KEY_PREFIX}transfer_author_only"
+private const val MAX_ORDERED_ACCOUNTS = 100
 
 @RestController
 @RequestMapping("$API_V1_PREFIX/groups/{groupId}/accounts")
@@ -72,7 +75,9 @@ class AccountController(
     @PutMapping("/{accountId}")
     fun update(user: UserInfo, @PathVariable groupId: ObjectId, @PathVariable accountId: ObjectId, @RequestBody request: AccountRequest): AccountsResponse {
         val group = groupAccessGuard.requireMember(user, groupId)
-        accountService.update(groupId, accountId, draftOf(group, request)) ?: throw notFound()
+        val draft = draftOf(group, request)
+        requireAccountManager(user, group, accountId)
+        accountService.update(groupId, accountId, draft) ?: throw notFound()
         return overviewOf(user, group)
     }
 
@@ -80,6 +85,7 @@ class AccountController(
     fun setLimit(user: UserInfo, @PathVariable groupId: ObjectId, @PathVariable accountId: ObjectId, @RequestBody request: AccountLimitRequest): AccountsResponse {
         val group = groupAccessGuard.requireMember(user, groupId)
         request.limit?.let(::requireValidLimit)
+        requireAccountManager(user, group, accountId)
         accountLimitService.setMonthlyLimit(groupId, accountId, request.limit) ?: throw notFound()
         return overviewOf(user, group)
     }
@@ -87,6 +93,7 @@ class AccountController(
     @PutMapping("/order")
     fun reorder(user: UserInfo, @PathVariable groupId: ObjectId, @RequestBody request: AccountOrderRequest): AccountsResponse {
         val group = groupAccessGuard.requireMember(user, groupId)
+        if (request.accountIds.size > MAX_ORDERED_ACCOUNTS) throw ApiException(ApiErrorCode.BAD_REQUEST)
         accountService.reorder(groupId, request.accountIds)
         return overviewOf(user, group)
     }
@@ -95,7 +102,7 @@ class AccountController(
     fun reconcile(user: UserInfo, @PathVariable groupId: ObjectId, @PathVariable accountId: ObjectId, @RequestBody request: ReconcileRequest): AccountsResponse {
         val group = groupAccessGuard.requireMember(user, groupId)
         requireWithinMax(request.actualBalance)
-        accountService.account(groupId, accountId) ?: throw notFound()
+        requireAccountManager(user, group, accountId)
         val draft = ReconcileDraft(request.actualBalance, userCalendar.today(user), localizationService.resolveLanguage(user.language, user.languageCode))
         accountService.reconcile(groupId, checkNotNull(user.telegramUserId), accountId, draft)
         return overviewOf(user, group)
@@ -104,7 +111,8 @@ class AccountController(
     @DeleteMapping("/{accountId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun delete(user: UserInfo, @PathVariable groupId: ObjectId, @PathVariable accountId: ObjectId) {
-        groupAccessGuard.requireMember(user, groupId)
+        val group = groupAccessGuard.requireMember(user, groupId)
+        requireAccountManager(user, group, accountId)
         if (!accountService.delete(groupId, accountId)) throw notFound()
     }
 
@@ -125,7 +133,9 @@ class AccountController(
     @DeleteMapping("/transfers/{transferId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun deleteTransfer(user: UserInfo, @PathVariable groupId: ObjectId, @PathVariable transferId: ObjectId) {
-        groupAccessGuard.requireMember(user, groupId)
+        val group = groupAccessGuard.requireMember(user, groupId)
+        val transfer = accountService.transfer(groupId, transferId) ?: throw notFound()
+        if (!canManage(user, group, transfer.creatorId)) throw ApiException(ApiErrorCode.FORBIDDEN, TRANSFER_AUTHOR_ONLY_KEY)
         if (!accountService.deleteTransfer(groupId, transferId)) throw notFound()
     }
 
@@ -135,6 +145,14 @@ class AccountController(
         val overview = accountService.overview(groupId, checkNotNull(user.telegramUserId), total)
         return overview.toResponse(accountLimitService.spending(group))
     }
+
+    private fun requireAccountManager(user: UserInfo, group: MoneyGroup, accountId: ObjectId) {
+        val account = accountService.account(checkNotNull(group.id), accountId) ?: throw notFound()
+        if (!canManage(user, group, account.ownerId)) throw ApiException(ApiErrorCode.FORBIDDEN, ACCOUNT_OWNER_ONLY_KEY)
+    }
+
+    private fun canManage(user: UserInfo, group: MoneyGroup, ownerId: Long?): Boolean =
+        ownerId == null || ownerId == user.telegramUserId || group.ownerId == user.telegramUserId
 
     private fun requireValidLimit(limit: BigDecimal) {
         if (limit > MAX_AMOUNT) throw badRequest(INVALID_ACCOUNT_LIMIT_KEY)
@@ -156,7 +174,7 @@ class AccountController(
         if (request.fromAccountId == request.toAccountId) throw badRequest(INVALID_TRANSFER_KEY)
         val today = userCalendar.today(user)
         val date = request.date ?: today
-        requireNotFuture(date, today)
+        requireNotFuture(date, userCalendar.latestPossibleToday(user))
         return TransferDraft(request.fromAccountId, request.toAccountId, request.amount, date, normalizeNote(request.note))
     }
 

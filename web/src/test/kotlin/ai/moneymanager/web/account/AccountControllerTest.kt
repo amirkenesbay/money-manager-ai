@@ -1,5 +1,9 @@
 package ai.moneymanager.web.account
 
+import java.time.LocalDate
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
+import org.mockito.Mockito.never
+import ai.moneymanager.repository.entity.AccountTransferEntity
 import ai.moneymanager.domain.model.BalanceBreakdown
 import ai.moneymanager.domain.model.account.AccountBalance
 import ai.moneymanager.domain.model.account.AccountColor
@@ -75,6 +79,7 @@ class AccountControllerTest {
     fun givenGroup() {
         `when`(userInfoService.getOrCreate(TestInitData.profile())).thenReturn(testUser())
         `when`(groupService.getGroup(groupId)).thenReturn(testGroup(groupId))
+        `when`(accountService.account(groupId, checkNotNull(kaspi.id))).thenReturn(kaspi)
         `when`(financeOperationService.calculateBalance(groupId, BigDecimal.ZERO)).thenReturn(BalanceBreakdown(BigDecimal.ZERO, total, BigDecimal.ZERO, total))
         `when`(accountService.overview(groupId, TEST_USER_ID, total))
             .thenReturn(AccountsOverview(listOf(AccountBalance(kaspi, BigDecimal("80000"))), total, BigDecimal("40000"), kaspi.id))
@@ -225,5 +230,35 @@ class AccountControllerTest {
     fun `refuses to set the limit of an unknown account`() {
         mockMvc.perform(put("/api/v1/groups/$groupId/accounts/${ObjectId()}/limit").withTelegramAuth().json("""{"limit":1000}"""))
             .andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `lets only its owner or the group owner change an account of another member`() {
+        val accountId = checkNotNull(kaspi.id)
+        `when`(groupService.getGroup(groupId)).thenReturn(testGroup(groupId, members = setOf(STRANGER_ID, TEST_USER_ID)))
+        `when`(accountService.account(groupId, accountId)).thenReturn(kaspi.copy(ownerId = STRANGER_ID))
+
+        mockMvc.perform(delete("/api/v1/groups/$groupId/accounts/$accountId").withTelegramAuth())
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.message").value("Этот счёт может менять только его владелец."))
+        mockMvc.perform(put("/api/v1/groups/$groupId/accounts/$accountId/limit").withTelegramAuth().json("""{"limit":1000}"""))
+            .andExpect(status().isForbidden)
+
+        verify(accountService, never()).delete(groupId, accountId)
+        verifyNoInteractions(accountLimitService)
+    }
+
+    @Test
+    fun `lets only its author or the group owner delete a transfer`() {
+        val transfer = AccountTransferEntity(ObjectId(), groupId, STRANGER_ID, ObjectId(), ObjectId(), BigDecimal("500"), LocalDate.of(2026, 11, 30))
+        val transferId = checkNotNull(transfer.id)
+        `when`(groupService.getGroup(groupId)).thenReturn(testGroup(groupId, members = setOf(STRANGER_ID, TEST_USER_ID)))
+        `when`(accountService.transfer(groupId, transferId)).thenReturn(transfer)
+
+        mockMvc.perform(delete("/api/v1/groups/$groupId/accounts/transfers/$transferId").withTelegramAuth())
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.message").value("Перевод может удалить только тот, кто его сделал."))
+
+        verify(accountService, never()).deleteTransfer(groupId, transferId)
     }
 }

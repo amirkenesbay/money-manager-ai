@@ -89,8 +89,10 @@ class AccountService(
         return saved
     }
 
+    fun transfer(groupId: ObjectId, transferId: ObjectId): AccountTransferEntity? = transferRepository.findByGroupIdAndId(groupId, transferId)
+
     fun deleteTransfer(groupId: ObjectId, transferId: ObjectId): Boolean {
-        val transfer = transferRepository.findByGroupIdAndId(groupId, transferId) ?: return false
+        val transfer = transfer(groupId, transferId) ?: return false
         transferRepository.delete(transfer)
         eventPublisher.publishEvent(OperationsChanged(groupId))
         return true
