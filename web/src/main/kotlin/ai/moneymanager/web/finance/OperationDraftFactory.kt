@@ -34,7 +34,7 @@ class OperationDraftFactory(
 ) {
     fun create(user: UserInfo, group: MoneyGroup, request: OperationRequest): OperationDraft {
         requirePositive(request.amount)
-        requireNotFuture(request.operationDate, userCalendar.today(user))
+        requireNotFuture(request.operationDate, userCalendar.latestPossibleToday(user))
         val category = requireCategory(checkNotNull(group.id), request.categoryId, request.type)
         return OperationDraft(request.type, request.amount, category, request.operationDate, normalizeNote(request.description), shareOf(group, request), originalOf(group, request.original), accountOf(checkNotNull(group.id), request.accountId))
     }

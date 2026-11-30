@@ -74,7 +74,7 @@ class LoanController(
         val person = request.person?.trim()?.takeIf { it.isNotEmpty() && it.length <= MAX_PERSON_LENGTH } ?: throw badRequest(INVALID_PERSON_KEY, MAX_PERSON_LENGTH)
         val today = userCalendar.today(user)
         val date = request.date ?: today
-        requireNotFuture(date, today)
+        requireNotFuture(date, userCalendar.latestPossibleToday(user))
         return LoanDraft(request.direction, person, request.amount, date, request.dueDate?.takeIf { it.isAfter(date) }, normalizeNote(request.note))
     }
 
