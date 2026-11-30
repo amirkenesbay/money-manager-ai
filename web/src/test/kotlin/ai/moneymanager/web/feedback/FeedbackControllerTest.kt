@@ -40,6 +40,8 @@ private const val PNG = "image/png"
 private const val MP4 = "video/mp4"
 
 @Suppress("UNCHECKED_CAST")
+private val PNG_BYTES = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A)
+private val MP4_BYTES = byteArrayOf(0, 0, 0, 0x18) + "ftypisom".toByteArray()
 private val UPLOADS_TYPE = List::class.java as Class<List<FeedbackUpload>>
 
 @WebMvcTest(controllers = [FeedbackController::class])
@@ -59,25 +61,26 @@ class FeedbackControllerTest {
     @BeforeEach
     fun givenUser() {
         `when`(userInfoService.getOrCreate(TestInitData.profile())).thenReturn(testUser())
+        `when`(feedbackService.hasRoom(TEST_USER_ID)).thenReturn(true)
         doAnswer { sent += Pair(it.arguments[0] as FeedbackDraft, (it.arguments[1] as List<*>).filterIsInstance<FeedbackUpload>()); null }
             .`when`(feedbackService).submit(anyOf(FeedbackDraft::class.java), anyOf(UPLOADS_TYPE))
     }
 
     @Test
     fun `passes a typed feedback with its screenshots to the service`() {
-        val shot = MockMultipartFile(FILES_PART, "shot.png", PNG, byteArrayOf(1, 2, 3))
+        val shot = MockMultipartFile(FILES_PART, "shot.png", PNG, PNG_BYTES)
 
         send(builder().file(shot).param("type", "BUG").param("text", "  $TEXT  ")).andExpect(status().isNoContent)
 
         assertThat(sent.single().first).isEqualTo(FeedbackDraft(TEST_USER_ID, FeedbackType.BUG, TEXT, FeedbackSource.MINI_APP, telegramPremium = false))
         val uploads = recordedUploads()
         assertThat(uploads.single().kind).isEqualTo(AttachmentKind.PHOTO)
-        assertThat(uploads.single().fileName).isEqualTo("shot.png")
+        assertThat(uploads.single().fileName).isEqualTo("screenshot.png")
     }
 
     @Test
     fun `accepts a feedback with only a video`() {
-        val clip = MockMultipartFile(FILES_PART, "clip.mp4", MP4, byteArrayOf(1))
+        val clip = MockMultipartFile(FILES_PART, "clip.mp4", MP4, MP4_BYTES)
 
         send(builder().file(clip).param("type", "IDEA")).andExpect(status().isNoContent)
 
@@ -112,6 +115,25 @@ class FeedbackControllerTest {
     }
 
     @Test
+    fun `answers the daily limit before reading any file`() {
+        `when`(feedbackService.hasRoom(TEST_USER_ID)).thenReturn(false)
+
+        send(builder().file(MockMultipartFile(FILES_PART, "shot.png", PNG, PNG_BYTES)).param("type", "IDEA"))
+            .andExpect(status().isTooManyRequests)
+
+        verifyNothingSent()
+    }
+
+    @Test
+    fun `refuses a file whose content is not the image it claims to be`() {
+        val disguised = MockMultipartFile(FILES_PART, "shot.png", PNG, "#!/bin/sh".toByteArray())
+
+        send(builder().file(disguised).param("type", "BUG")).andExpect(status().isBadRequest)
+
+        verifyNothingSent()
+    }
+
+    @Test
     fun `refuses an unknown type`() {
         send(builder().param("type", "RANT").param("text", TEXT)).andExpect(status().isBadRequest)
 
@@ -129,7 +151,7 @@ class FeedbackControllerTest {
 
     @Test
     fun `refuses more than three screenshots`() {
-        val shots = (1..4).map { MockMultipartFile(FILES_PART, "$it.png", PNG, byteArrayOf(1)) }
+        val shots = (1..4).map { MockMultipartFile(FILES_PART, "$it.png", PNG, PNG_BYTES) }
 
         send(shots.fold(builder().param("type", "IDEA")) { request, shot -> request.file(shot) }).andExpect(status().isBadRequest)
 
@@ -138,8 +160,8 @@ class FeedbackControllerTest {
 
     @Test
     fun `refuses a video together with a screenshot`() {
-        val shot = MockMultipartFile(FILES_PART, "shot.png", PNG, byteArrayOf(1))
-        val clip = MockMultipartFile(FILES_PART, "clip.mp4", MP4, byteArrayOf(1))
+        val shot = MockMultipartFile(FILES_PART, "shot.png", PNG, PNG_BYTES)
+        val clip = MockMultipartFile(FILES_PART, "clip.mp4", MP4, MP4_BYTES)
 
         send(builder().file(shot).file(clip).param("type", "IDEA")).andExpect(status().isBadRequest)
 
@@ -148,7 +170,7 @@ class FeedbackControllerTest {
 
     @Test
     fun `refuses a screenshot over the size limit`() {
-        val huge = MockMultipartFile(FILES_PART, "shot.png", PNG, ByteArray(MAX_FEEDBACK_PHOTO_BYTES + 1))
+        val huge = MockMultipartFile(FILES_PART, "shot.png", PNG, PNG_BYTES + ByteArray(MAX_FEEDBACK_PHOTO_BYTES))
 
         send(builder().file(huge).param("type", "IDEA"))
             .andExpect(status().isBadRequest)

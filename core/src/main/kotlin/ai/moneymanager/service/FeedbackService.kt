@@ -15,6 +15,7 @@ import org.bson.types.ObjectId
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
+import java.util.concurrent.ConcurrentHashMap
 
 private const val EMPTY_FEEDBACK_MESSAGE = "Feedback needs a text or an attachment"
 private const val LIMIT_WINDOW_HOURS = 24L
@@ -25,24 +26,28 @@ class FeedbackService(
     private val eventPublisher: ApplicationEventPublisher,
     private val feedbackMetrics: FeedbackMetrics,
 ) {
+    private val submitLocks = ConcurrentHashMap<Long, Any>()
+
+    fun hasRoom(telegramUserId: Long): Boolean =
+        feedbackRepository.countByTelegramUserIdAndAuditInfoCreatedAtAfter(telegramUserId, LocalDateTime.now().minusHours(LIMIT_WINDOW_HOURS)) < MAX_FEEDBACK_PER_DAY
+
     fun submit(draft: FeedbackDraft, uploads: List<FeedbackUpload> = emptyList()): FeedbackEntity {
         val text = draft.text?.trim()?.takeIf { it.isNotEmpty() }
         val attachments = draft.attachments + uploads.map { FeedbackAttachment(it.kind) }
         require(text != null || attachments.isNotEmpty()) { EMPTY_FEEDBACK_MESSAGE }
-        val since = LocalDateTime.now().minusHours(LIMIT_WINDOW_HOURS)
-        if (feedbackRepository.countByTelegramUserIdAndAuditInfoCreatedAtAfter(draft.telegramUserId, since) >= MAX_FEEDBACK_PER_DAY) {
-            throw FeedbackLimitReachedException(MAX_FEEDBACK_PER_DAY)
-        }
-        val saved = feedbackRepository.save(
-            FeedbackEntity(
-                telegramUserId = draft.telegramUserId,
-                type = draft.type,
-                text = text,
-                source = draft.source,
-                telegramPremium = draft.telegramPremium,
-                attachments = attachments,
+        val saved = synchronized(submitLocks.computeIfAbsent(draft.telegramUserId) { Any() }) {
+            if (!hasRoom(draft.telegramUserId)) throw FeedbackLimitReachedException(MAX_FEEDBACK_PER_DAY)
+            feedbackRepository.save(
+                FeedbackEntity(
+                    telegramUserId = draft.telegramUserId,
+                    type = draft.type,
+                    text = text,
+                    source = draft.source,
+                    telegramPremium = draft.telegramPremium,
+                    attachments = attachments,
+                )
             )
-        )
+        }
         feedbackMetrics.received(saved.type, saved.source)
         eventPublisher.publishEvent(FeedbackReceived(saved, uploads))
         return saved

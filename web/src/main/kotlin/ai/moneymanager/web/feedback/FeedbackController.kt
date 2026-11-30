@@ -7,6 +7,7 @@ import ai.moneymanager.domain.model.feedback.FeedbackLimitReachedException
 import ai.moneymanager.domain.model.feedback.FeedbackSource
 import ai.moneymanager.domain.model.feedback.FeedbackType
 import ai.moneymanager.domain.model.feedback.FeedbackUpload
+import ai.moneymanager.domain.model.feedback.MAX_FEEDBACK_PER_DAY
 import ai.moneymanager.domain.model.feedback.MAX_FEEDBACK_PHOTOS
 import ai.moneymanager.domain.model.feedback.MAX_FEEDBACK_TEXT_LENGTH
 import ai.moneymanager.domain.model.feedback.MAX_FEEDBACK_VIDEOS
@@ -34,8 +35,6 @@ private const val EMPTY_KEY = "${API_ERROR_KEY_PREFIX}feedback_empty"
 private const val TEXT_TOO_LONG_KEY = "${API_ERROR_KEY_PREFIX}feedback_text_too_long"
 private const val ATTACHMENTS_KEY = "${API_ERROR_KEY_PREFIX}feedback_attachments"
 private const val UPLOAD_TOO_BIG_KEY = "${API_ERROR_KEY_PREFIX}upload_too_big"
-private const val DEFAULT_PHOTO_NAME = "screenshot"
-private const val DEFAULT_VIDEO_NAME = "video"
 
 private val PHOTO_TYPES = setOf(MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, "image/webp")
 private val VIDEO_TYPES = setOf("video/mp4", "video/quicktime")
@@ -56,15 +55,19 @@ class FeedbackController(
     ) {
         val trimmed = text?.trim()?.takeIf { it.isNotEmpty() }
         if (trimmed != null && trimmed.length > MAX_FEEDBACK_TEXT_LENGTH) throw badRequest(TEXT_TOO_LONG_KEY, MAX_FEEDBACK_TEXT_LENGTH)
+        val userId = checkNotNull(user.telegramUserId)
+        if (!feedbackService.hasRoom(userId)) throw feedbackLimit()
         val uploads = uploadsOf(files.orEmpty())
         if (trimmed == null && uploads.isEmpty()) throw badRequest(EMPTY_KEY)
-        val draft = FeedbackDraft(checkNotNull(user.telegramUserId), type, trimmed, FeedbackSource.MINI_APP, principal.isPremium)
+        val draft = FeedbackDraft(userId, type, trimmed, FeedbackSource.MINI_APP, principal.isPremium)
         try {
             feedbackService.submit(draft, uploads)
-        } catch (limit: FeedbackLimitReachedException) {
-            throw limitReached(ApiErrorCode.FEEDBACK_LIMIT_REACHED, limit.limit)
+        } catch (_: FeedbackLimitReachedException) {
+            throw feedbackLimit()
         }
     }
+
+    private fun feedbackLimit() = limitReached(ApiErrorCode.FEEDBACK_LIMIT_REACHED, MAX_FEEDBACK_PER_DAY)
 
     private fun uploadsOf(files: List<MultipartFile>): List<FeedbackUpload> {
         val uploads = files.map { it.toUpload() }
@@ -76,16 +79,11 @@ class FeedbackController(
     }
 
     private fun MultipartFile.toUpload(): FeedbackUpload {
-        val kind = kindOf(contentType)
-        val limit = if (kind == AttachmentKind.PHOTO) MAX_FEEDBACK_PHOTO_BYTES else MAX_FEEDBACK_VIDEO_BYTES
-        if (size > limit) throw badRequest(UPLOAD_TOO_BIG_KEY)
-        val fallbackName = if (kind == AttachmentKind.PHOTO) DEFAULT_PHOTO_NAME else DEFAULT_VIDEO_NAME
-        return FeedbackUpload(kind, originalFilename?.takeIf { it.isNotBlank() } ?: fallbackName, bytes)
-    }
-
-    private fun kindOf(contentType: String?): AttachmentKind = when (contentType) {
-        in PHOTO_TYPES -> AttachmentKind.PHOTO
-        in VIDEO_TYPES -> AttachmentKind.VIDEO
-        else -> throw badRequest(ATTACHMENTS_KEY)
+        if (contentType !in PHOTO_TYPES && contentType !in VIDEO_TYPES) throw badRequest(ATTACHMENTS_KEY)
+        if (size > MAX_FEEDBACK_VIDEO_BYTES) throw badRequest(UPLOAD_TOO_BIG_KEY)
+        val content = bytes
+        val format = UploadFormat.of(content) ?: throw badRequest(ATTACHMENTS_KEY)
+        if (format.kind == AttachmentKind.PHOTO && size > MAX_FEEDBACK_PHOTO_BYTES) throw badRequest(UPLOAD_TOO_BIG_KEY)
+        return FeedbackUpload(format.kind, format.fileName, content)
     }
 }
