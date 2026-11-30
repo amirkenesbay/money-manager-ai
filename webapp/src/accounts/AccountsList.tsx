@@ -17,7 +17,7 @@ import { reorderAccounts } from './accountsApi'
 import { AccountsHero } from './AccountsHero'
 import { BankList } from './BankList'
 import { NewAccountFlow } from './newAccount/NewAccountFlow'
-import { ALL_OWNERS, type OwnerFilter, type Owners } from './owners'
+import { ALL_OWNERS, canManageAccount, type OwnerFilter, type Owners } from './owners'
 import { OwnerFilterChips } from './OwnerFilterChips'
 import { WobbleDrop } from './WobbleDrop'
 
@@ -41,6 +41,7 @@ export function AccountsList({ group, startCreating, owners, language, overview,
   const [creating, setCreating] = useState(startCreating)
   const [filter, setFilter] = useState<OwnerFilter>(ALL_OWNERS)
   const visible = (overview?.accounts ?? []).filter((account) => filter === ALL_OWNERS || account.ownerId === filter)
+  const manageable = visible.filter((account) => canManageAccount(group, owners, account))
   const money = (value: number | string) => formatMoney(String(value), group.currency, language)
 
   const saveOrder = async (names: string[]) => {
@@ -79,7 +80,7 @@ export function AccountsList({ group, startCreating, owners, language, overview,
           </button>
           <BottomBar>
             <Button variant="secondary" onClick={onTransfer}><SwapIcon />{strings.accountTransfer}</Button>
-            <Button variant="secondary" onClick={() => onReconcileAll(visible)}><CheckIcon />{strings.accountReconcileAll}</Button>
+            {manageable.length > 0 && <Button variant="secondary" onClick={() => onReconcileAll(manageable)}><CheckIcon />{strings.accountReconcileAll}</Button>}
           </BottomBar>
         </>
       )}

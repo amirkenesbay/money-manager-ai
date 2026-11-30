@@ -47,6 +47,9 @@ export function facesOf(owners: Owners, ownerIds: OwnerId[]): OwnerFace[] {
   return ids.filter((id): id is number => id !== null).map((id) => faceOf(owners, id))
 }
 
+export const canManageAccount = (group: Group, owners: Owners | null, account: Account): boolean =>
+  account.ownerId === null || group.isOwner || account.ownerId === owners?.userId
+
 export const ownerIdsOf = (accounts: Account[]): OwnerId[] => [...new Set(accounts.map((account) => account.ownerId))]
 
 export function ownerName(owners: Owners, ownerId: OwnerId): string {

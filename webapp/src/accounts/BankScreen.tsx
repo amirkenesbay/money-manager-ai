@@ -14,7 +14,7 @@ import { ACCOUNTS_PAGE, ROW, ROWS } from './accountStyles'
 import { BankHero } from './BankHero'
 import { FreshRow } from './FreshRow'
 import { NewAccountFlow } from './newAccount/NewAccountFlow'
-import type { Owners } from './owners'
+import { canManageAccount, type Owners } from './owners'
 import { RecentOperations } from './RecentOperations'
 import { WobbleDrop } from './WobbleDrop'
 
@@ -35,6 +35,7 @@ export function BankScreen({ group, bank, banks, freshId, owners, language, onBa
   onChanged: (change: AccountChange) => void
 }) {
   const [creating, setCreating] = useState(false)
+  const manageable = bank.accounts.filter((account) => canManageAccount(group, owners, account))
   return (
     <div className={ACCOUNTS_PAGE}>
       <ScreenHeader title={bank.name} titleHidden onBack={onBack} />
@@ -58,7 +59,7 @@ export function BankScreen({ group, bank, banks, freshId, owners, language, onBa
       <RecentOperations group={group} accounts={bank.accounts} fallbackName={bank.name} owners={owners} language={language} />
       <BottomBar>
         <Button variant="secondary" onClick={() => onTransfer(bank.accounts[0]?.id ?? null)}><SwapIcon />{strings.accountTransfer}</Button>
-        <Button variant="secondary" onClick={() => onReconcile(bank.accounts)}><CheckIcon />{strings.accountReconcile(bank.name)}</Button>
+        {manageable.length > 0 && <Button variant="secondary" onClick={() => onReconcile(manageable)}><CheckIcon />{strings.accountReconcile(bank.name)}</Button>}
       </BottomBar>
       {creating && (
         <NewAccountFlow groupId={group.id} banks={banks} owners={owners} currency={group.currency} language={language} initialBank={bank.name}

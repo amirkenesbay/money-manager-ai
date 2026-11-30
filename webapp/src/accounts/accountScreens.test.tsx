@@ -13,6 +13,8 @@ import { BankScreen } from './BankScreen'
 vi.mock('../dashboard/dashboardApi', () => ({ fetchRecentOperations: vi.fn() }))
 
 const LANGUAGE = 'ru'
+const ME = 1
+const OTHER_MEMBER = 8
 const gold = account({ monthlyLimit: '100000', monthSpent: '82000', balance: '487500' })
 const cushion = account({ id: 'acc-cushion', name: 'Подушка', kind: 'DEPOSIT', balance: '900000' })
 
@@ -32,6 +34,18 @@ describe('AccountScreen', () => {
     renderScreen()
 
     expect(screen.getByText(asRendered(strings.limitLeftOf(formatMoney('18000', 'KZT', LANGUAGE), formatMoney('100000', 'KZT', LANGUAGE))))).toBeInTheDocument()
+  })
+
+  it('offers only a transfer on another member\'s account', () => {
+    const theirs = account({ ownerId: OTHER_MEMBER })
+    const owners = { userId: ME, members: [{ userId: ME, name: 'Dev', isOwner: false }, { userId: OTHER_MEMBER, name: 'Данияр', isOwner: false }] }
+    render(<AccountScreen group={group({ type: 'SHARED', isOwner: false })} account={theirs} banks={banksOf([theirs])} owners={owners} language={LANGUAGE}
+      onBack={vi.fn()} onTransfer={vi.fn()} onReconcile={vi.fn()} onChanged={vi.fn()} />)
+
+    expect(screen.getByRole('button', { name: strings.accountTransfer })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: strings.accountEdit })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: strings.accountLimitLabel })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: strings.accountReconcileShort })).not.toBeInTheDocument()
   })
 
   it('starts a transfer from this account', async () => {

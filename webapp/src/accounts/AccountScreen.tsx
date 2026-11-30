@@ -13,7 +13,7 @@ import { ACCOUNTS_PAGE } from './accountStyles'
 import { AccountHero } from './AccountHero'
 import { AccountSheet } from './AccountSheet'
 import { LimitAmountScreen } from './LimitAmountScreen'
-import type { Owners } from './owners'
+import { canManageAccount, type Owners } from './owners'
 import { RecentOperations } from './RecentOperations'
 
 type Panel = 'edit' | 'limit'
@@ -43,9 +43,11 @@ export function AccountScreen({ group, account, banks, owners, language, onBack,
       <AccountHero account={account} owners={owners} currency={group.currency} language={language} />
       <AccountActions actions={[
         { label: strings.accountTransfer, icon: <SwapIcon />, onClick: () => onTransfer(account.id) },
-        { label: strings.accountReconcileShort, icon: <CheckIcon />, onClick: () => onReconcile([account]) },
-        { label: strings.accountLimitLabel, icon: <ClockIcon />, onClick: () => setPanel('limit') },
-        { label: strings.accountEdit, icon: <PencilIcon />, onClick: () => setPanel('edit') },
+        ...(canManageAccount(group, owners, account) ? [
+          { label: strings.accountReconcileShort, icon: <CheckIcon />, onClick: () => onReconcile([account]) },
+          { label: strings.accountLimitLabel, icon: <ClockIcon />, onClick: () => setPanel('limit') },
+          { label: strings.accountEdit, icon: <PencilIcon />, onClick: () => setPanel('edit') },
+        ] : []),
       ]} />
       <RecentOperations group={group} accounts={[account]} fallbackName={account.name} owners={owners} language={language} />
       {panel === 'edit' && <AccountSheet groupId={group.id} banks={banks} owners={owners} account={account} currency={group.currency} language={language} onDone={done} onClose={() => setPanel(null)} />}
