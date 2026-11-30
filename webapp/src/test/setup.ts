@@ -18,6 +18,7 @@ if (!('ResizeObserver' in globalThis)) Object.defineProperty(globalThis, 'Resize
 
 vi.mock('react-modal-sheet', () => import('./modalSheetMock'))
 vi.mock('@number-flow/react', () => import('./numberFlowMock'))
+vi.mock('canvas-confetti', () => ({ default: () => Promise.resolve() }))
 
 const POPOVER_OPEN = ':popover-open'
 const nativeMatches = Element.prototype.matches
@@ -31,4 +32,7 @@ if (!('showPopover' in HTMLElement.prototype)) {
 }
 if (!('scrollIntoView' in Element.prototype)) {
   Object.assign(Element.prototype, { scrollIntoView() {} })
+}
+if (!('setPointerCapture' in Element.prototype)) {
+  Object.assign(Element.prototype, { setPointerCapture() {}, releasePointerCapture() {} })
 }

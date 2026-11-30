@@ -33,7 +33,7 @@ const SUBSCRIBE_URL = 'https://t.me/tribute/app?startapp=s11rb'
 const DEFAULT_PAGE_SIZE = 20
 const FILLER_OPERATIONS = 26
 
-type Body = AccountsOverview | Transfer | { count: number } | string[] | AnswerCard | AskSuggestions | Debts | Settlement | Loan | ImportPreview | ImportResult | RecurringList | RecurringPayment | Budget[] | CategoryRule[] | Me | Group | Group[] | Balance | MonthSummary | Operation | OperationsPage | Category | Category[] | AnalyticsReport | ComparisonReport | MembersReport | CategoryReport | Member[] | Invite | Reminder | Reminder[] | VoiceResult | ApiErrorBody | null
+type Body = AccountsOverview | Transfer | { count: number } | { amount: string } | { token: string } | { enabled: boolean } | string[] | AnswerCard | AskSuggestions | Debts | Settlement | Loan | ImportPreview | ImportResult | RecurringList | RecurringPayment | Budget[] | CategoryRule[] | Me | Group | Group[] | Balance | MonthSummary | Operation | OperationsPage | Category | Category[] | AnalyticsReport | ComparisonReport | MembersReport | CategoryReport | Member[] | Invite | Reminder | Reminder[] | VoiceResult | ApiErrorBody | null
 export type MockResponse = { status: number; body: Body; delayMs?: number }
 
 const ok = (body: Body, delayMs?: number): MockResponse => ({ status: 200, body, delayMs })

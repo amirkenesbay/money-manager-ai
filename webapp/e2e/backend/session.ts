@@ -12,6 +12,7 @@ const INIT_DATA_PARAM = 'tgWebAppData'
 const TEST_USER_ID_BASE = 900_000_000
 const TEST_USER_ID_SPAN = 90_000_000
 const DEFAULT_GROUP_NAME = 'Тест'
+const DEFAULT_LANGUAGE = 'ru'
 
 const SEED_CATEGORIES: { name: string; icon: string; type: CategoryType }[] = [
   { name: 'Продукты', icon: '🛒', type: 'EXPENSE' },
@@ -68,6 +69,7 @@ export class Api {
 
 export async function seedGroup(api: Api, currency: Currency = 'KZT', name = DEFAULT_GROUP_NAME): Promise<{ group: Group; categories: Category[] }> {
   await api.json('/me')
+  await api.json('/me', { method: 'PATCH', body: JSON.stringify({ language: DEFAULT_LANGUAGE }) })
   await Promise.all(APP_HINTS.map((hint) => api.post('/me/hints', { hint })))
   const group = await api.post<Group>('/groups', { name, currency })
   await api.json(`/groups/${group.id}/activate`, { method: 'POST' })
