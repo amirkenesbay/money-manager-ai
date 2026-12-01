@@ -5,7 +5,7 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboard
 
 private const val TEST_TOKEN = "123456:TEST"
 
-private class TextOnlyWidgetSender : WidgetSender(TEST_TOKEN) {
+private class TextOnlyWidgetSender : WidgetSender(TEST_TOKEN, CardAnimator()) {
     override fun sendCard(message: SendMessage, html: String, fallback: () -> Int): Int = fallback()
 
     override fun sendCard(spec: CardSpec, chatId: Long, keyboard: ReplyKeyboard?, fallback: (SendMessage) -> Int): Int =
