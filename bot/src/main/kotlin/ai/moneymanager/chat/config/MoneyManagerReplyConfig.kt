@@ -7,6 +7,7 @@ import ai.moneymanager.chat.reply.ai.aiResultReply
 import ai.moneymanager.chat.reply.ai.aiTransactionPickCategoryAllReply
 import ai.moneymanager.chat.reply.ai.aiTransactionPickCategoryReply
 import ai.moneymanager.chat.reply.category.*
+import ai.moneymanager.chat.reply.broadcast.broadcastReplies
 import ai.moneymanager.chat.reply.feedback.feedbackReplies
 import ai.moneymanager.chat.reply.finance.financeManagementReply
 import ai.moneymanager.chat.reply.finance.financeOperationSavedReply
@@ -54,6 +55,7 @@ import ai.moneymanager.chat.reply.settings.settingsReply
 import ai.moneymanager.chat.reply.settings.subscriptionViewReply
 import ai.moneymanager.chat.state.MoneyManagerContext
 import ai.moneymanager.chat.state.MoneyManagerState
+import ai.moneymanager.service.BroadcastService
 import ai.moneymanager.service.FinanceHistoryService
 import ai.moneymanager.service.GroupService
 import ai.moneymanager.service.LocalizationService
@@ -71,6 +73,7 @@ class MoneyManagerReplyConfig {
         financeHistoryService: FinanceHistoryService,
         localizationService: LocalizationService,
         groupService: GroupService,
+        broadcastService: BroadcastService,
         subscriptionLimitsService: SubscriptionLimitsService,
         @Value("\${chat-machinist.bot.name}") botUsername: String
     ): RepliesBuilder<MoneyManagerState, MoneyManagerContext> {
@@ -174,6 +177,7 @@ class MoneyManagerReplyConfig {
             aiResultReply(localizationService)
 
             feedbackReplies(localizationService)
+            broadcastReplies(broadcastService)
         }
     }
 }

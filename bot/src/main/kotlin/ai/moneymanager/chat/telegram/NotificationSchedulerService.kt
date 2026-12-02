@@ -20,7 +20,6 @@ import org.springframework.stereotype.Service
 import org.telegram.telegrambots.bots.DefaultAbsSender
 import org.telegram.telegrambots.bots.DefaultBotOptions
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage
-import org.telegram.telegrambots.meta.exceptions.TelegramApiRequestException
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton
 import java.time.LocalDateTime
@@ -31,7 +30,6 @@ private const val OUTCOME_TAG = "outcome"
 private const val OUTCOME_SENT = "sent"
 private const val OUTCOME_FAILED = "failed"
 private const val OUTCOME_SKIPPED = "skipped"
-private const val BOT_BLOCKED_STATUS = 403
 private const val PUSH_BODY_KEY = "notification.push.body"
 private const val SPENDING_EMPTY_KEY = "notification.spending.empty"
 
@@ -96,8 +94,6 @@ class NotificationSchedulerService(
                 },
             )
     }
-
-    private fun Throwable.isBotBlocked(): Boolean = this is TelegramApiRequestException && errorCode == BOT_BLOCKED_STATUS
 
     private fun reminderMessage(notification: NotificationEntity, language: String?): SendMessage {
         val icon = notification.icon ?: DEFAULT_NOTIFICATION_ICON

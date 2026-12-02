@@ -124,6 +124,10 @@ enum class MoneyManagerState {
     FEEDBACK_SENT,
     FEEDBACK_REPLY_ENTER,
     FEEDBACK_REPLY_SENT,
+    BROADCAST_VIDEO,
+    BROADCAST_TEXT,
+    BROADCAST_CONFIRM,
+    BROADCAST_CONFIRM_FINAL,
 }
 
 enum class MoneyManagerButtonType {
@@ -230,6 +234,8 @@ enum class MoneyManagerButtonType {
     FEEDBACK_IDEA,
     FEEDBACK_BUG,
     FEEDBACK_PRAISE,
+    BROADCAST_SEND,
+    BROADCAST_SEND_CONFIRMED,
     BACK_TO_MENU,
     BACK_TO_FINANCE,
     BACK_TO_FINANCE_DATE,
@@ -446,4 +452,7 @@ class MoneyManagerContext {
     var feedbackReplyTarget: String? = null
     var feedbackLimit: Int? = null
     var feedbackReplyDelivered: Boolean = true
+
+    var broadcastId: String? = null
+    var broadcastLanguage: String? = null
 }

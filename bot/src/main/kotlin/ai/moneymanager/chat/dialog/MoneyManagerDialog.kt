@@ -29,6 +29,7 @@ import ai.moneymanager.domain.model.StartParameters
 import ai.moneymanager.chat.telegram.AdminService
 import ai.moneymanager.service.CategoryService
 import ai.moneymanager.service.SubscriptionLimitsService
+import ai.moneymanager.service.BroadcastService
 import ai.moneymanager.service.FeedbackService
 import ai.moneymanager.service.FinanceHistoryService
 import ai.moneymanager.service.FinanceOperationService
@@ -58,10 +59,12 @@ import ai.moneymanager.service.UserInfoService
 import ai.moneymanager.chat.telegram.DebtNotifier
 import ai.moneymanager.chat.telegram.DigestNotifier
 import ai.moneymanager.chat.telegram.FeedbackNotifier
+import ai.moneymanager.chat.telegram.broadcast.BroadcastSender
 import ai.moneymanager.chat.telegram.ImportNotifier
 import ai.moneymanager.chat.telegram.LoanNotifier
 import ai.moneymanager.chat.telegram.RecurringNotifier
 import ai.moneymanager.chat.transition.digest.startLinkDialog
+import ai.moneymanager.chat.transition.broadcast.broadcastDialog
 import ai.moneymanager.chat.transition.feedback.feedbackDialogs
 import kz.rmr.chatmachinist.api.transition.ChatBuilder
 import kz.rmr.chatmachinist.api.transition.DialogBuilder
@@ -95,10 +98,13 @@ fun ChatBuilder<MoneyManagerState, MoneyManagerContext>.moneyManagerDialog(
     importNotifier: ImportNotifier,
     feedbackService: FeedbackService,
     feedbackNotifier: FeedbackNotifier,
+    broadcastService: BroadcastService,
+    broadcastSender: BroadcastSender,
 ) {
     blockedUserDialog(userInfoService, localizationService, adminService)
     startLinkDialog(userInfoService, digestNotifier, recurringNotifier, debtNotifier, loanNotifier, feedbackNotifier, adminService, telegramFileService, miniAppGateway)
     feedbackDialogs(userInfoService, feedbackService, feedbackNotifier, adminService, telegramFileService)
+    broadcastDialog(adminService, broadcastService, broadcastSender, telegramFileService)
     importFileDialog(importNotifier, miniAppGateway)
     miniAppGatewayDialog(miniAppGateway, userInfoService, adminService)
 

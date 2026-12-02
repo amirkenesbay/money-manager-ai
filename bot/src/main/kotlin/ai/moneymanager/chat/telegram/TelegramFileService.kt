@@ -116,8 +116,8 @@ class TelegramFileService(
         }
     }
 
-    fun downloadDocument(document: Document): ByteArray? {
-        if ((document.fileSize ?: 0L) > MAX_IMPORT_BYTES) return null
+    fun downloadDocument(document: Document, maxBytes: Int = MAX_IMPORT_BYTES): ByteArray? {
+        if ((document.fileSize ?: 0L) > maxBytes) return null
         return runCatching { fetchFileBytes(getFilePath(document.fileId)) }
             .onFailure { log.error("Failed to download document: ${it.message}", it) }
             .getOrNull()
