@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useState } from 'react'
+import { Activity, Suspense, useEffect, useMemo, useState } from 'react'
 import { GROUPS_CACHE_KEY } from '../api/cacheKeys'
 import { RefreshEpoch } from '../api/refreshEpoch'
 import type { AnswerLink, AppHint, Group, Me, Operation } from '../api/types'
@@ -207,7 +207,7 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
         <Suspense fallback={<SkeletonRows count={OVERLAY_SKELETON_ROWS} />}>
           {overlay && workspace && <OverlayScreens overlay={overlay} me={me} group={workspace.group} workspace={workspace} importToken={importToken} routes={routes} />}
         </Suspense>
-        <div className="contents" style={overlay ? { display: 'none' } : undefined}>
+        <Activity mode={overlay ? 'hidden' : 'visible'}>
           <TabPanel active={tab === 'home' || !workspace} hintsVisible={!overlay && !welcomeOpen}>
             <Dashboard
               key={`${groupId}-${version}`}
@@ -241,7 +241,7 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
           ))}
           <TabBar active={tab} onSelect={switchTab} onRecordVoice={recordVoice} />
           <ManualFab quickCategories={quickCategories} onOpen={(category) => open({ kind: 'form', operation: null, categoryId: category?.id })} onDropOnBank={tab === 'home' ? (bank) => open({ kind: 'form', operation: null, bank }) : undefined} />
-        </div>
+        </Activity>
       </main>
       {welcomeOpen && group && !overlay && <SpotlightTour steps={welcomeSteps} finishLabel={strings.welcomeTryVoice} laterLabel={strings.homeScreenLater} onFinish={finishWelcome} />}
       {menuFor && group && (

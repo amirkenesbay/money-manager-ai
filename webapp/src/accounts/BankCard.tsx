@@ -1,15 +1,12 @@
 import type { CSSProperties } from 'react'
-import { motion } from 'motion/react'
 import type { Account, Currency } from '../api/types'
 import { cn } from '../ui/cn'
-import { LIQUID_SPRING } from '../ui/liquid'
 import { MoneyFlow } from '../ui/MoneyFlow'
-import { SNAPPY_SPRING } from '../ui/motion'
 import { AMOUNT } from '../ui/textStyles'
 import { AccountIcon } from './AccountIcon'
-import { type Bank, bankShape, cardLayoutId, tintOf } from './accountLook'
+import { type Bank, bankShape, tintOf } from './accountLook'
 import { limitOf, tightestLimit } from './accountLimit'
-import { BANK_SURFACE, CARD_TEXT_SHADOW } from './accountStyles'
+import { BANK_SURFACE, CARD_TEXT_SHADOW, ENTER_CARD } from './accountStyles'
 import { LimitRing } from './LimitRing'
 import { OwnerAvatars } from './OwnerAvatars'
 import { ownerIdsOf, type Owners } from './owners'
@@ -18,9 +15,7 @@ const CARD = cn(BANK_SURFACE, 'relative flex w-full flex-col gap-2.5 overflow-hi
 const MINI = 'flex h-7 items-center gap-1.5 rounded-full bg-white/20 pr-2.5 pl-1 text-[0.8125rem] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]'
 const MINI_RING_SIZE = 20
 const MINI_DOT = 'size-2 rounded-full bg-white'
-const TAP_SCALE = 0.97
-const ENTER = { opacity: 0, y: 40, scale: 0.94 }
-const SHOWN = { opacity: 1, y: 0, scale: 1 }
+const PRESSABLE = 'cursor-pointer active:scale-97 [transition:scale_var(--appear)]'
 const CASCADE_S = 0.08
 
 function MiniAccount({ account }: { account: Account }) {
@@ -52,7 +47,7 @@ export function BankCard({ bank, index = 0, owners, currency, language, onOpen }
         {tightest ? <LimitRing limit={tightest.limit} onCard>{icon}</LimitRing> : icon}
         <span className={cn('min-w-0 flex-1 truncate text-[1.0625rem] font-semibold', CARD_TEXT_SHADOW)}>{bank.name}</span>
         <OwnerAvatars owners={owners} ownerIds={ownerIdsOf(bank.accounts)} />
-        <MoneyFlow amount={bank.balance} currency={currency} language={language} memoryKey={`acc-${bank.name}`} className={cn(AMOUNT, 'text-[1.1875rem] font-bold', CARD_TEXT_SHADOW)} />
+        <MoneyFlow amount={bank.balance} currency={currency} language={language} className={cn(AMOUNT, 'text-[1.1875rem] font-bold', CARD_TEXT_SHADOW)} />
       </span>
       <span className="relative flex flex-wrap gap-1.5">
         {bank.accounts.map((account) => <MiniAccount key={account.id} account={account} />)}
@@ -62,9 +57,8 @@ export function BankCard({ bank, index = 0, owners, currency, language, onOpen }
   const style = { '--t': tintOf(bank.color) } as CSSProperties
   if (!onOpen) return <div className={CARD} style={style}>{body}</div>
   return (
-    <motion.button type="button" layoutId={cardLayoutId(bank.name)} className={CARD} style={style} initial={ENTER} animate={SHOWN} whileTap={{ scale: TAP_SCALE }}
-      transition={{ layout: SNAPPY_SPRING, default: { ...LIQUID_SPRING, delay: index * CASCADE_S } }} onClick={onOpen}>
+    <button type="button" className={cn(CARD, PRESSABLE, ENTER_CARD)} style={{ ...style, animationDelay: `${index * CASCADE_S}s` }} onClick={onOpen}>
       {body}
-    </motion.button>
+    </button>
   )
 }

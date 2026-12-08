@@ -57,6 +57,10 @@ Design-quality skills (owner's list, 2026-11-18). References: open the one that 
 | Make Interfaces Feel Better — https://github.com/jakubkrehel/make-interfaces-feel-better | final pass before reporting | optical alignment, concentric radii, hit areas, icon and type details, hover/press states |
 | UI UX Pro Max — https://github.com/nextlevelbuilder/ui-ux-pro-max-skill | UX checks (floor below) | quick reference, pro rules, finance product row |
 | Stageshow (Benji Taylor) — https://github.com/benjitaylor/skills (`stageshow`) | building canvas mockups or a feature demo | composition and motion for product stills, cursor demos, self-review by recording |
+| Awesome DESIGN.md (VoltAgent) — https://github.com/VoltAgent/awesome-design-md (`design-md/<site>/DESIGN.md`, 130+ real sites) | judging a pattern against how a mature product does it; writing our own `DESIGN.md` | the Do's and Don'ts and component-state sections of `apple`, `revolut`, `wise`, `mercury`, `ramp`, `linear` (e.g. one accent only, `scale(0.95)` press everywhere, one radius grammar, no decorative shadows). Learn the rule, never copy another brand's palette or type |
+| OpenUI (Thesys) — https://github.com/thesysdev/openui | designing AI answers that render as UI (ask screen `AnswerView`, voice result cards) | how generated UI is constrained to a known component set and streamed progressively; we keep our own components and API, do not install it |
+
+Anti-slop pass on a mockup (owner, 2026-12-07): before showing a canvas board, check it against Hallmark `gates.md` § 4 and fix what fails. The ones our mockups hit: card inside a card (4, Floor) — prefer separate glass rows over a row nested in a glass list card; coloured glow shadows (29) — only the approved green primary keeps its glow, destructive red never glows; pure `#fff`/`#000` (7a) — use a tinted on-colour token.
 
 Fetch raw files with `curl -sL https://raw.githubusercontent.com/<owner>/<repo>/main/<path>` into the scratchpad when a rule needs checking. Reference mockups: https://claude.ai/artifact/JdsZtRZNubyP3FDpcQwCqd (approved home, More, entry screen 4, all screens, light and dark).
 

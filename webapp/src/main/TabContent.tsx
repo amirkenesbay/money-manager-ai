@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Activity, type ReactNode } from 'react'
 import type { Me } from '../api/types'
 import { MoreScreen } from '../more/MoreScreen'
 import { HintScope } from '../onboarding/Hint'
@@ -10,9 +10,9 @@ import type { Navigation, SecondaryTab, Workspace } from './mainTypes'
 
 export function TabPanel({ active, hintsVisible, children }: { active: boolean; hintsVisible: boolean; children: ReactNode }) {
   return (
-    <div className="contents" hidden={!active}>
+    <Activity mode={active ? 'visible' : 'hidden'}>
       <HintScope visible={active && hintsVisible}>{children}</HintScope>
-    </div>
+    </Activity>
   )
 }
 

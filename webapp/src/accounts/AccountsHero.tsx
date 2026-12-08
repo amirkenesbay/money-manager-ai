@@ -7,7 +7,7 @@ import { type Bank, positiveShares, tintOf, totalsOf } from './accountLook'
 import { SplitBar } from './SplitBar'
 
 const TUBE = 'h-4 rounded-lg bg-line shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)]'
-const WAVE = 'absolute inset-0 animate-[acc-wave_3.2s_ease-in-out_infinite] bg-[linear-gradient(100deg,transparent_30%,rgba(255,255,255,0.4)_50%,transparent_70%)] motion-reduce:animate-none'
+const WAVE = 'absolute inset-0 animate-[acc-wave_3.2s_ease-in-out_1] bg-[linear-gradient(100deg,transparent_30%,rgba(255,255,255,0.4)_50%,transparent_70%)] motion-reduce:animate-none'
 const OUTSIDE_COLOR = 'var(--muted)'
 const OUTSIDE_OPACITY = 0.45
 const FACT = 'glass flex flex-col gap-0.5 rounded-[20px] px-3.5 py-2.5 text-left'
@@ -38,7 +38,7 @@ export function AccountsHero({ overview, banks, shared, currency, language, mone
     <>
       <section className="glass flex flex-col gap-3 rounded-[30px] p-[18px]">
         <span className="text-lg text-muted">{shared ? strings.accountsGroupTotal : strings.accountsTotal}</span>
-        <MoneyFlow amount={overview.total} currency={currency} language={language} memoryKey="acc-total" className={cn(AMOUNT, 'text-[2.375rem] font-bold tracking-[-0.02em]')} />
+        <MoneyFlow amount={overview.total} currency={currency} language={language} className={cn(AMOUNT, 'text-[2.375rem] font-bold tracking-[-0.02em]')} />
         <SplitBar segments={segments} className={TUBE}><span className={WAVE} /></SplitBar>
         <ul className="m-0 flex list-none flex-wrap gap-x-3.5 gap-y-1 p-0 text-sm text-muted">
           {segments.map((segment) => (

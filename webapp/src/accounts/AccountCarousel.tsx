@@ -18,7 +18,7 @@ import { AMOUNT } from '../ui/textStyles'
 import { type LimitedAccount, limitChip, tightestLimit } from './accountLimit'
 import { CardLimitChip, CardLimitRing } from './CardLimit'
 
-const SLOT = 'absolute top-0 left-(--gutter) h-[100px] w-[200px] origin-left will-change-transform'
+const SLOT = 'absolute top-0 left-(--gutter) h-[100px] w-[200px] origin-left'
 const CAROUSEL_CARD = cn(CARD_SURFACE, "group/card size-full rounded-[22px] shadow-[inset_0_1px_0_var(--acc-card-rim),inset_0_-1px_1px_var(--acc-card-rim-soft),0_14px_34px_var(--glass-shade)] select-none [-webkit-touch-callout:none] [transition:filter_0.35s,box-shadow_0.25s] data-drop-over:[filter:none] data-drop-over:shadow-[inset_0_1px_0_var(--acc-card-rim),0_0_0_2px_var(--bg),0_0_0_4px_var(--accent),0_14px_34px_var(--glass-accent-glow)] data-drop-over:after:absolute data-drop-over:after:top-[2.375rem] data-drop-over:after:left-3.5 data-drop-over:after:text-[1.25rem] data-drop-over:after:font-bold data-drop-over:after:content-[attr(data-drop-over)] motion-reduce:transition-none")
 const LIFTED = 'shadow-[inset_0_1px_0_var(--acc-card-rim),0_24px_48px_var(--glass-shade)]'
 const SHEEN = 'pointer-events-none absolute -inset-x-[60%] -inset-y-[40%] bg-[linear-gradient(115deg,transparent_42%,rgba(255,255,255,0.32)_50%,transparent_58%)] [transform:translateX(-60%)] group-data-on/card:animate-[acc-sweep_1.1s_0.2s_ease-out_both] motion-reduce:group-data-on/card:animate-none'
@@ -152,7 +152,7 @@ function CarouselCard({ slide, offset, label, currency, language, onTap }: {
         {...(target ? { 'data-drop-over': strings.accountDropHere } : {})}
         {...(bank ? drag.listeners : {})}
       >
-        <CardFace name={slide.name} balance={slide.balance} currency={currency} language={language} memoryKey={`acc-${slide.key}`}
+        <CardFace name={slide.name} balance={slide.balance} currency={currency} language={language}
           badge={slide.limited && <CardLimitRing limited={slide.limited} shape={slide.shape} tint={slide.tint} bank={slide.name} />}>
           {slide.limited && <CardLimitChip limited={slide.limited} chip={limitChip(slide.limited, slide.accountCount >= MULTI_ACCOUNT_COUNT, currency, language)} />}
         </CardFace>
@@ -161,14 +161,14 @@ function CarouselCard({ slide, offset, label, currency, language, onTap }: {
   )
 }
 
-function CardFace({ name, balance, currency, language, memoryKey, badge, children }: { name: string; balance: number; currency: Currency; language: string; memoryKey: string; badge?: ReactNode; children?: ReactNode }) {
+function CardFace({ name, balance, currency, language, badge, children }: { name: string; balance: number; currency: Currency; language: string; badge?: ReactNode; children?: ReactNode }) {
   return (
     <>
       <AccountGlows place="carousel" />
       <span className={SHEEN} aria-hidden="true" />
       <span className={cn('relative flex items-center justify-between gap-1.5 px-3.5 pt-3 text-md font-semibold [&>svg]:flex-none [&>svg]:opacity-85', badge && 'pr-12')}><span className="truncate">{name}</span>{!badge && <ChevronRightIcon />}</span>
       {badge && <span className="absolute top-2 right-2">{badge}</span>}
-      <MoneyFlow amount={balance} currency={currency} language={language} memoryKey={memoryKey} secret className={cn(AMOUNT, 'relative px-3.5 pt-2 text-[1.25rem] tracking-[-0.01em] group-data-drop-over/card:opacity-0', CARD_TEXT_SHADOW)} />
+      <MoneyFlow amount={balance} currency={currency} language={language} secret className={cn(AMOUNT, 'relative px-3.5 pt-2 text-[1.25rem] tracking-[-0.01em] group-data-drop-over/card:opacity-0', CARD_TEXT_SHADOW)} />
       {children}
     </>
   )
@@ -178,7 +178,7 @@ export function CarouselCardGhost({ name, tint, balance, currency, language }: {
   return (
     <div className={cn(SLOT, 'static [transform:rotate(-3deg)_scale(1.04)]')}>
       <div className={cn(CAROUSEL_CARD, LIFTED)} data-on data-lifted style={{ '--t': tint } as CSSProperties}>
-        <CardFace name={name} balance={balance} currency={currency} language={language} memoryKey={`acc-ghost-${name}`} />
+        <CardFace name={name} balance={balance} currency={currency} language={language} />
       </div>
     </div>
   )

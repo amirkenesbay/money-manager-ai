@@ -10,7 +10,7 @@ import { cn } from '../ui/cn'
 import { type BankDrop, dockDropId } from './homeDrag'
 
 const POP_STEP_MS = 60
-const DOCK = 'fixed inset-x-0 bottom-[calc(max(1.375rem,var(--inset-bottom))+5rem)] z-5 mx-auto flex w-[min(100%-2rem,var(--column))] animate-[dock-in_0.5s_var(--liquid-settle)_both] justify-around gap-1 overflow-x-auto rounded-[2rem] bg-glass-strong px-2 py-3 shadow-glass backdrop-glass'
+const DOCK = 'fixed inset-x-0 bottom-[calc(max(1.375rem,var(--inset-bottom))+5rem)] z-5 mx-auto flex w-[min(100%-2rem,var(--column))] animate-[dock-in_0.5s_var(--liquid-settle)_both] justify-around gap-1 overflow-x-auto rounded-[2rem] bg-glass-strong px-2 py-3 shadow-glass'
 const ITEM = 'group flex w-22 flex-none animate-[bubble-pop_0.6s_var(--liquid-settle)_both] flex-col items-center gap-1 data-current:opacity-45'
 const BUBBLE = 'rounded-full [transition:transform_0.45s_var(--liquid-settle),box-shadow_0.3s] group-data-over:scale-x-118 group-data-over:scale-y-112 group-data-over:shadow-[0_0_0_3px_var(--bg),0_0_0_5px_var(--accent),0_10px_26px_var(--glass-accent-glow)]'
 

@@ -7,8 +7,8 @@ type ButtonSize = 'large' | 'small'
 const BASE = 'pressable press-well inline-flex items-center justify-center gap-1.5 rounded-pill border-0 text-center font-action disabled:cursor-not-allowed disabled:shadow-glass-well disabled:text-muted'
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  main: 'bg-glass-accent bg-[linear-gradient(180deg,var(--glass-rim-soft),transparent_55%)] backdrop-glass text-on-glass-accent shadow-glass-accent disabled:bg-glass disabled:bg-none',
-  secondary: 'border border-line bg-glass backdrop-glass text-text shadow-glass',
+  main: 'bg-glass-accent bg-[linear-gradient(180deg,var(--glass-rim-soft),transparent_55%)] text-on-glass-accent shadow-glass-accent disabled:bg-glass disabled:bg-none',
+  secondary: 'border border-line bg-glass text-text shadow-glass',
 }
 
 const SIZES: Record<ButtonSize, string> = {

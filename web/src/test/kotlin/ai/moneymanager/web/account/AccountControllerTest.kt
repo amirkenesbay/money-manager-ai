@@ -41,6 +41,7 @@ import org.springframework.context.annotation.Import
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
@@ -229,6 +230,72 @@ class AccountControllerTest {
     @Test
     fun `refuses to set the limit of an unknown account`() {
         mockMvc.perform(put("/api/v1/groups/$groupId/accounts/${ObjectId()}/limit").withTelegramAuth().json("""{"limit":1000}"""))
+            .andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `deletes every account of a bank`() {
+        `when`(accountService.bankAccounts(groupId, "Kaspi")).thenReturn(listOf(kaspi))
+        `when`(accountService.deleteBank(groupId, "Kaspi")).thenReturn(true)
+
+        mockMvc.perform(delete("/api/v1/groups/$groupId/accounts/banks").param("name", " Kaspi ").withTelegramAuth())
+            .andExpect(status().isNoContent)
+
+        verify(accountService).deleteBank(groupId, "Kaspi")
+    }
+
+    @Test
+    fun `refuses to delete a bank holding an account of another member`() {
+        `when`(groupService.getGroup(groupId)).thenReturn(testGroup(groupId, members = setOf(STRANGER_ID, TEST_USER_ID)))
+        `when`(accountService.bankAccounts(groupId, "Kaspi")).thenReturn(listOf(kaspi, kaspi.copy(ownerId = STRANGER_ID)))
+
+        mockMvc.perform(delete("/api/v1/groups/$groupId/accounts/banks").param("name", "Kaspi").withTelegramAuth())
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.message").value("Этот счёт может менять только его владелец."))
+
+        verify(accountService, never()).deleteBank(groupId, "Kaspi")
+    }
+
+    @Test
+    fun `refuses to delete an unknown bank`() {
+        mockMvc.perform(delete("/api/v1/groups/$groupId/accounts/banks").param("name", "Nowhere").withTelegramAuth())
+            .andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `renames a bank and shows the accounts`() {
+        `when`(accountService.bankAccounts(groupId, "Kaspi")).thenReturn(listOf(kaspi))
+        `when`(accountService.renameBank(groupId, "Kaspi", "Kaspi Bank")).thenReturn(true)
+
+        mockMvc.perform(patch("/api/v1/groups/$groupId/accounts/banks").withTelegramAuth().json("""{"name":"Kaspi","newName":" Kaspi Bank "}"""))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.total").value("120000"))
+
+        verify(accountService).renameBank(groupId, "Kaspi", "Kaspi Bank")
+    }
+
+    @Test
+    fun `refuses to rename a bank to nothing`() {
+        mockMvc.perform(patch("/api/v1/groups/$groupId/accounts/banks").withTelegramAuth().json("""{"name":"Kaspi","newName":"  "}"""))
+            .andExpect(status().isBadRequest)
+
+        verify(accountService, never()).renameBank(groupId, "Kaspi", "")
+    }
+
+    @Test
+    fun `refuses to rename a bank holding an account of another member`() {
+        `when`(groupService.getGroup(groupId)).thenReturn(testGroup(groupId, members = setOf(STRANGER_ID, TEST_USER_ID)))
+        `when`(accountService.bankAccounts(groupId, "Kaspi")).thenReturn(listOf(kaspi.copy(ownerId = STRANGER_ID)))
+
+        mockMvc.perform(patch("/api/v1/groups/$groupId/accounts/banks").withTelegramAuth().json("""{"name":"Kaspi","newName":"Halyk"}"""))
+            .andExpect(status().isForbidden)
+
+        verify(accountService, never()).renameBank(groupId, "Kaspi", "Halyk")
+    }
+
+    @Test
+    fun `refuses to rename an unknown bank`() {
+        mockMvc.perform(patch("/api/v1/groups/$groupId/accounts/banks").withTelegramAuth().json("""{"name":"Nowhere","newName":"Halyk"}"""))
             .andExpect(status().isNotFound)
     }
 

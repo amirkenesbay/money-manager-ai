@@ -74,7 +74,7 @@ export function AccountsList({ group, startCreating, owners, language, overview,
         <>
           <AccountsHero overview={overview} banks={banksOf(overview.accounts)} shared={owners !== null} currency={group.currency} language={language} money={money} />
           {owners && <OwnerFilterChips owners={owners} accounts={overview.accounts} value={filter} onChange={setFilter} />}
-          <BankList key={String(filter)} banks={banksOf(visible)} owners={owners} currency={group.currency} language={language} onOpen={onOpenBank} onReorder={(names) => void saveOrder(names)} />
+          <BankList key={String(filter)} groupId={group.id} onChanged={onChanged} canManage={(bank) => bank.accounts.every((account) => canManageAccount(group, owners, account))} banks={banksOf(visible)} owners={owners} currency={group.currency} language={language} onOpen={onOpenBank} onReorder={(names) => void saveOrder(names)} />
           <button type="button" className="glass pressable flex min-h-[60px] items-center gap-3 rounded-[24px] px-4 text-[1rem] font-semibold text-accent" onClick={() => setCreating(true)}>
             <WobbleDrop><PlusIcon /></WobbleDrop>{strings.accountsNew}
           </button>

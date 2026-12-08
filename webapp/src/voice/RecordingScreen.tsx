@@ -111,7 +111,7 @@ export function RecordingScreen({ groupId, onAsk, onRecorded, onPaused, onSilenc
         {ready && <p className={CAPTION}>{strings.recordingAutoStop}</p>}
         <RotatingHint items={hints} onAsk={onAsk} />
         {left <= WARNING_SECONDS && <p className={cn(CAPTION, 'text-negative')} role="timer">{strings.recordingEnds(left)}</p>}
-        <button type="button" className="pressable flex size-16 items-center justify-center rounded-full border-0 bg-glass shadow-glass backdrop-glass press-well disabled:opacity-50" aria-label={strings.stopRecording} disabled={!ready} onClick={() => finish(onRecorded)}>
+        <button type="button" className="pressable flex size-16 items-center justify-center rounded-full border-0 bg-glass shadow-glass press-well disabled:opacity-50" aria-label={strings.stopRecording} disabled={!ready} onClick={() => finish(onRecorded)}>
           <span className="size-5 rounded-[0.3125rem] bg-negative" aria-hidden="true" />
         </button>
       </section>

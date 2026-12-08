@@ -7,7 +7,6 @@ import { BottomBar } from '../ui/BottomBar'
 import { Button } from '../ui/Button'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { DeleteSheet } from './DeleteSheet'
-import { OPERATION_CARD } from '../ui/sharedElement'
 import { ShareDetail } from '../debts/ShareDetail'
 import { shareOf } from '../debts/share'
 import { cn } from '../ui/cn'
@@ -36,7 +35,7 @@ export function OperationDetail({ group, userId, language, operation, onBack, on
   return (
     <>
       <ScreenHeader title={strings.operationTitle} onBack={onBack} />
-      <section className={cn(CARD, 'items-center')} style={{ viewTransitionName: OPERATION_CARD }}>
+      <section className={cn(CARD, 'items-center')}>
         <span className="flex size-16 items-center justify-center rounded-full text-[1.75rem] shadow-glass-well" aria-hidden="true">{operation.categoryIcon}</span>
         <p className={cn(AMOUNT, 'text-center text-[clamp(1.75rem,9vw,2.25rem)] tracking-[-0.02em] [overflow-wrap:anywhere]', income && 'text-accent')}>{formatSignedMoney(operation.type, operation.amount, group.currency, language)}</p>
         {operation.original && <p className={cn(CAPTION, 'm-0 font-num tabular-nums')}>{originalText(operation, language)}</p>}

@@ -7,7 +7,7 @@ import { CloseIcon } from '../ui/icons'
 import { cn } from '../ui/cn'
 import { FIELD_GROUP, FIELD_LABEL } from '../ui/fieldStyles'
 
-const TAG_CHIP = 'inline-flex min-h-9 items-center gap-1 rounded-pill border-0 bg-glass px-3.5 text-sm font-label shadow-glass-sm backdrop-glass'
+const TAG_CHIP = 'inline-flex min-h-9 items-center gap-1 rounded-pill border-0 bg-glass px-3.5 text-sm font-label shadow-glass-sm'
 
 const MAX_SUGGESTIONS = 5
 const SUBMIT_KEY = 'Enter'
@@ -50,7 +50,7 @@ export function TagsField({ groupId, tags, onChange }: { groupId: string; tags: 
           ? <button type="button" className={cn(TAG_CHIP, 'text-accent')} onClick={() => setDraft('')}>{strings.addTag}</button>
           : (
             <input
-              className="min-h-9 min-w-32 rounded-pill border-0 bg-glass px-3.5 [font-family:inherit] text-input text-text shadow-glass-well outline-none backdrop-glass"
+              className="min-h-9 min-w-32 rounded-pill border-0 bg-glass px-3.5 [font-family:inherit] text-input text-text shadow-glass-well outline-none"
               aria-label={strings.newTagLabel}
               placeholder={strings.newTagPlaceholder}
               maxLength={MAX_TAG_LENGTH}

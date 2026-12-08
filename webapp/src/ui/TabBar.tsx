@@ -30,7 +30,7 @@ const MIC_SLOT = 2
 const TAB = 'relative z-1 grid size-13 place-items-center rounded-full border-0 bg-transparent p-0 text-muted aria-[current=page]:text-text short:size-12 shorter:size-11'
 const INDICATOR = 'pointer-events-none absolute top-1/2 left-0 size-13 rounded-full bg-glass-strong shadow-glass-sm [transform:translate(var(--indicator-x,0),-50%)] [transition:transform_0.38s_cubic-bezier(0.3,1.3,0.5,1)] motion-reduce:transition-none short:size-12 shorter:size-11'
 const MIC_SLOT_BOX = 'relative h-13 w-15.5 short:h-12 short:w-14 shorter:h-11 shorter:w-13'
-const MIC = 'absolute bottom-1 left-1/2 grid size-15.5 place-items-center rounded-full border-0 bg-(--mic-fill) bg-[linear-gradient(180deg,var(--glass-rim-soft),transparent_55%)] text-on-glass-accent shadow-glass-accent backdrop-glass [transform:translateX(-50%)] [transition:transform_var(--press)] active:[transform:translateX(-50%)_scale(0.95)] motion-reduce:transition-none [&_svg]:size-7 short:size-14 shorter:size-13'
+const MIC = 'absolute bottom-1 left-1/2 grid size-15.5 place-items-center rounded-full border-0 bg-(--mic-fill) bg-[linear-gradient(180deg,var(--glass-rim-soft),transparent_55%)] text-on-glass-accent shadow-glass-accent [transform:translateX(-50%)] [transition:transform_var(--press)] active:[transform:translateX(-50%)_scale(0.95)] motion-reduce:transition-none [&_svg]:size-7 short:size-14 shorter:size-13'
 
 export function TabBar({ active, onSelect, onRecordVoice }: {
   active: Tab

@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchRecentOperations } from '../dashboard/dashboardApi'
 import { formatMoney } from '../format'
 import { strings } from '../strings'
@@ -90,7 +90,7 @@ describe('BankScreen', () => {
 
   const renderScreen = () => {
     const banks = banksOf([gold, cushion])
-    const handlers = { onBack: vi.fn(), onOpenAccount: vi.fn(), onTransfer: vi.fn(), onReconcile: vi.fn(), onChanged: vi.fn() }
+    const handlers = { onBack: vi.fn(), onOpenAccount: vi.fn(), onDeleteAccount: vi.fn(), onTransfer: vi.fn(), onReconcile: vi.fn(), onChanged: vi.fn() }
     render(<BankScreen group={group()} bank={banks[0]} banks={banks} freshId={null} owners={null} language={LANGUAGE} {...handlers} />)
     return handlers
   }
@@ -100,7 +100,7 @@ describe('BankScreen', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /Подушка/ }))
 
-    expect(onOpenAccount).toHaveBeenCalledWith('acc-cushion')
+    expect(onOpenAccount).toHaveBeenCalledWith('acc-cushion', undefined)
   })
 
   it('reconciles the whole bank', async () => {
@@ -117,5 +117,52 @@ describe('BankScreen', () => {
     await userEvent.click(screen.getByRole('button', { name: strings.accountMoreIn('Kaspi') }))
 
     expect(screen.getByRole('dialog', { name: strings.accountAddTo('Kaspi') })).toBeInTheDocument()
+  })
+
+  describe('long press', () => {
+    const LONG_PRESS_MS = 450
+
+    const holdRow = (name: RegExp) => {
+      fireEvent.pointerDown(screen.getByRole('button', { name }), { clientX: 100, clientY: 100, button: 0, isPrimary: true })
+      act(() => { vi.advanceTimersByTime(LONG_PRESS_MS) })
+    }
+
+    beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }))
+    afterEach(() => vi.useRealTimers())
+
+    it('opens the full menu on my account and runs the chosen item', () => {
+      const { onOpenAccount, onTransfer, onDeleteAccount } = renderScreen()
+
+      holdRow(/Подушка/)
+
+      expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([strings.accountEdit, strings.accountTransfer, strings.accountLimitLabel, strings.delete])
+      fireEvent.click(screen.getByRole('menuitem', { name: strings.accountLimitLabel }))
+      expect(onOpenAccount).toHaveBeenCalledWith('acc-cushion', 'limit')
+      expect(onTransfer).not.toHaveBeenCalled()
+      expect(onDeleteAccount).not.toHaveBeenCalled()
+    })
+
+    it('deletes through the menu', () => {
+      const { onDeleteAccount } = renderScreen()
+
+      holdRow(/Подушка/)
+      fireEvent.click(screen.getByRole('menuitem', { name: strings.delete }))
+
+      expect(onDeleteAccount).toHaveBeenCalledWith(cushion)
+    })
+
+    it('offers only a transfer on another member\'s account', () => {
+      const theirs = account({ ownerId: OTHER_MEMBER })
+      const owners = { userId: ME, members: [{ userId: ME, name: 'Dev', isOwner: false }, { userId: OTHER_MEMBER, name: 'Данияр', isOwner: false }] }
+      const onTransfer = vi.fn()
+      render(<BankScreen group={group({ type: 'SHARED', isOwner: false })} bank={banksOf([theirs])[0]} banks={banksOf([theirs])} freshId={null} owners={owners} language={LANGUAGE}
+        onBack={vi.fn()} onOpenAccount={vi.fn()} onDeleteAccount={vi.fn()} onTransfer={onTransfer} onReconcile={vi.fn()} onChanged={vi.fn()} />)
+
+      holdRow(/Kaspi Gold/)
+
+      expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([strings.accountTransfer])
+      fireEvent.click(screen.getByRole('menuitem', { name: strings.accountTransfer }))
+      expect(onTransfer).toHaveBeenCalledWith(theirs.id)
+    })
   })
 })

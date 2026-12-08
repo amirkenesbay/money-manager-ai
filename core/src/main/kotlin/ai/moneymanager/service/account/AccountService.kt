@@ -62,6 +62,22 @@ class AccountService(
         return accounts(groupId)
     }
 
+    fun bankAccounts(groupId: ObjectId, bank: String): List<AccountEntity> = accounts(groupId).filter { it.bank == bank }
+
+    fun deleteBank(groupId: ObjectId, bank: String): Boolean {
+        val bankAccounts = bankAccounts(groupId, bank)
+        bankAccounts.forEach { delete(groupId, checkNotNull(it.id)) }
+        return bankAccounts.isNotEmpty()
+    }
+
+    fun renameBank(groupId: ObjectId, bank: String, newName: String): Boolean {
+        val renamed = bankAccounts(groupId, bank).map { it.copy(bank = newName.trim()) }
+        if (renamed.isEmpty()) return false
+        accountRepository.saveAll(renamed)
+        eventPublisher.publishEvent(OperationsChanged(groupId))
+        return true
+    }
+
     fun delete(groupId: ObjectId, accountId: ObjectId): Boolean {
         val account = account(groupId, accountId) ?: return false
         financeOperationRepository.detachAccount(groupId, accountId)

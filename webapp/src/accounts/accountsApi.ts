@@ -33,6 +33,12 @@ export const updateAccount = (groupId: string, accountId: string, input: Account
 export const deleteAccount = (groupId: string, accountId: string): Promise<void> =>
   apiRequest<void>(`${accountsPath(groupId)}/${accountId}`, { method: 'DELETE' })
 
+export const deleteBank = (groupId: string, bankName: string): Promise<void> =>
+  apiRequest<void>(`${accountsPath(groupId)}/banks?name=${encodeURIComponent(bankName)}`, { method: 'DELETE' })
+
+export const renameBank = (groupId: string, name: string, newName: string): Promise<AccountsOverview> =>
+  apiRequest<AccountsOverview>(`${accountsPath(groupId)}/banks`, { method: 'PATCH', body: JSON.stringify({ name, newName }) })
+
 export const createTransfer = (groupId: string, input: TransferInput): Promise<Transfer> =>
   apiRequest<Transfer>(`${accountsPath(groupId)}/transfers`, { method: 'POST', body: JSON.stringify(input) })
 

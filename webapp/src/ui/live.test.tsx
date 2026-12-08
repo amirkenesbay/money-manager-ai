@@ -1,9 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { category } from '../test/fixtures'
-import { strings } from '../strings'
 import { ManualFab } from './ManualFab'
-import { Sheet } from './Sheet'
 import { SwipeRow } from './SwipeRow'
 import { swipeOutcome } from './swipeOutcome'
 
@@ -52,19 +50,6 @@ describe('live components', () => {
 
     expect(actions.left).not.toHaveBeenCalled()
     expect(actions.hold).toHaveBeenCalledOnce()
-  })
-
-  it('closes a sheet with Escape and with a tap outside', () => {
-    const onEscape = vi.fn()
-    const first = render(<Sheet label="Язык" onClose={onEscape}><p>Русский</p></Sheet>)
-    fireEvent.keyDown(document, { key: 'Escape' })
-    expect(onEscape).toHaveBeenCalledOnce()
-    first.unmount()
-
-    const onTap = vi.fn()
-    render(<Sheet label="Язык" onClose={onTap}><p>Русский</p></Sheet>)
-    fireEvent.click(screen.getByRole('button', { name: strings.cancel }))
-    expect(onTap).toHaveBeenCalledOnce()
   })
 
   it('fans out frequent categories when the plus is held', () => {

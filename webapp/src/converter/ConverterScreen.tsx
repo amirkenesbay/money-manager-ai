@@ -69,7 +69,7 @@ export function ConverterScreen({ group, language, onBack, onRecord }: {
       <div className="flex flex-col items-center gap-1 pt-6 pb-3">
         <span className="flex max-w-full items-baseline justify-center gap-[0.35rem]">
           <output ref={amountRef} className={cn(AMOUNT, 'font-hero min-w-[1ch] max-w-full overflow-hidden border-0 bg-transparent p-0 text-center text-[calc(3.5rem*var(--fit-scale,1))] leading-[1.1] tracking-[-0.04em] text-text caret-accent data-clipped:mask-fade-start')} aria-label={strings.amountLabel}>{shownAmount}</output>
-          <button type="button" className="pressable flex-none cursor-pointer rounded-pill border border-line bg-glass px-[0.6rem] py-[0.2rem] font-num text-[1.5rem] text-muted shadow-glass-sm backdrop-glass press-well" aria-label={`${strings.currencyFieldLabel}: ${base}`} onClick={() => setPicking('base')}>
+          <button type="button" className="pressable flex-none cursor-pointer rounded-pill border border-line bg-glass px-[0.6rem] py-[0.2rem] font-num text-[1.5rem] text-muted shadow-glass-sm press-well" aria-label={`${strings.currencyFieldLabel}: ${base}`} onClick={() => setPicking('base')}>
             {currencySymbol(base)} <ChevronDownIcon />
           </button>
         </span>

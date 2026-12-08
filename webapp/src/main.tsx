@@ -11,6 +11,7 @@ import { applyLanguage } from './strings'
 import { initTelegram, launchLanguage } from './telegram/telegramEnv'
 import { applyTheme, followThemePreference, resolveTheme, systemTheme, watchSystemTheme } from './theme/theme'
 import { GlassBackdrop } from './ui/GlassBackdrop'
+import { pauseAnimationsWhenHidden } from './ui/motion'
 
 const insideTelegram = initTelegram()
 if (!insideTelegram) {
@@ -19,6 +20,7 @@ if (!insideTelegram) {
   watchSystemTheme(paintBrowser)
 }
 applyLanguage(launchLanguage())
+pauseAnimationsWhenHidden()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

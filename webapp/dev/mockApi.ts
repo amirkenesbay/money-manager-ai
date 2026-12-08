@@ -445,8 +445,22 @@ function accountsOverview(groupId: string): AccountsOverview {
   return { accounts: list, total: String(total), unassigned: String(total - assigned), lastUsedAccountId: lastUsed }
 }
 
-function accountsRoute(groupId: string, method: string, itemId: string | undefined, action: string | undefined, body: string): MockResponse {
+function banksRoute(groupId: string, method: string, body: string, query: URLSearchParams): MockResponse {
   const list = accounts[groupId] ?? []
+  if (method === 'PATCH') {
+    const { name, newName } = JSON.parse(body) as { name: string; newName: string }
+    accounts[groupId] = list.map((stored) => (stored.bank === name ? { ...stored, bank: newName } : stored))
+    return ok(accountsOverview(groupId))
+  }
+  const removed = new Set(list.filter((stored) => stored.bank === query.get('name')).map((stored) => stored.id))
+  accounts[groupId] = list.filter((stored) => !removed.has(stored.id))
+  operations[groupId] = operations[groupId].map((op) => (op.accountId && removed.has(op.accountId) ? { ...op, accountId: null } : op))
+  return { status: NO_CONTENT_STATUS, body: null }
+}
+
+function accountsRoute(groupId: string, method: string, itemId: string | undefined, action: string | undefined, body: string, query: URLSearchParams): MockResponse {
+  const list = accounts[groupId] ?? []
+  if (itemId === 'banks') return banksRoute(groupId, method, body, query)
   if (itemId === 'transfers' && method === 'POST') {
     const input = JSON.parse(body) as Omit<Transfer, 'id' | 'creatorId'>
     const created: Transfer = { ...input, id: `tr-${(transfers[groupId] ?? []).length + 1}`, creatorId: 1 }
@@ -725,7 +739,7 @@ function groupRoute(path: string, query: URLSearchParams, scenario: string, meth
   if (resource === 'voice' && itemId === 'text') return ok(typedVoiceResult(groupId, body), VOICE_DELAY_MS)
   if (resource === 'voice' && itemId === 'amount') return ok({ amount: '475000' }, VOICE_DELAY_MS)
   if (resource === 'accounts' && action === 'reconcile') return reconcileRoute(groupId, itemId, body)
-  if (resource === 'accounts') return accountsRoute(groupId, method, itemId, action, body)
+  if (resource === 'accounts') return accountsRoute(groupId, method, itemId, action, body, query)
   if (resource === 'operations' && action === 'account') return moveOperation(groupId, itemId, body)
   if (resource === 'operations' && method !== 'GET') return mutateOperation(groupId, method, itemId, body)
   if (resource === 'operations' && itemId) return findOperation(groupId, itemId)

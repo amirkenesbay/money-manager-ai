@@ -22,7 +22,7 @@ const CLASS_NAMES = {
   month_grid: '-m-1.5 w-[calc(100%+0.75rem)] border-separate border-spacing-1.5 text-center',
   weekday: cn(CAPTION, 'font-medium'),
   day: 'group p-0',
-  day_button: 'min-h-touch w-full rounded-[0.875rem] border-0 bg-glass p-0 text-sm font-action text-text backdrop-glass [transition:transform_0.12s_ease,background-color_0.2s_ease] active:[transform:scale(0.94)] motion-reduce:transition-none group-[.is-today:not(.is-selected)]:text-accent group-[.is-selected]:bg-glass-accent group-[.is-selected]:text-on-glass-accent group-[.is-selected]:shadow-glass-accent group-[.is-disabled]:cursor-default group-[.is-disabled]:text-line group-[.is-outside]:cursor-default group-[.is-outside]:text-line',
+  day_button: 'min-h-touch w-full rounded-[0.875rem] border-0 bg-glass p-0 text-sm font-action text-text [transition:transform_0.12s_ease,background-color_0.2s_ease] active:[transform:scale(0.94)] motion-reduce:transition-none group-[.is-today:not(.is-selected)]:text-accent group-[.is-selected]:bg-glass-accent group-[.is-selected]:text-on-glass-accent group-[.is-selected]:shadow-glass-accent group-[.is-disabled]:cursor-default group-[.is-disabled]:text-line group-[.is-outside]:cursor-default group-[.is-outside]:text-line',
 }
 
 const MODIFIER_CLASSES = { selected: 'is-selected', today: 'is-today', disabled: 'is-disabled', outside: 'is-outside' }

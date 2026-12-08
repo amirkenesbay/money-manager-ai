@@ -7,7 +7,7 @@ import { cn } from './cn'
 import { selectionTick } from '../telegram/haptics'
 
 const GRID = 'grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-2.5'
-const TILE = 'min-h-12 min-w-0 rounded-2xl border-0 bg-glass p-0 text-center text-[1.25rem] shadow-glass-sm backdrop-glass [transition:box-shadow_var(--press)] aria-pressed:shadow-glass-well aria-pressed:outline-2 aria-pressed:-outline-offset-2 aria-pressed:outline-accent'
+const TILE = 'min-h-12 min-w-0 rounded-2xl border-0 bg-glass p-0 text-center text-[1.25rem] shadow-glass-sm [transition:box-shadow_var(--press)] aria-pressed:shadow-glass-well aria-pressed:outline-2 aria-pressed:-outline-offset-2 aria-pressed:outline-accent'
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 

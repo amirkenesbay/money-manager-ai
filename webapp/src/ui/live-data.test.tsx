@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/react'
+import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { groupAmountInput } from '../operation/amount'
 import { formatMoney } from '../format'
@@ -12,10 +12,9 @@ describe('live data', () => {
     expect(groupAmountInput('12a')).toBe('12a')
   })
 
-  it('shows money in the app format and remembers it across remounts', async () => {
-    render(<MoneyFlow amount={1000} currency="KZT" language="ru" memoryKey="remount" />).unmount()
-    const view = render(<MoneyFlow amount={-1500.5} currency="KZT" language="ru" memoryKey="remount" />)
+  it('shows money in the app format', () => {
+    const view = render(<MoneyFlow amount={-1500.5} currency="KZT" language="ru" />)
 
-    await waitFor(() => expect(view.container.textContent).toBe(formatMoney('-1500.5', 'KZT', 'ru')))
+    expect(view.container.textContent).toBe(formatMoney('-1500.5', 'KZT', 'ru'))
   })
 })

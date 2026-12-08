@@ -171,7 +171,7 @@ function InviteActions({ url, groupName, notify }: { url: string; groupName: str
 
   return (
     <>
-      <p className="truncate rounded-[0.875rem] bg-glass px-3.5 py-3 font-num text-xs text-muted shadow-glass-sm backdrop-glass">{url}</p>
+      <p className="truncate rounded-[0.875rem] bg-glass px-3.5 py-3 font-num text-xs text-muted shadow-glass-sm">{url}</p>
       <div className="grid grid-cols-2 gap-3">
         <Button variant="secondary" size="small" onClick={() => void copy()}><CopyIcon />{strings.copyLink}</Button>
         <Button size="small" onClick={share}><SendIcon />{strings.shareLink}</Button>

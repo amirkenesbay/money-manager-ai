@@ -38,7 +38,7 @@ export function MonthPulse({ summary, language, onOpen }: { summary: MonthSummar
       <ProgressRing share={share} size={RING_SIZE} stroke={RING_STROKE} radius={RING_RADIUS} trackClassName="stroke-(--tint)" strokeClassName={over ? 'stroke-negative' : 'stroke-accent'} />
       <span className="flex min-w-0 grow flex-col gap-0.5">
         <b className={cn(AMOUNT, 'text-[1.125rem] font-action')} data-secret>
-          <MoneyFlow amount={Number(summary.expense)} currency={summary.currency} language={language} memoryKey={`pulse:${summary.currency}:${summary.from}`} /> {strings.homeSpent}
+          <MoneyFlow amount={Number(summary.expense)} currency={summary.currency} language={language} /> {strings.homeSpent}
         </b>
         <span className={cn(CAPTION, over && 'text-negative')} data-secret>{caption(summary, language)}</span>
       </span>

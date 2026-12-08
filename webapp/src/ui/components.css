@@ -1,35 +1,9 @@
 @layer components {
   .glass {
     position: relative;
-    isolation: isolate;
     border: none;
-    background: var(--glass-fill);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
+    background: radial-gradient(120% 70% at 18% 0%, var(--glass-sheen-soft), transparent 52%), var(--glass-fill);
     box-shadow: var(--glass-shadow);
-
-    &::before,
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-    }
-
-    &::before {
-      z-index: -1;
-      background: radial-gradient(120% 70% at 18% 0%, var(--glass-sheen), transparent 52%);
-      opacity: 0.7;
-    }
-
-    &::after {
-      padding: 1px;
-      background: linear-gradient(140deg, var(--glass-rim), var(--glass-edge-dim) 38%, var(--glass-edge-dim) 62%, var(--glass-rim-soft));
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-    }
   }
 
   .pressable {

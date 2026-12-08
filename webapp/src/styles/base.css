@@ -55,8 +55,10 @@ svg {
   vertical-align: baseline;
 }
 
-.react-modal-sheet-root {
-  z-index: 60;
+[data-app-hidden] *,
+[data-app-hidden] *::before,
+[data-app-hidden] *::after {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -70,35 +72,4 @@ svg {
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: var(--fade-duration);
-}
-
-:root[data-motion='forward']::view-transition-old(root) {
-  animation: screen-out-left var(--screen-duration) var(--screen-ease) both;
-}
-
-:root[data-motion='forward']::view-transition-new(root) {
-  animation: screen-in-right var(--screen-duration) var(--screen-ease) both;
-}
-
-:root[data-motion='back']::view-transition-old(root) {
-  animation: screen-out-right var(--screen-duration) var(--screen-ease) both;
-}
-
-:root[data-motion='back']::view-transition-new(root) {
-  animation: screen-in-left var(--screen-duration) var(--screen-ease) both;
-}
-
-:root[data-motion='dismiss']::view-transition-old(root),
-:root[data-motion='dismiss']::view-transition-new(root) {
-  animation: none;
-}
-
-::view-transition-group(operation-card) {
-  animation-duration: 0.32s;
-  animation-timing-function: cubic-bezier(0.3, 1.1, 0.4, 1);
 }

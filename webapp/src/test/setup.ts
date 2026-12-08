@@ -20,7 +20,6 @@ class StillResizeObserver {
 
 if (!('ResizeObserver' in globalThis)) Object.defineProperty(globalThis, 'ResizeObserver', { value: StillResizeObserver, writable: true })
 
-vi.mock('react-modal-sheet', () => import('./modalSheetMock'))
 vi.mock('@number-flow/react', () => import('./numberFlowMock'))
 vi.mock('canvas-confetti', () => ({ default: () => Promise.resolve() }))
 

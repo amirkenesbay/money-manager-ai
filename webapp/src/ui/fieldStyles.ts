@@ -4,7 +4,7 @@ export const FIELD_GROUP = 'm-0 flex min-w-0 flex-col gap-2.5 border-0 p-0 [&_le
 
 export const FIELD_MESSAGE = '-mt-2 px-2 text-xs font-action'
 
-export const TEXT_FIELD = 'min-h-13 rounded-pill border border-line bg-glass px-5 py-0 [line-height:inherit] text-input text-text shadow-glass-well outline-none backdrop-glass focus-visible:border-accent'
+export const TEXT_FIELD = 'min-h-13 rounded-pill border border-line bg-glass px-5 py-0 [line-height:inherit] text-input text-text shadow-glass-well outline-none focus-visible:border-accent'
 
 export const AMOUNT_FIELD = 'flex flex-col gap-1 rounded-card border border-line px-5 py-3.5 shadow-glass-well'
 

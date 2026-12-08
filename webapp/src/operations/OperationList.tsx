@@ -6,7 +6,6 @@ import { TaggedText } from './TaggedText'
 import { ImpactNote } from '../debts/ImpactNote'
 import { strings } from '../strings'
 import { SwipeRow } from '../ui/SwipeRow'
-import { OPERATION_CARD, shareElement } from '../ui/sharedElement'
 import { ROW_MOTION } from '../ui/motion'
 import type { OperationActions } from './operationActions'
 import { originalText } from '../operation/foreign'
@@ -24,17 +23,14 @@ export function OperationList({ operations, currency, language, userId, actions,
   onSelect: (operation: Operation) => void
 }) {
   return (
-    <ul className={cn(ROWS, 'gap-0 rounded-[1.5rem] bg-glass px-3.5 py-1 shadow-glass backdrop-glass')}>
+    <ul className={cn(ROWS, 'gap-0 rounded-[1.5rem] bg-glass px-3.5 py-1 shadow-glass')}>
       <AnimatePresence initial={false}>
       {operations.map((operation) => {
         const row = (
           <button
             type="button"
-            className={cn(ROW, 'pressable w-full rounded-none border-0 bg-transparent px-0 text-left shadow-none backdrop-none')}
-            onClick={(event) => {
-              shareElement(event.currentTarget, OPERATION_CARD)
-              onSelect(operation)
-            }}
+            className={cn(ROW, 'pressable w-full rounded-none border-0 bg-transparent px-0 text-left shadow-none')}
+            onClick={() => onSelect(operation)}
           >
             <GlassIcon emoji={operation.categoryIcon} />
             <span className={ROW_MAIN}>

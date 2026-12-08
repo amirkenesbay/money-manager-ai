@@ -4,11 +4,12 @@ import type { Account, AccountsOverview, Group } from '../api/types'
 import { strings } from '../strings'
 import { banksOf } from './accountLook'
 import type { AccountChange } from './accountChange'
-import { AccountScreen } from './AccountScreen'
+import { type AccountPanel, AccountScreen } from './AccountScreen'
 import { AccountsList } from './AccountsList'
 import { BankScreen } from './BankScreen'
 import { type ReconcileRecord, ReconcileScreen } from './ReconcileScreen'
 import { useOwners } from './owners'
+import { useDeferredAccountDelete } from './useDeferredAccountDelete'
 import { rememberAccounts, useAccounts } from './useAccounts'
 
 export interface AccountsNavigation {
@@ -35,19 +36,21 @@ export function AccountsScreen({ group, userId, language, initialBank, startCrea
   const owners = useOwners(group, userId)
   const [bankName, setBankName] = useState<string | null>(initialBank)
   const [accountId, setAccountId] = useState<string | null>(null)
+  const [initialPanel, setInitialPanel] = useState<AccountPanel | null>(null)
   const [overview, setOverview] = useState<AccountsOverview | null>(null)
   const [reconciling, setReconciling] = useState<Reconciling | null>(null)
   const [freshId, setFreshId] = useState<string | null>(null)
-  const current = overview ?? (accounts.state.status === 'ready' ? accounts.state.data : null)
-  const account = current?.accounts.find((candidate) => candidate.id === accountId) ?? null
-  const openBankName = account?.bank ?? bankName
-  const banks = current ? banksOf(current.accounts) : []
-  const bank = banks.find((candidate) => candidate.name === openBankName) ?? null
-
   const showOverview = (next: AccountsOverview | null) => {
     setOverview(next)
     if (next) rememberAccounts(group.id, next)
   }
+  const loaded = overview ?? (accounts.state.status === 'ready' ? accounts.state.data : null)
+  const deletion = useDeferredAccountDelete(group.id, () => { showOverview(null); accounts.reload() })
+  const current = loaded && { ...loaded, accounts: loaded.accounts.filter((candidate) => !deletion.hiddenIds.includes(candidate.id)) }
+  const account = current?.accounts.find((candidate) => candidate.id === accountId) ?? null
+  const openBankName = account?.bank ?? bankName
+  const banks = current ? banksOf(current.accounts) : []
+  const bank = banks.find((candidate) => candidate.name === openBankName) ?? null
 
   const changed = (change: AccountChange) => {
     showOverview(change.overview)
@@ -77,15 +80,20 @@ export function AccountsScreen({ group, userId, language, initialBank, startCrea
 
   const reconcile = (list: Account[]) => setReconciling({ place: list.length === 1 ? list[0].name : openBankName, accounts: list })
 
+  const openAccount = (id: string, panel: AccountPanel | null = null) => {
+    setInitialPanel(panel)
+    setAccountId(id)
+  }
+
   const leaveBank = () => (initialBank ? navigation.onBack() : setBankName(null))
 
   return (
     <LayoutGroup>
       {bank && account && (
-        <AccountScreen group={group} account={account} banks={banks} owners={owners} language={language} onBack={() => setAccountId(null)} onTransfer={navigation.onTransfer} onReconcile={reconcile} onChanged={changed} />
+        <AccountScreen group={group} account={account} banks={banks} owners={owners} language={language} initialPanel={initialPanel} onBack={() => setAccountId(null)} onTransfer={navigation.onTransfer} onReconcile={reconcile} onChanged={changed} />
       )}
       {bank && !account && (
-        <BankScreen group={group} bank={bank} freshId={freshId} banks={banks} owners={owners} language={language} onBack={leaveBank} onOpenAccount={setAccountId} onTransfer={navigation.onTransfer} onReconcile={reconcile} onChanged={changed} />
+        <BankScreen group={group} bank={bank} freshId={freshId} banks={banks} owners={owners} language={language} onBack={leaveBank} onOpenAccount={openAccount} onDeleteAccount={deletion.remove} onTransfer={navigation.onTransfer} onReconcile={reconcile} onChanged={changed} />
       )}
       {!bank && (
         <AccountsList

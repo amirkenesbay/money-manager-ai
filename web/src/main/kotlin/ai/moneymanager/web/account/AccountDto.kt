@@ -25,6 +25,11 @@ data class ReconcileRequest(
     val actualBalance: BigDecimal,
 )
 
+data class BankRenameRequest(
+    val name: String,
+    val newName: String?,
+)
+
 data class AccountOrderRequest(
     val accountIds: List<ObjectId>,
 )

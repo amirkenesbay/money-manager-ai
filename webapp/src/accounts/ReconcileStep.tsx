@@ -12,8 +12,7 @@ import { LIQUID_SPRING } from '../ui/liquid'
 import { CAPTION } from '../ui/textStyles'
 import { AccountIcon } from './AccountIcon'
 import { shapeOf, tintOf } from './accountLook'
-import { SLIDE_ENTER, SLIDE_SHOWN } from './accountMotion'
-import { ACCOUNTS_PAGE, SPACER } from './accountStyles'
+import { ACCOUNTS_PAGE, ENTER_SLIDE, SPACER } from './accountStyles'
 import { AmountReadout } from './AmountReadout'
 import { type DiffKind, diffKindOf, diffTextOf, isCredit, shownBalance, tubeWidths } from './reconcileMath'
 import { useAmountText } from './useAmountText'
@@ -51,7 +50,7 @@ export function ReconcileStep({ groupId, account, currency, language, money, hea
     onResolved(actual)
   }
   return (
-    <motion.div className={ACCOUNTS_PAGE} initial={SLIDE_ENTER} animate={SLIDE_SHOWN} transition={LIQUID_SPRING}>
+    <div className={cn(ACCOUNTS_PAGE, ENTER_SLIDE)}>
       {header}
       <div className="glass flex items-center gap-3.5 rounded-[28px] p-4">
         <AccountIcon shape={shapeOf(account)} tint={tintOf(account.color)} bank={account.bank} size="big" />
@@ -90,6 +89,6 @@ export function ReconcileStep({ groupId, account, currency, language, money, hea
             <Button className="flex-1" onClick={confirm}><CheckIcon />{strings.accountAgree}</Button>
           </div>
         )}
-    </motion.div>
+    </div>
   )
 }

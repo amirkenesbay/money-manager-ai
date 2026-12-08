@@ -3,7 +3,7 @@ import { AMOUNT } from '../ui/textStyles'
 
 export const TILES = 'grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-2.5'
 
-export const TILE = 'group flex min-h-18 flex-col items-center justify-center gap-1.5 rounded-row border-0 bg-glass px-0.5 py-1.5 text-xs font-label shadow-glass-sm backdrop-glass [transition:box-shadow_var(--press),transform_0.25s_cubic-bezier(0.3,1.4,0.5,1)] active:shadow-glass-well active:[transform:scale(0.94)] aria-pressed:text-accent aria-pressed:shadow-glass-well'
+export const TILE = 'group flex min-h-18 flex-col items-center justify-center gap-1.5 rounded-row border-0 bg-glass px-0.5 py-1.5 text-xs font-label shadow-glass-sm [transition:box-shadow_var(--press),transform_0.25s_cubic-bezier(0.3,1.4,0.5,1)] active:shadow-glass-well active:[transform:scale(0.94)] aria-pressed:text-accent aria-pressed:shadow-glass-well'
 
 export const TILE_ICON = 'text-[1.25rem] group-aria-pressed:animate-[tile-pick_0.35s_cubic-bezier(0.3,1.6,0.5,1)]'
 
@@ -11,7 +11,7 @@ export const TILE_NAME = 'max-w-full truncate'
 
 export const DATE_CHIPS = 'flex gap-2.5'
 
-export const DATE_CHIP = 'min-h-touch grow rounded-pill border-0 bg-glass px-2 text-xs font-label shadow-glass-sm backdrop-glass [transition:box-shadow_var(--press),color_var(--press)] aria-pressed:text-accent aria-pressed:shadow-glass-well'
+export const DATE_CHIP = 'min-h-touch grow rounded-pill border-0 bg-glass px-2 text-xs font-label shadow-glass-sm [transition:box-shadow_var(--press),color_var(--press)] aria-pressed:text-accent aria-pressed:shadow-glass-well'
 
 export const DATE_CHIP_ICON = cn(DATE_CHIP, 'inline-flex w-touch grow-0 items-center justify-center p-0')
 
@@ -35,6 +35,6 @@ export const ENTRY_CURRENCY = 'flex-none text-[2.25rem] font-action text-muted'
 
 export const ENTRY_BAR = '-mx-gutter -my-2 flex items-center gap-1.5 overflow-x-auto px-gutter py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 
-export const BAR_AFTER_ENTRY = 'static mt-3 bg-none pt-0 backdrop-none'
+export const BAR_AFTER_ENTRY = 'static mt-3 bg-none pt-0'
 
 export const FORM_KEYPAD = 'flex flex-1 flex-col gap-2'

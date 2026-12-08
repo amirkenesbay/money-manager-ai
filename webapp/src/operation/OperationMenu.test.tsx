@@ -5,8 +5,6 @@ import { strings } from '../strings'
 import { operation } from '../test/fixtures'
 import { OperationMenu } from './OperationMenu'
 
-vi.mock('react-modal-sheet', () => import('../test/modalSheetMock'))
-
 const renderMenu = (onMoveToAccount?: () => void) => {
   const onClose = vi.fn()
   render(<OperationMenu operation={operation()} currency="KZT" language="ru" onRepeat={vi.fn()} onRecurring={vi.fn()} onMoveToAccount={onMoveToAccount} onCopy={vi.fn()} onDelete={vi.fn()} onClose={onClose} />)

@@ -5,7 +5,7 @@ import { DIVIDE, MINUS, PLUS, TIMES } from './calc'
 import { BACKSPACE, CLEAR, type PadKey } from './padKeys'
 import { cn } from '../ui/cn'
 
-const PAD_KEY = 'grid h-[clamp(2.375rem,calc((var(--app-height)-var(--inset-top)-var(--inset-bottom)-var(--entry-reserve,26rem))/5),3.5rem)] place-items-center rounded-[1.125rem] border-0 bg-glass font-text text-[1.625rem] text-text tabular-nums shadow-glass-sm backdrop-glass [-webkit-tap-highlight-color:transparent] [transition:transform_var(--press)] active:[transform:scale(0.95)] motion-reduce:transition-none motion-reduce:active:[transform:none]'
+const PAD_KEY = 'grid h-[clamp(2.375rem,calc((var(--app-height)-var(--inset-top)-var(--inset-bottom)-var(--entry-reserve,26rem))/5),3.5rem)] place-items-center rounded-[1.125rem] border-0 bg-glass font-text text-[1.625rem] text-text tabular-nums shadow-glass-sm [-webkit-tap-highlight-color:transparent] [transition:transform_var(--press)] active:[transform:scale(0.95)] motion-reduce:transition-none motion-reduce:active:[transform:none]'
 const KIND: Record<PadButton['kind'], string> = {
   digit: '',
   operator: 'bg-glass-strong font-action',

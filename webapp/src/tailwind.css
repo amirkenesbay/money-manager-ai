@@ -80,21 +80,6 @@
   backdrop-filter: var(--glass-blur);
 }
 
-@utility backdrop-none {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-@utility backdrop-dock {
-  -webkit-backdrop-filter: var(--dock-blur);
-  backdrop-filter: var(--dock-blur);
-}
-
-@utility backdrop-sheet {
-  -webkit-backdrop-filter: var(--glass-sheet-blur);
-  backdrop-filter: var(--glass-sheet-blur);
-}
-
 @utility mask-fade-bottom {
   -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
   mask-image: linear-gradient(to bottom, #000 70%, transparent);
@@ -247,6 +232,22 @@
   to { opacity: 0; transform: scale(1.35); }
 }
 
+@keyframes acc-enter-card {
+  from { opacity: 0; transform: translateY(40px) scale(0.94); }
+}
+
+@keyframes acc-enter-grow {
+  from { opacity: 0.4; transform: scale(0.9, 0.6); }
+}
+
+@keyframes acc-enter-rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+
+@keyframes acc-enter-slide {
+  from { opacity: 0; transform: translateX(40%) scale(0.92); }
+}
+
 @keyframes appear {
   from { opacity: 0; transform: translateY(0.5rem); }
 }
@@ -257,22 +258,6 @@
 
 @keyframes drop-in {
   from { opacity: 0; transform: translate(-50%, -1rem); }
-}
-
-@keyframes screen-in-right {
-  from { opacity: 0; transform: translateX(30%); }
-}
-
-@keyframes screen-out-left {
-  to { opacity: 0; transform: translateX(-15%); }
-}
-
-@keyframes screen-in-left {
-  from { opacity: 0; transform: translateX(-15%); }
-}
-
-@keyframes screen-out-right {
-  to { opacity: 0; transform: translateX(30%); }
 }
 
 @keyframes levitate {
@@ -286,7 +271,7 @@
 }
 
 @keyframes island-open {
-  from { width: 7rem; min-height: 2.25rem; border-radius: 1.125rem; }
+  from { opacity: 0; transform: scale(0.35, 0.7); }
 }
 
 @keyframes island-content {
@@ -294,9 +279,8 @@
 }
 
 @keyframes island-close {
-  25% { width: min(100%, var(--column)); }
   70% { opacity: 1; }
-  to { width: 7rem; min-height: 2.25rem; border-radius: 1.125rem; opacity: 0; }
+  to { opacity: 0; transform: scale(0.35, 0.7); }
 }
 
 @keyframes island-content-out {
@@ -304,7 +288,7 @@
 }
 
 @keyframes meter-fill {
-  from { width: 0; }
+  from { transform: scaleX(0); }
 }
 
 @keyframes thinking-orbit {
@@ -324,19 +308,14 @@
   to { max-height: 0; margin: 0; opacity: 0; }
 }
 
-@keyframes glass-float-1 {
-  33% { transform: translate(110px, 60px) scale(1.18); }
-  66% { transform: translate(30px, 140px) scale(0.9); }
+@keyframes menu-pop {
+  0% { transform: scale(0.2, 0.08); opacity: 0; }
+  60% { transform: scale(1.04, 1.03); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
-@keyframes glass-float-2 {
-  30% { transform: translate(-120px, 80px) scale(1.15); }
-  65% { transform: translate(-40px, -70px) scale(0.92); }
-}
-
-@keyframes glass-float-3 {
-  40% { transform: translate(90px, -110px) scale(1.2); }
-  75% { transform: translate(-80px, -30px) scale(0.9); }
+@keyframes row-lift {
+  to { transform: scale(1.04); }
 }
 
 @keyframes dock-in {

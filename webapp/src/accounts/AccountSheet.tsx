@@ -5,6 +5,7 @@ import { formatCurrentMonth, formatMoney } from '../format'
 import { LIQUID_SPRING, useLiquidKick } from '../ui/liquid'
 import { strings } from '../strings'
 import { Button } from '../ui/Button'
+import { ConfirmSheet } from '../ui/ConfirmSheet'
 import { NameField } from '../ui/NameField'
 import { Sheet } from '../ui/Sheet'
 import { useSubmit } from '../ui/useSubmit'
@@ -23,7 +24,7 @@ import { useAccountLimit } from './useAccountLimit'
 import { cn } from '../ui/cn'
 import { RING } from './accountStyles'
 import { FIELD_LABEL } from '../ui/fieldStyles'
-import { CAPTION, ERROR_TEXT, SHEET_TITLE } from '../ui/textStyles'
+import { ERROR_TEXT, HINT, SHEET_TITLE } from '../ui/textStyles'
 import { AmountRow, OwnerChoice } from './AccountSheetParts'
 import { selectionTick } from '../telegram/haptics'
 
@@ -69,15 +70,6 @@ export function AccountSheet({ groupId, banks, owners, account, currency, langua
   const save = async () => {
     const result = await submit.run(() => updateAccount(groupId, account.id, { ...input, name, bank: input.bank.trim() }), strings.saveFailed)
     if (result.ok) onDone({ overview: result.value, toast: strings.accountSaved })
-  }
-
-  const remove = async () => {
-    if (!confirmingDelete) {
-      setConfirmingDelete(true)
-      return
-    }
-    const result = await submit.run(() => deleteAccount(groupId, account.id), strings.saveFailed)
-    if (result.ok) onDone({ overview: null, toast: strings.accountDeleted })
   }
 
   if (amountField === 'monthlyLimit') {
@@ -130,8 +122,13 @@ export function AccountSheet({ groupId, banks, owners, account, currency, langua
       {credit && <AmountRow label={strings.accountLimitLabel} value={input.creditLimit ? money(input.creditLimit) : '—'} onClick={() => setAmountField('limit')} />}
       {error && <p className={ERROR_TEXT} role="alert">{error.message}</p>}
       <Button disabled={!valid || submit.pending} onClick={save}>{submit.pending ? strings.saving : strings.save}</Button>
-      {confirmingDelete && <p className={CAPTION} role="status">{strings.accountDeleteHint}</p>}
-      <Button variant="secondary" className={confirmingDelete ? 'text-negative' : undefined} disabled={submit.pending} onClick={remove}>{strings.accountDelete}</Button>
+      <Button variant="secondary" className="text-negative" disabled={submit.pending} onClick={() => setConfirmingDelete(true)}>{strings.accountDelete}</Button>
+      {confirmingDelete && (
+        <ConfirmSheet title={strings.accountDelete} confirmLabel={strings.delete} onConfirm={() => deleteAccount(groupId, account.id)}
+          onDone={() => onDone({ overview: null, toast: strings.accountDeleted })} onClose={() => setConfirmingDelete(false)}>
+          <p className={HINT}>{strings.accountDeleteHint}</p>
+        </ConfirmSheet>
+      )}
     </Sheet>
   )
 }

@@ -48,7 +48,7 @@ export function NewAccountPreview({ bank, color, kind, name, typedName, amount, 
             : <span className={cn(NAME, CARD_TEXT_SHADOW)}>{name}</span>}
           <button type="button" className={PEN} aria-label={strings.accountNameLabel} onClick={() => setRenaming(true)}><PencilIcon /></button>
         </span>
-        <MoneyFlow amount={amount} currency={currency} language={language} memoryKey="new-account-preview" className={cn(AMOUNT, 'relative origin-left text-[1.875rem] font-bold', CARD_TEXT_SHADOW, amount === 0 && DIMMED_ZERO)} />
+        <MoneyFlow amount={amount} currency={currency} language={language} className={cn(AMOUNT, 'relative origin-left text-[1.875rem] font-bold', CARD_TEXT_SHADOW, amount === 0 && DIMMED_ZERO)} />
         <span className={cn(TAG, tagKick)}>{tag}</span>
       </div>
     </motion.div>

@@ -14,7 +14,7 @@ import { useBackgroundFeedback } from './useBackgroundFeedback'
 import { type Attachment, useFeedbackFiles } from './useFeedbackFiles'
 
 const ACCEPTED_FILES = 'image/jpeg,image/png,image/webp,video/mp4,video/quicktime'
-const FIELD = 'min-h-30 w-full resize-none rounded-card border border-line bg-glass p-4 text-input text-text shadow-glass-well outline-none backdrop-glass placeholder:text-muted focus-visible:border-accent'
+const FIELD = 'min-h-30 w-full resize-none rounded-card border border-line bg-glass p-4 text-input text-text shadow-glass-well outline-none placeholder:text-muted focus-visible:border-accent'
 const FILES_ROW = 'flex items-center gap-2.5'
 const THUMB = 'relative size-[4.5rem] flex-none overflow-hidden rounded-[1.125rem] shadow-glass-sm'
 const VIDEO_THUMB = 'grid place-items-center bg-linear-to-br from-tone-violet to-[#3b2f9a] text-white'

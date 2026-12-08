@@ -13,8 +13,6 @@ export const ACCOUNT_COLORS: Record<AccountColor, string> = {
   PINK: '#f06fb0',
 }
 
-export const cardLayoutId = (bank: string) => `acc-card-${bank}`
-
 export const PALETTE = Object.keys(ACCOUNT_COLORS) as AccountColor[]
 
 export const ACCOUNT_KINDS: AccountKind[] = ['CARD', 'DEPOSIT', 'CREDIT']

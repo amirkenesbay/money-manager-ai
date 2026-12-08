@@ -10,7 +10,7 @@ import { ScreenHeader } from '../ui/ScreenHeader'
 import { cn } from '../ui/cn'
 import { CAPTION, HINT } from '../ui/textStyles'
 
-const CROWN = 'flex size-24 items-center justify-center rounded-full bg-glass shadow-glass backdrop-glass'
+const CROWN = 'flex size-24 items-center justify-center rounded-full bg-glass shadow-glass'
 const CROWN_CORE = 'flex size-[4.25rem] items-center justify-center rounded-full bg-accent text-on-accent shadow-glass-accent'
 const CRYSTAL_INPUT = {}
 

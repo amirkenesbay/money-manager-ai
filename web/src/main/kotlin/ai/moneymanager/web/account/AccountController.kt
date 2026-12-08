@@ -27,11 +27,13 @@ import org.bson.types.ObjectId
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import java.math.BigDecimal
@@ -116,6 +118,25 @@ class AccountController(
         if (!accountService.delete(groupId, accountId)) throw notFound()
     }
 
+    @DeleteMapping("/banks")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun deleteBank(user: UserInfo, @PathVariable groupId: ObjectId, @RequestParam name: String) {
+        val group = groupAccessGuard.requireMember(user, groupId)
+        val bank = name.trim()
+        requireBankManager(user, group, bank)
+        if (!accountService.deleteBank(groupId, bank)) throw notFound()
+    }
+
+    @PatchMapping("/banks")
+    fun renameBank(user: UserInfo, @PathVariable groupId: ObjectId, @RequestBody request: BankRenameRequest): AccountsResponse {
+        val group = groupAccessGuard.requireMember(user, groupId)
+        val newName = requireName(request.newName, MAX_ACCOUNT_NAME_LENGTH)
+        val bank = request.name.trim()
+        requireBankManager(user, group, bank)
+        if (!accountService.renameBank(groupId, bank, newName)) throw notFound()
+        return overviewOf(user, group)
+    }
+
     @GetMapping("/transfers")
     fun transfers(user: UserInfo, @PathVariable groupId: ObjectId): List<TransferResponse> {
         groupAccessGuard.requireMember(user, groupId)
@@ -149,6 +170,12 @@ class AccountController(
     private fun requireAccountManager(user: UserInfo, group: MoneyGroup, accountId: ObjectId) {
         val account = accountService.account(checkNotNull(group.id), accountId) ?: throw notFound()
         if (!canManage(user, group, account.ownerId)) throw ApiException(ApiErrorCode.FORBIDDEN, ACCOUNT_OWNER_ONLY_KEY)
+    }
+
+    private fun requireBankManager(user: UserInfo, group: MoneyGroup, bank: String) {
+        val accounts = accountService.bankAccounts(checkNotNull(group.id), bank)
+        if (accounts.isEmpty()) throw notFound()
+        if (!accounts.all { canManage(user, group, it.ownerId) }) throw ApiException(ApiErrorCode.FORBIDDEN, ACCOUNT_OWNER_ONLY_KEY)
     }
 
     private fun canManage(user: UserInfo, group: MoneyGroup, ownerId: Long?): Boolean =
