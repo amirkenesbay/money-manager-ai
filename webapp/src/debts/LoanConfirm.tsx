@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { serverMessage } from '../api/client'
 import type { Group, VoiceLoan } from '../api/types'
-import { formatDayLabel, formatMoney, joinMeta } from '../format'
+import { formatDayLabel, formatMoney } from '../format'
 import { strings } from '../strings'
 import { notifyOutcome } from '../telegram/haptics'
 import { BottomBar } from '../ui/BottomBar'
 import { Button } from '../ui/Button'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { StateView } from '../ui/StateView'
+import type { ToastMessage } from '../ui/Toast'
+import { loanToast } from './loanToast'
 import { createLoan, repayLoan } from './loansApi'
 import { burstConfetti } from '../ui/celebrate'
 import { cn } from '../ui/cn'
@@ -24,7 +26,7 @@ export function LoanConfirm({ group, language, loan, onSayAgain, againLabel = st
   onSayAgain: () => void
   againLabel?: string
   onClose: () => void
-  onSaved: (title: string, detail: string) => void
+  onSaved: (toast: ToastMessage) => void
 }) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -51,10 +53,10 @@ export function LoanConfirm({ group, language, loan, onSayAgain, againLabel = st
       if (repayment && loan.loanId) {
         const saved = await repayLoan(group.id, loan.loanId, amount)
         if (!saved.open) burstConfetti()
-        onSaved(saved.open ? strings.loanRepaid : strings.loanClosed, joinMeta([saved.person, money(amount)]))
+        onSaved(loanToast(saved.open ? strings.loanRepaid : strings.loanClosed, 'saved', money(amount)))
       } else {
         const saved = await createLoan(group.id, { direction: loan.direction, person: loan.person, amount, dueDate: loan.dueDate, note: loan.note })
-        onSaved(strings.loanSaved, joinMeta([saved.person, money(saved.amount)]))
+        onSaved(loanToast(strings.loanSaved, 'saved', money(saved.amount)))
       }
       notifyOutcome('success')
     } catch (failure) {

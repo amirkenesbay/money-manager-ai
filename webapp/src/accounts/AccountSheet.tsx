@@ -10,7 +10,7 @@ import { NameField } from '../ui/NameField'
 import { Sheet } from '../ui/Sheet'
 import { useSubmit } from '../ui/useSubmit'
 import { AccountIcon } from './AccountIcon'
-import type { AccountChange } from './accountChange'
+import { type AccountChange, accountToast } from './accountChange'
 import { ACCOUNT_KINDS, type Bank, isCashBank, kindShape, PALETTE, type PresetBank, tintOf } from './accountLook'
 import { accountCaption, MAX_NAME_LENGTH } from './accountNaming'
 import { type AccountInput, deleteAccount, updateAccount } from './accountsApi'
@@ -50,7 +50,7 @@ export function AccountSheet({ groupId, banks, owners, account, currency, langua
   const [amountField, setAmountField] = useState<AmountField | null>(null)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const submit = useSubmit()
-  const limits = useAccountLimit(groupId, account.id, onDone)
+  const limits = useAccountLimit(groupId, account, onDone)
   const credit = input.kind === 'CREDIT'
   const debt = Math.max(0, -Number(input.initialBalance))
   const valid = input.bank.trim() !== ''
@@ -69,7 +69,7 @@ export function AccountSheet({ groupId, banks, owners, account, currency, langua
 
   const save = async () => {
     const result = await submit.run(() => updateAccount(groupId, account.id, { ...input, name, bank: input.bank.trim() }), strings.saveFailed)
-    if (result.ok) onDone({ overview: result.value, toast: strings.accountSaved })
+    if (result.ok) onDone({ overview: result.value, toast: accountToast(strings.accountSaved, 'changed', name) })
   }
 
   if (amountField === 'monthlyLimit') {
@@ -125,7 +125,7 @@ export function AccountSheet({ groupId, banks, owners, account, currency, langua
       <Button variant="secondary" className="text-negative" disabled={submit.pending} onClick={() => setConfirmingDelete(true)}>{strings.accountDelete}</Button>
       {confirmingDelete && (
         <ConfirmSheet title={strings.accountDelete} confirmLabel={strings.delete} onConfirm={() => deleteAccount(groupId, account.id)}
-          onDone={() => onDone({ overview: null, toast: strings.accountDeleted })} onClose={() => setConfirmingDelete(false)}>
+          onDone={() => onDone({ overview: null, toast: accountToast(strings.accountDeleted, 'deleted', account.name) })} onClose={() => setConfirmingDelete(false)}>
           <p className={HINT}>{strings.accountDeleteHint}</p>
         </ConfirmSheet>
       )}

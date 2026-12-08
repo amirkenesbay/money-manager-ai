@@ -37,7 +37,7 @@ export function TransferScreen({ group, userId, language, initialFromId, initial
   initialAmount: string
   onBack: () => void
   onExit: () => void
-  onDone: (detail: string) => void
+  onDone: (amount: string) => void
 }) {
   const accounts = useAccounts(group.id)
   const owners = useOwners(group, userId)
@@ -63,7 +63,7 @@ function TransferFields({ group, owners, language, overview, start, onBack, onEx
   start: TransferStart
   onBack: () => void
   onExit: () => void
-  onDone: (detail: string) => void
+  onDone: (amount: string) => void
 }) {
   const form = useTransferForm({ group, language, overview, start, onDone })
   const [sheet, setSheet] = useState<TransferSheet | null>(null)

@@ -20,6 +20,7 @@ import { describeRepeat } from './recurrence'
 import { fetchRecurring, setRecurringActive } from './recurringApi'
 import { RecurringForm } from './RecurringForm'
 import { cn } from '../ui/cn'
+import type { ToastChange } from '../ui/Toast'
 import { REMINDER_OPEN, REMINDER_ROW } from '../reminders/reminderStyles'
 import { TOTALS_LINE } from '../ui/styles'
 import { AMOUNT, CAPTION } from '../ui/textStyles'
@@ -45,10 +46,10 @@ export function RecurringScreen({ me, group, onMeChanged, notify, onBack }: {
   const items = recurring.state.status === 'ready' ? recurring.state.data.items : []
   const money = (type: RecurringPayment['type'], amount: string) => formatSignedMoney(type, amount, group.currency, me.language)
 
-  const done = (title: string, payment: RecurringPayment) => {
+  const done = (title: string, change: ToastChange, payment: RecurringPayment) => {
     recurring.reload()
     setMode({ kind: 'list' })
-    notify({ title, detail: paymentName(payment) })
+    notify({ title, subject: { emoji: payment.categoryIcon, label: paymentName(payment), change } })
   }
 
   const toggle = async (payment: RecurringPayment, active: boolean) => {
@@ -58,14 +59,14 @@ export function RecurringScreen({ me, group, onMeChanged, notify, onBack }: {
       recurring.reload()
     } catch {
       notifyOutcome('error')
-      notify({ title: strings.toggleFailed })
+      notify({ tone: 'error', title: strings.toggleFailed })
     } finally {
       setToggling(null)
     }
   }
 
   const toggleHeadsUp = (enabled: boolean) => {
-    updateMe({ recurringHeadsUp: enabled }).then(onMeChanged).catch(() => notify({ title: strings.toggleFailed }))
+    updateMe({ recurringHeadsUp: enabled }).then(onMeChanged).catch(() => notify({ tone: 'error', title: strings.toggleFailed }))
   }
 
   if (mode.kind === 'form') {
@@ -74,8 +75,8 @@ export function RecurringScreen({ me, group, onMeChanged, notify, onBack }: {
         group={group}
         payment={mode.payment}
         onBack={() => setMode({ kind: 'list' })}
-        onSaved={(payment, created) => done(created ? strings.recurringCreatedToast : strings.recurringSavedToast, payment)}
-        onDeleted={(payment) => done(strings.recurringDeletedToast, payment)}
+        onSaved={(payment, created) => done(created ? strings.recurringCreatedToast : strings.recurringSavedToast, created ? 'saved' : 'changed', payment)}
+        onDeleted={(payment) => done(strings.recurringDeletedToast, 'deleted', payment)}
       />
     )
   }

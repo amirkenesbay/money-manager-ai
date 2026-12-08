@@ -1,4 +1,5 @@
 import { type CSSProperties, useState } from 'react'
+import type { RepeatOutcome } from '../recurring/repeatOperation'
 import { tourTarget } from '../onboarding/tourTarget'
 import { ScreenTour } from '../onboarding/ScreenTour'
 import type { Category, CategoryType, Currency, Group, Operation, RecurrenceUnit } from '../api/types'
@@ -53,7 +54,7 @@ const RESERVE_WITH_ONE = '30rem'
 const RESERVE_WITH_BOTH = '34rem'
 type FormSheet = 'category' | 'date' | 'details' | 'currency' | 'rate' | 'balance' | 'account'
 
-export type SaveResult = { operation: Operation; created: boolean; note?: string }
+export type SaveResult = { operation: Operation; created: boolean; repeat?: RepeatOutcome }
 
 export function OperationForm({ group, userId, language, operation, initialType = 'EXPENSE', initialCategoryId, initialCurrency, initialAmount, initialBank, initialAccountId, onBack, onSaved, onDeleted, onBalanceChanged, onTransfer }: {
   group: Group

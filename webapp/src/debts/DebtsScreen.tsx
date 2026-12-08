@@ -3,7 +3,7 @@ import { tourTarget } from '../onboarding/tourTarget'
 import { ScreenTour } from '../onboarding/ScreenTour'
 import { serverMessage } from '../api/client'
 import type { Group, Loan, LoanDirection, Me } from '../api/types'
-import { formatMoney, joinMeta } from '../format'
+import { formatMoney } from '../format'
 import { strings } from '../strings'
 import { notifyOutcome } from '../telegram/haptics'
 import { BottomBar } from '../ui/BottomBar'
@@ -18,6 +18,7 @@ import { AmountSheet } from './AmountSheet'
 import { burstConfetti, flyCoins } from '../ui/celebrate'
 import { recordSettlement, remindDebtor, undoSettlement } from './debtsApi'
 import { LoanDetail } from './LoanDetail'
+import { loanToast } from './loanToast'
 import { LoanForm } from './LoanForm'
 import { repayLoan, undoRepayment } from './loansApi'
 import { useDebts } from './useDebts'
@@ -44,20 +45,18 @@ export function DebtsScreen({ me, group, notify, onBack }: { me: Me; group: Grou
       debts.reload()
     } catch (error) {
       notifyOutcome('error')
-      notify({ title: serverMessage(error) ?? strings.saveFailed })
+      notify({ tone: 'error', title: serverMessage(error) ?? strings.saveFailed })
     }
   }
 
-  const undoSettled = (settlementId: string) => void run(() => undoSettlement(group.id, settlementId), () => ({ title: strings.debtUndone }))
+  const undoSettled = (settlementId: string) => void run(() => undoSettlement(group.id, settlementId), () => loanToast(strings.debtUndone, 'deleted'))
 
   const repay = (loan: Loan, amount: string) => void run(() => repayLoan(group.id, loan.id, amount).then((saved) => {
     if (!saved.open) burstConfetti()
     return saved
-  }), (saved) => ({
-    title: saved.open ? strings.loanRepaid : strings.loanClosed,
-    detail: money(amount),
-    celebrate: !saved.open,
-    action: { label: strings.undo, onClick: () => void run(() => undoRepayment(group.id, loan.id, saved.repayments[0].id), () => ({ title: strings.debtUndone })) },
+  }), (saved) => loanToast(saved.open ? strings.loanRepaid : strings.loanClosed, 'saved', money(amount), {
+    label: strings.undo,
+    onClick: () => void run(() => undoRepayment(group.id, loan.id, saved.repayments[0].id), () => loanToast(strings.debtUndone, 'deleted', money(amount))),
   }))
 
   if (view.kind === 'new') {
@@ -69,7 +68,7 @@ export function DebtsScreen({ me, group, notify, onBack }: { me: Me; group: Grou
         initialDirection={view.direction}
         onBack={toList}
         onSaved={(loan) => {
-          notify({ title: strings.loanSaved, detail: joinMeta([loan.person, money(loan.amount)]) })
+          notify(loanToast(strings.loanSaved, 'saved', money(loan.amount)))
           debts.reload()
           toList()
         }}
@@ -86,8 +85,8 @@ export function DebtsScreen({ me, group, notify, onBack }: { me: Me; group: Grou
         language={me.language}
         onBack={toList}
         onRepay={repay}
-        onDeleted={() => {
-          notify({ title: strings.loanDeleted })
+        onDeleted={(deleted) => {
+          notify(loanToast(strings.loanDeleted, 'deleted', money(deleted.amount)))
           debts.reload()
           toList()
         }}
@@ -108,7 +107,7 @@ export function DebtsScreen({ me, group, notify, onBack }: { me: Me; group: Grou
           userId={me.userId}
           language={me.language}
           onOpenLoan={(loanId) => setView({ kind: 'loan', loanId })}
-          onRemind={(debt) => void run(() => remindDebtor(group.id, debt.userId), () => ({ title: strings.debtReminded }))}
+          onRemind={(debt) => void run(() => remindDebtor(group.id, debt.userId), () => loanToast(strings.debtReminded, 'saved'))}
           onRepay={setRepayment}
           onUndo={undoSettled}
         />
@@ -130,11 +129,7 @@ export function DebtsScreen({ me, group, notify, onBack }: { me: Me; group: Grou
               if (total && repayment.toId === me.userId) flyCoins(repayment.origin, total)
               else if (total) flyCoins(total, repayment.origin)
               return settlement
-            }), (settlement) => ({
-              title: strings.debtSaved,
-              detail: money(amount),
-              action: { label: strings.undo, onClick: () => undoSettled(settlement.id) },
-            }))
+            }), (settlement) => loanToast(strings.debtSaved, 'saved', money(amount), { label: strings.undo, onClick: () => undoSettled(settlement.id) }))
           }}
           onClose={() => setRepayment(null)}
         />

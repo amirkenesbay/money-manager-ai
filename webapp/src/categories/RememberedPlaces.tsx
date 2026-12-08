@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import type { Category, CategoryType } from '../api/types'
+import type { Category, CategoryRule, CategoryType } from '../api/types'
 import { useAsync } from '../api/useAsync'
 import { strings } from '../strings'
 import { TrashIcon } from '../ui/icons'
@@ -22,13 +22,13 @@ export function RememberedPlaces({ groupId, type, categories, notify }: {
   const ofType = rules.state.data.filter((rule) => categories.some((category) => category.id === rule.categoryId && category.type === type))
   if (ofType.length === 0) return null
 
-  const forget = async (ruleId: string) => {
+  const forget = async (rule: CategoryRule) => {
     try {
-      await forgetCategoryRule(groupId, ruleId)
+      await forgetCategoryRule(groupId, rule.id)
       rules.reload()
-      notify({ title: strings.placeForgottenToast })
+      notify({ title: strings.placeForgottenToast, subject: { emoji: rule.categoryIcon, label: rule.place, change: 'deleted' } })
     } catch {
-      notify({ title: strings.deleteFailed })
+      notify({ tone: 'error', title: strings.deleteFailed })
     }
   }
 
@@ -42,7 +42,7 @@ export function RememberedPlaces({ groupId, type, categories, notify }: {
               <span className={ROW_TITLE}>{strings.rememberedPlace(rule.place)}</span>
               <span className={CAPTION}>{rule.categoryIcon} {rule.categoryName}</span>
             </span>
-            <button type="button" className={cn(ROUND_BUTTON, 'pressable press-well text-muted')} aria-label={strings.forgetPlace(rule.place)} onClick={() => void forget(rule.id)}>
+            <button type="button" className={cn(ROUND_BUTTON, 'pressable press-well text-muted')} aria-label={strings.forgetPlace(rule.place)} onClick={() => void forget(rule)}>
               <TrashIcon />
             </button>
           </li>

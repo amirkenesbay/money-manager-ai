@@ -5,12 +5,13 @@ import { createOperation, deleteOperation } from '../operations/operationsApi'
 import { operationInputOf } from '../operations/operationInput'
 import { strings } from '../strings'
 import { notifyOutcome } from '../telegram/haptics'
-import type { ToastMessage } from '../ui/Toast'
+import type { ToastChange, ToastMessage, ToastSubject } from '../ui/Toast'
 
 interface MutationContext {
   groupId: string
   refresh: () => void
   summary: (operation: Operation) => string | undefined
+  look: (operation: Operation) => Omit<ToastSubject, 'change'> | undefined
   toast: { show: (message: ToastMessage) => void; hide: () => void }
 }
 
@@ -20,7 +21,7 @@ interface Attempt {
   haptic?: boolean
 }
 
-export function useOperationMutations({ groupId, refresh, summary, toast }: MutationContext) {
+export function useOperationMutations({ groupId, refresh, summary, look, toast }: MutationContext) {
   const attempt = async ({ run, failure = strings.saveFailed, haptic = true }: Attempt) => {
     try {
       const message = await run()
@@ -29,11 +30,15 @@ export function useOperationMutations({ groupId, refresh, summary, toast }: Muta
       toast.show(message)
     } catch {
       if (haptic) notifyOutcome('error')
-      toast.show({ title: failure })
+      toast.show({ tone: 'error', title: failure })
     }
   }
 
-  const listDetail = (operations: Operation[]) => (operations.length === 1 ? summary(operations[0]) : strings.savedCount(operations.length))
+  const operationToast = (title: string, operations: Operation[], change: ToastChange, action?: ToastMessage['action']): ToastMessage => {
+    const single = operations.length === 1 ? look(operations[0]) : undefined
+    if (!single) return { title, subject: { kind: 'pay', label: strings.savedCount(operations.length), change }, action }
+    return { title, subject: { ...single, change }, action }
+  }
 
   const undo = (operations: Operation[]) => {
     toast.hide()
@@ -41,7 +46,7 @@ export function useOperationMutations({ groupId, refresh, summary, toast }: Muta
       failure: strings.undoFailed,
       run: async () => {
         await Promise.all(operations.map((operation) => deleteOperation(groupId, operation.id)))
-        return { title: strings.undoneToast, detail: listDetail(operations) }
+        return operationToast(strings.undoneToast, operations, 'deleted')
       },
     })
   }
@@ -52,7 +57,7 @@ export function useOperationMutations({ groupId, refresh, summary, toast }: Muta
       haptic: false,
       run: async () => {
         await createOperation(groupId, operationInputOf(operation))
-        return { title: strings.restoredToast, detail: summary(operation) }
+        return operationToast(strings.restoredToast, [operation], 'saved')
       },
     })
   }
@@ -60,7 +65,7 @@ export function useOperationMutations({ groupId, refresh, summary, toast }: Muta
   const remove = (operation: Operation) => attempt({
     run: async () => {
       await deleteOperation(groupId, operation.id)
-      return { title: strings.deletedToast, detail: summary(operation), action: { label: strings.undo, onClick: () => void restore(operation) } }
+      return operationToast(strings.deletedToast, [operation], 'deleted', { label: strings.undo, onClick: () => void restore(operation) })
     },
   })
 
@@ -70,7 +75,7 @@ export function useOperationMutations({ groupId, refresh, summary, toast }: Muta
       haptic: false,
       run: async () => {
         await moveOperationToAccount(groupId, operation.id, accountId)
-        return { title: strings.undoneToast }
+        return { title: strings.undoneToast, subject: { emoji: operation.categoryIcon, change: 'deleted' } }
       },
     })
   }
@@ -80,7 +85,7 @@ export function useOperationMutations({ groupId, refresh, summary, toast }: Muta
     return attempt({
       run: async () => {
         const moved = await moveOperationToAccount(groupId, operation.id, account.id)
-        return { title: strings.accountMoved(operation.categoryName, account.name), action: { label: strings.undo, onClick: () => void moveBack(moved, operation.accountId ?? null) } }
+        return { title: strings.accountMoved(operation.categoryName, account.name), subject: { emoji: operation.categoryIcon, label: account.name, change: 'changed' }, action: { label: strings.undo, onClick: () => void moveBack(moved, operation.accountId ?? null) } }
       },
     })
   }
@@ -88,7 +93,7 @@ export function useOperationMutations({ groupId, refresh, summary, toast }: Muta
   const repeatToday = (operation: Operation) => attempt({
     run: async () => {
       const created = await createOperation(groupId, operationInputOf(operation, toIsoDate(new Date())))
-      return { title: strings.repeatedToast, detail: summary(created), action: { label: strings.undo, onClick: () => void undo([created]) } }
+      return operationToast(strings.repeatedToast, [created], 'saved', { label: strings.undo, onClick: () => void undo([created]) })
     },
   })
 
@@ -96,11 +101,11 @@ export function useOperationMutations({ groupId, refresh, summary, toast }: Muta
     const text = summary(operation) ?? ''
     try {
       await navigator.clipboard.writeText(text)
-      toast.show({ title: strings.copiedToast, detail: text })
+      toast.show({ title: strings.copiedToast, subject: { emoji: operation.categoryIcon, change: 'saved' } })
     } catch {
-      toast.show({ title: strings.saveFailed })
+      toast.show({ tone: 'error', title: strings.saveFailed })
     }
   }
 
-  return { undo, remove, moveToAccount, repeatToday, copy, listDetail }
+  return { undo, remove, moveToAccount, repeatToday, copy, operationToast }
 }

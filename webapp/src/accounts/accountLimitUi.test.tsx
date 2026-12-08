@@ -87,7 +87,7 @@ describe('AccountSheet limit', () => {
     await userEvent.click(screen.getByRole('button', { name: strings.accountDone }))
 
     expect(setAccountLimit).toHaveBeenCalledWith(group().id, 'acc-kaspi', 100000)
-    expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ toast: strings.limitSaved }))
+    expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ toast: { title: strings.limitSaved, subject: { kind: 'wallet', label: 'Kaspi Gold', change: 'saved' } } }))
   })
 
   it('removes the limit', async () => {
@@ -97,7 +97,7 @@ describe('AccountSheet limit', () => {
     await userEvent.click(screen.getByRole('button', { name: strings.limitRemove }))
 
     expect(setAccountLimit).toHaveBeenCalledWith(group().id, 'acc-kaspi', null)
-    expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ toast: strings.limitRemoved }))
+    expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ toast: { title: strings.limitRemoved, subject: { kind: 'wallet', label: 'Kaspi Gold', change: 'deleted' } } }))
   })
 
   it('lists the month spending read-only', () => {

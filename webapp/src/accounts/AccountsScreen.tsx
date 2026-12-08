@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { LayoutGroup } from 'motion/react'
 import type { Account, AccountsOverview, Group } from '../api/types'
 import { strings } from '../strings'
+import type { ToastMessage } from '../ui/Toast'
 import { banksOf } from './accountLook'
-import type { AccountChange } from './accountChange'
+import { type AccountChange, accountToast } from './accountChange'
 import { type AccountPanel, AccountScreen } from './AccountScreen'
 import { AccountsList } from './AccountsList'
 import { BankScreen } from './BankScreen'
@@ -15,7 +16,7 @@ import { rememberAccounts, useAccounts } from './useAccounts'
 export interface AccountsNavigation {
   onBack: () => void
   onTransfer: (fromAccountId: string | null, toAccountId?: string | null) => void
-  onChanged: (toast: string, detail?: string) => void
+  onChanged: (toast: ToastMessage) => void
   onRecord: (record: ReconcileRecord) => void
 }
 
@@ -61,14 +62,14 @@ export function AccountsScreen({ group, userId, language, initialBank, startCrea
     setFreshId(change.createdId ?? null)
     const created = change.overview?.accounts.find((account) => account.id === change.createdId)
     if (created) setBankName(created.bank)
-    navigation.onChanged(change.toast, change.detail)
+    navigation.onChanged(change.toast)
   }
 
   const finishReconcile = (next: AccountsOverview | null) => {
     setReconciling(null)
     if (!next) return
     showOverview(next)
-    navigation.onChanged(strings.accountReconciled)
+    navigation.onChanged(accountToast(strings.accountReconciled, 'saved'))
   }
 
   if (reconciling) {

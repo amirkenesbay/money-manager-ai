@@ -78,7 +78,7 @@ describe('ImportScreen', () => {
     await user.click(await screen.findByRole('button', { name: strings.importUndo }))
 
     expect(undoImport).toHaveBeenCalledWith(group().id, 'batch-1')
-    expect(notify).toHaveBeenCalledWith({ title: strings.importUndone })
+    expect(notify).toHaveBeenCalledWith({ title: strings.importUndone, subject: { kind: 'import', change: 'deleted' } })
   })
 
   it('asks for columns when the file is unknown', async () => {

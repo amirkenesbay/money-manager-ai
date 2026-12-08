@@ -1,4 +1,5 @@
 import type { AnswerLink, Group, Me, Operation } from '../api/types'
+import type { RepeatOutcome } from '../recurring/repeatOperation'
 import type { SaveResult } from '../operation/OperationForm'
 import { strings } from '../strings'
 import { lazyNamed } from '../ui/lazyNamed'
@@ -17,7 +18,7 @@ export interface OverlayRoutes {
   close: () => void
   refresh: () => void
   notify: Notify
-  recorded: (operations: Operation[], note?: string) => void
+  recorded: (operations: Operation[], repeat?: RepeatOutcome) => void
   saved: (result: SaveResult) => void
   deleted: (operation: Operation) => void
   balanceChanged: (group: Group) => void
@@ -56,9 +57,9 @@ export function OverlayScreens({ overlay, me, group, workspace, importToken, rou
           onClose={close}
           onManual={() => open({ kind: 'form', operation: null })}
           onSaved={routes.recorded}
-          onLoanSaved={(title, detail) => {
+          onLoanSaved={(toast) => {
             goBack(null, refresh)
-            notify({ title, detail })
+            notify(toast)
           }}
           onTransfer={(transfer) => open({ kind: 'transfer', fromAccountId: transfer.fromAccountId, toAccountId: transfer.toAccountId, amount: transfer.amount ?? '', back: null })}
           onOpenLink={routes.openLink}
@@ -75,7 +76,7 @@ export function OverlayScreens({ overlay, me, group, workspace, importToken, rou
           navigation={{
             onBack: close,
             onTransfer: (fromAccountId, toAccountId) => open({ kind: 'transfer', fromAccountId, toAccountId, amount: '', back: { kind: 'accounts', bank: overlay.bank } }),
-            onChanged: (title, detail) => notify({ title, detail }),
+            onChanged: notify,
             onRecord: ({ accountId, amount, type }) => open({ kind: 'form', operation: null, type, amount, accountId }),
           }}
         />
@@ -91,9 +92,9 @@ export function OverlayScreens({ overlay, me, group, workspace, importToken, rou
           initialAmount={overlay.amount}
           onBack={() => goBack(overlay.back)}
           onExit={() => goBack({ kind: 'form', operation: null, amount: overlay.amount })}
-          onDone={(detail) => {
+          onDone={(amount) => {
             goBack(overlay.back, refresh)
-            notify({ title: strings.accountTransferDone, detail })
+            notify({ title: strings.accountTransferDone, subject: { kind: 'wallet', label: amount, money: true, change: 'saved' } })
           }}
         />
       )

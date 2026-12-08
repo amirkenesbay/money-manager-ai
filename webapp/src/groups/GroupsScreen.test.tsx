@@ -121,7 +121,7 @@ describe('GroupsScreen', () => {
     await user.click(screen.getByRole('button', { name: strings.makeActive }))
 
     expect(actions.activate).toHaveBeenCalledWith(family)
-    expect(notify).toHaveBeenCalledWith({ title: strings.groupActivatedToast('Семья') })
+    expect(notify).toHaveBeenCalledWith({ title: strings.groupActivatedToast('Семья'), subject: { kind: 'groups', label: 'Семья', change: 'saved' } })
   })
 
   it('lets the owner delete a shared group after confirmation', async () => {
@@ -153,7 +153,7 @@ describe('GroupsScreen', () => {
     await confirmBySlide(screen.getByRole('dialog'), strings.removeMember)
 
     expect(removeMember).toHaveBeenCalledWith(FAMILY_GROUP_ID, 7, true)
-    expect(notify).toHaveBeenCalledWith({ title: strings.memberBannedToast, detail: 'Айгерим' })
+    expect(notify).toHaveBeenCalledWith({ title: strings.memberBannedToast, subject: { kind: 'groups', label: 'Айгерим', change: 'deleted' } })
     expect(screen.queryByRole('button', { name: `Амир, ${strings.removeMember}` })).not.toBeInTheDocument()
   })
 

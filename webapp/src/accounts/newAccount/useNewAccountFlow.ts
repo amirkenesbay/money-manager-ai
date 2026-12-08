@@ -4,7 +4,7 @@ import { strings } from '../../strings'
 import { playHaptic } from '../../telegram/haptics'
 import { prefersLessMotion } from '../../ui/motion'
 import { useSubmit } from '../../ui/useSubmit'
-import type { AccountChange } from '../accountChange'
+import { type AccountChange, accountToast } from '../accountChange'
 import type { Bank, PresetBank } from '../accountLook'
 import { defaultAccountName } from '../accountNaming'
 import { type AccountInput, createAccount, setAccountLimit } from '../accountsApi'
@@ -88,8 +88,7 @@ export function useNewAccountFlow({ groupId, banks, currency, ownerId, initialBa
     if (!prefersLessMotion()) await wait(POUR_MS)
     onDone({
       overview: limited?.ok ? limited.value : created.value,
-      toast: limited && !limited.ok ? strings.accountCreatedNoLimit : strings.accountAddedTo(draft.bank.trim()),
-      detail: name,
+      toast: accountToast(limited && !limited.ok ? strings.accountCreatedNoLimit : strings.accountAddedTo(draft.bank.trim()), 'saved', name),
       createdId,
     })
   }

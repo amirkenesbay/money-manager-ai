@@ -7,7 +7,7 @@ import { useAsync } from '../api/useAsync'
 import { useCategories } from '../categories/useCategories'
 import { formatDate } from '../format'
 import { currencyBadge } from '../groups/currencies'
-import { CurrencySheet, type UndoAction } from '../groups/CurrencySheet'
+import { CurrencySheet } from '../groups/CurrencySheet'
 import { MonthStartSheet } from '../groups/MonthStartSheet'
 import { isLanguage, LANGUAGE_NAMES } from '../i18n/languages'
 import { fetchReminders } from '../reminders/remindersApi'
@@ -16,6 +16,8 @@ import { useHomeScreen } from '../telegram/homeScreen'
 import { deviceTimezone, describeTimezone } from '../me/timezone'
 import { Button } from '../ui/Button'
 import { GlassIcon } from '../ui/GlassIcon'
+import type { ToastMessage } from '../ui/Toast'
+import { currencyToast } from '../groups/groupToast'
 import { SettingsRow } from '../ui/SettingsRow'
 import { ThemeSheet } from './ThemeSheet'
 import { themeName } from '../theme/theme'
@@ -59,10 +61,10 @@ export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdate
   const categoryCount = categories.state.status === 'ready' ? String(categories.state.data.length) : undefined
   const activeReminders = reminders.state.status === 'ready' ? strings.remindersOn(reminders.state.data.filter((reminder) => reminder.isActive).length) : undefined
 
-  const groupSaved = (next: Group, title: string, action?: UndoAction) => {
+  const groupSaved = (next: Group, toast: ToastMessage) => {
     setSheet(null)
     onGroupUpdated(next)
-    notify({ title, detail: next.name, action })
+    notify(toast)
   }
 
   return (
@@ -116,7 +118,7 @@ export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdate
           onChanged={(next) => {
             setSheet(null)
             onMeChanged(next)
-            notify({ title: strings.languageChangedToast })
+            notify({ title: strings.languageChangedToast, subject: { kind: 'language', label: isLanguage(next.language) ? LANGUAGE_NAMES[next.language] : undefined, change: 'changed' } })
           }}
           onClose={() => setSheet(null)}
         />
@@ -126,21 +128,21 @@ export function MoreScreen({ me, group, groups, name, onMeChanged, onGroupUpdate
           group={group}
           onSent={(count) => {
             setSheet(null)
-            notify({ title: strings.exportSentToast, detail: strings.exportSentDetail(count) })
+            notify({ title: strings.exportSentToast, subject: { kind: 'export', label: strings.exportSentDetail(count), change: 'saved' } })
           }}
           onClose={() => setSheet(null)}
         />
       )}
       {sheet === 'digests' && (
-        <DigestsSheet me={me} onChanged={onMeChanged} onFailed={() => notify({ title: strings.toggleFailed })} onClose={() => setSheet(null)} />
+        <DigestsSheet me={me} onChanged={onMeChanged} onFailed={() => notify({ tone: 'error', title: strings.toggleFailed })} onClose={() => setSheet(null)} />
       )}
-      {sheet === 'theme' && <ThemeSheet me={me} onChanged={onMeChanged} onFailed={() => notify({ title: strings.saveFailed })} onClose={() => setSheet(null)} />}
-      {sheet === 'timezone' && <TimezoneSheet me={me} onChanged={onMeChanged} onFailed={() => notify({ title: strings.saveFailed })} onClose={() => setSheet(null)} />}
-      {sheet === 'currency' && <CurrencySheet group={group} language={me.language} onSaved={(next, undo) => groupSaved(next, strings.currencyChangedToast, undo)} onClose={() => setSheet(null)} />}
-      {sheet === 'monthStart' && <MonthStartSheet group={group} onSaved={(next) => groupSaved(next, strings.monthStartChangedToast)} onClose={() => setSheet(null)} />}
+      {sheet === 'theme' && <ThemeSheet me={me} onChanged={onMeChanged} onFailed={() => notify({ tone: 'error', title: strings.saveFailed })} onClose={() => setSheet(null)} />}
+      {sheet === 'timezone' && <TimezoneSheet me={me} onChanged={onMeChanged} onFailed={() => notify({ tone: 'error', title: strings.saveFailed })} onClose={() => setSheet(null)} />}
+      {sheet === 'currency' && <CurrencySheet group={group} language={me.language} onSaved={(next, undo) => groupSaved(next, currencyToast(next, undo))} onClose={() => setSheet(null)} />}
+      {sheet === 'monthStart' && <MonthStartSheet group={group} onSaved={(next) => groupSaved(next, { title: strings.monthStartChangedToast, subject: { kind: 'calendar', label: next.name, change: 'changed' } })} onClose={() => setSheet(null)} />}
       {sheet === 'paymentHook' && <ApplePaySoonSheet language={me.language} onClose={() => setSheet(null)} />}
       {sheet === 'feedback' && <FeedbackSheet onClose={() => setSheet(null)} />}
-      {sheet === 'balance' && <BalanceSheet group={group} onSaved={(next) => groupSaved(next, strings.balanceSavedToast)} onClose={() => setSheet(null)} />}
+      {sheet === 'balance' && <BalanceSheet group={group} onSaved={(next) => groupSaved(next, { title: strings.balanceSavedToast, subject: { kind: 'wallet', label: next.name, change: 'saved' } })} onClose={() => setSheet(null)} />}
     </>
   )
 }

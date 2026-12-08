@@ -20,7 +20,7 @@ export function SplitSwitch({ group, notify, onUpdated }: { group: Group; notify
       notifyOutcome('success')
     } catch (error) {
       notifyOutcome('error')
-      notify({ title: serverMessage(error) ?? strings.saveFailed })
+      notify({ tone: 'error', title: serverMessage(error) ?? strings.saveFailed })
     } finally {
       setSaving(false)
     }

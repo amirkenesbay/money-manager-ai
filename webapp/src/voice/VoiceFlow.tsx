@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import type { RepeatOutcome } from '../recurring/repeatOperation'
 import type { AnswerLink, Group, Me, Operation, VoiceTransfer } from '../api/types'
 import { LoanConfirm } from '../debts/LoanConfirm'
 import { AnswerView } from '../ask/AnswerView'
 import { strings } from '../strings'
 import { Button } from '../ui/Button'
 import { Sheet } from '../ui/Sheet'
+import type { ToastMessage } from '../ui/Toast'
 import { isFlagStored, storeFlag } from '../ui/storedFlag'
 import { ComposeScreen } from './ComposeScreen'
 import { VoiceConfirm } from './VoiceConfirm'
@@ -23,8 +25,8 @@ export function VoiceFlow({ me, group, start = { kind: 'record' }, onClose, onMa
   start?: VoiceStart
   onClose: () => void
   onManual: () => void
-  onSaved: (operations: Operation[], note?: string) => void
-  onLoanSaved: (title: string, detail: string) => void
+  onSaved: (operations: Operation[], repeat?: RepeatOutcome) => void
+  onLoanSaved: (toast: ToastMessage) => void
   onTransfer: (transfer: VoiceTransfer) => void
   onOpenLink: (link: AnswerLink) => void
 }) {

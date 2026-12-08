@@ -12,6 +12,7 @@ import { AVATAR } from '../ui/styles'
 import { Switch } from '../ui/Switch'
 import { BADGE, CAPTION, HINT, SECTION_TITLE } from '../ui/textStyles'
 import type { Notify } from '../ui/useToast'
+import { groupToast } from './groupToast'
 import { fetchBans, removeMember, unbanMember } from './groupsApi'
 
 const MEMBER_ROW = 'flex items-center gap-2.5'
@@ -40,7 +41,7 @@ export function MemberList({ group, members, userId, onRemoved, notify }: {
   const removable = (member: Member) => group.isOwner && !member.isOwner
 
   const done = () => {
-    notify({ title: ban ? strings.memberBannedToast : strings.memberRemovedToast, detail: removing?.name })
+    notify(groupToast(ban ? strings.memberBannedToast : strings.memberRemovedToast, 'deleted', removing?.name))
     setRemoving(null)
     onRemoved()
   }
@@ -85,10 +86,10 @@ export function BannedList({ group, notify }: { group: Group; notify: Notify }) 
     setPending(member.userId)
     try {
       await unbanMember(group.id, member.userId)
-      notify({ title: strings.memberUnbannedToast, detail: member.name })
+      notify(groupToast(strings.memberUnbannedToast, 'saved', member.name))
       bans.reload()
     } catch {
-      notify({ title: strings.saveFailed })
+      notify({ tone: 'error', title: strings.saveFailed })
     } finally {
       setPending(null)
     }

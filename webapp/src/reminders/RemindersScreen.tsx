@@ -14,6 +14,7 @@ import { LoadError } from '../ui/LoadError'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { SkeletonRows } from '../ui/Skeleton'
 import { Switch } from '../ui/Switch'
+import type { ToastChange } from '../ui/Toast'
 import type { Notify } from '../ui/useToast'
 import { fetchReminders, setReminderActive } from './remindersApi'
 import { ReminderForm } from './ReminderForm'
@@ -38,11 +39,11 @@ export function RemindersScreen({ me, notify, onBack }: {
   const [mode, setMode] = useState<Mode>({ kind: 'list' })
   const list = reminders.state.status === 'ready' ? reminders.state.data.map((reminder) => patched[reminder.id] ?? reminder) : []
 
-  const refresh = (title: string, reminder: Reminder) => {
+  const refresh = (title: string, change: ToastChange, reminder: Reminder) => {
     setPatched({})
     reminders.reload()
     setMode({ kind: 'list' })
-    notify({ title, detail: `${reminder.icon} ${reminder.name}` })
+    notify({ title, subject: { emoji: reminder.icon, label: reminder.name, change } })
   }
 
   const toggle = async (reminder: Reminder, active: boolean) => {
@@ -52,7 +53,7 @@ export function RemindersScreen({ me, notify, onBack }: {
       setPatched((current) => ({ ...current, [updated.id]: updated }))
     } catch {
       notifyOutcome('error')
-      notify({ title: strings.toggleFailed })
+      notify({ tone: 'error', title: strings.toggleFailed })
     } finally {
       setToggling(null)
     }
@@ -64,8 +65,8 @@ export function RemindersScreen({ me, notify, onBack }: {
         reminder={mode.reminder}
         language={me.language}
         onBack={() => setMode({ kind: 'list' })}
-        onSaved={(reminder, created) => refresh(created ? strings.reminderCreatedToast : strings.reminderSavedToast, reminder)}
-        onDeleted={(reminder) => refresh(strings.reminderDeletedToast, reminder)}
+        onSaved={(reminder, created) => refresh(created ? strings.reminderCreatedToast : strings.reminderSavedToast, created ? 'saved' : 'changed', reminder)}
+        onDeleted={(reminder) => refresh(strings.reminderDeletedToast, 'deleted', reminder)}
       />
     )
   }

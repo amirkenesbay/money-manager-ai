@@ -18,11 +18,13 @@ export const repeatOperation = (groupId: string, operation: Operation, repeat: R
     firstRecorded: true,
   })
 
-export async function startRepeating(groupId: string, operation: Operation, repeat: Repeat): Promise<string> {
+export type RepeatOutcome = { ok: boolean; message: string }
+
+export async function startRepeating(groupId: string, operation: Operation, repeat: Repeat): Promise<RepeatOutcome> {
   try {
     await repeatOperation(groupId, operation, repeat)
-    return strings.repeatSavedToast(describeRepeat(repeat))
+    return { ok: true, message: strings.repeatSavedToast(describeRepeat(repeat)) }
   } catch (error) {
-    return serverMessage(error) ?? strings.saveFailed
+    return { ok: false, message: serverMessage(error) ?? strings.saveFailed }
   }
 }

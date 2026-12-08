@@ -30,8 +30,8 @@ export function useOperationSave({ groupId, operation, onSaved }: {
       const saved = operation ? await replaceOperation(groupId, operation.id, input) : await createOperation(groupId, input)
       playHaptic('coinDrop')
       afterSave()
-      const note = repeat === null ? undefined : await startRepeating(groupId, saved, { unit: repeat, interval: 1 })
-      onSaved({ operation: saved, created: operation === null, note })
+      const repeated = repeat === null ? undefined : await startRepeating(groupId, saved, { unit: repeat, interval: 1 })
+      onSaved({ operation: saved, created: operation === null, repeat: repeated })
     } catch (error) {
       notifyOutcome('error')
       setSaveError(serverMessage(error) ?? strings.saveFailed)

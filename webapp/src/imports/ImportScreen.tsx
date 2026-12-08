@@ -38,7 +38,7 @@ export function ImportScreen({ me, group, initialToken = null, notify, onBack, o
 
   const fail = (error: unknown) => {
     notifyOutcome('error')
-    notify({ title: serverMessage(error) ?? strings.saveFailed })
+    notify({ tone: 'error', title: serverMessage(error) ?? strings.saveFailed })
     setStep({ kind: 'pick' })
   }
 
@@ -94,7 +94,7 @@ export function ImportScreen({ me, group, initialToken = null, notify, onBack, o
           onBack={onBack}
           onOpenOperations={onOpenOperations}
           onUndone={() => {
-            notify({ title: strings.importUndone })
+            notify({ title: strings.importUndone, subject: { kind: 'import', change: 'deleted' } })
             setStep({ kind: 'pick' })
           }}
           onFailed={fail}

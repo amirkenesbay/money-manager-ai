@@ -26,8 +26,6 @@
   --color-on-negative: var(--on-negative);
   --color-warning: var(--warning);
   --color-scrim: var(--scrim);
-  --color-island: var(--island);
-  --color-on-island: var(--on-island);
   --color-glass: var(--glass-fill);
   --color-glass-strong: var(--glass-fill-strong);
   --color-glass-accent: var(--glass-accent);
@@ -270,21 +268,16 @@
   80% { transform: translate(var(--fan-x), var(--fan-y)) scale(0.97, 1.04); }
 }
 
-@keyframes island-open {
-  from { opacity: 0; transform: scale(0.35, 0.7); }
+@keyframes toast-drop {
+  from { opacity: 0; transform: translateY(-1.5rem) scale(0.55, 0.5); }
 }
 
-@keyframes island-content {
-  0%, 40% { opacity: 0; }
+@keyframes toast-lift {
+  to { opacity: 0; transform: translateY(-1rem) scale(0.7, 0.6); }
 }
 
-@keyframes island-close {
-  70% { opacity: 1; }
-  to { opacity: 0; transform: scale(0.35, 0.7); }
-}
-
-@keyframes island-content-out {
-  to { opacity: 0; }
+@keyframes toast-ring {
+  to { stroke-dashoffset: 100; }
 }
 
 @keyframes meter-fill {

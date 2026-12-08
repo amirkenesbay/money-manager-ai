@@ -30,9 +30,6 @@
   --on-negative: #ffffff;
   --warning: #a15c07;
   --scrim: rgba(30, 41, 56, 0.35);
-  --island: #12161c;
-  --on-island: #f5f5f4;
-  --island-accent: #5fe0a0;
   --accent-soft: #8fd1ad;
   --chart-1: #0b6b3a;
   --chart-2: #16a35c;
@@ -123,7 +120,6 @@
 }
 
 :root[data-theme='dark'] {
-  --island: #0b0d10;
   --bg: #070c0b;
   --text: #f1f6f4;
   --muted: #a3b3ad;

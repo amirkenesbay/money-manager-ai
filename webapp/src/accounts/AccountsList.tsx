@@ -9,8 +9,9 @@ import { CheckIcon, PlusIcon, SwapIcon } from '../ui/icons'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { SkeletonRows } from '../ui/Skeleton'
 import { HINT, STATE_TITLE } from '../ui/textStyles'
+import type { ToastMessage } from '../ui/Toast'
 import { AccountIcon } from './AccountIcon'
-import type { AccountChange } from './accountChange'
+import { type AccountChange, accountToast } from './accountChange'
 import { banksOf, tintOf } from './accountLook'
 import { ACCOUNTS_PAGE } from './accountStyles'
 import { reorderAccounts } from './accountsApi'
@@ -35,7 +36,7 @@ export function AccountsList({ group, startCreating, owners, language, overview,
   onOpenBank: (name: string) => void
   onTransfer: () => void
   onReconcileAll: (accounts: Account[]) => void
-  onReordered: (overview: AccountsOverview, toast: string) => void
+  onReordered: (overview: AccountsOverview, toast: ToastMessage) => void
   onChanged: (change: AccountChange) => void
 }) {
   const [creating, setCreating] = useState(startCreating)
@@ -51,9 +52,9 @@ export function AccountsList({ group, startCreating, owners, language, overview,
     const firstBefore = banksOf(overview.accounts)[0]?.name
     try {
       const next = await reorderAccounts(group.id, [...ordered, ...rest].map((account) => account.id))
-      onReordered(next, names[0] !== firstBefore ? strings.accountsFirst(names[0]) : strings.accountsOrderSaved)
+      onReordered(next, names[0] !== firstBefore ? accountToast(strings.accountsFirst(names[0]), 'changed', names[0]) : accountToast(strings.accountsOrderSaved, 'saved'))
     } catch {
-      onReordered(overview, strings.saveFailed)
+      onReordered(overview, { tone: 'error', title: strings.saveFailed })
     }
   }
 

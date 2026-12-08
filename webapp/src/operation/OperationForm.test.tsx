@@ -176,7 +176,7 @@ describe('OperationForm', () => {
     await userEvent.click(recordButton())
 
     expect(createRecurring).toHaveBeenCalledWith(PERSONAL_GROUP_ID, expect.objectContaining({ unit: 'MONTH', interval: 1, startDate: today(), firstRecorded: true, mode: 'AUTO' }))
-    expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ note: strings.repeatSavedToast(strings.scheduleEveryMonth) }))
+    expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ repeat: { ok: true, message: strings.repeatSavedToast(strings.scheduleEveryMonth) } }))
   })
 
   it('offers only categories of the chosen type', async () => {

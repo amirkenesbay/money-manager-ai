@@ -87,7 +87,7 @@ describe('debts', () => {
     await userEvent.click(screen.getByRole('button', { name: strings.debtRemind }))
 
     expect(remindDebtor).toHaveBeenCalledWith(shared.id, ANYA)
-    expect(notify).toHaveBeenCalledWith({ title: strings.debtReminded })
+    expect(notify).toHaveBeenCalledWith({ title: strings.debtReminded, subject: { kind: 'debts', money: true, change: 'saved' } })
   })
 
   it('records a partial repayment and offers to undo it', async () => {

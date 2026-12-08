@@ -17,7 +17,7 @@ export function LimitAmountScreen({ groupId, account, currency, language, onDone
   onDone: (change: AccountChange) => void
   onBack: () => void
 }) {
-  const limits = useAccountLimit(groupId, account.id, onDone)
+  const limits = useAccountLimit(groupId, account, onDone)
   const hasPreviousMonth = Number(account.previousMonthSpent) > 0
   return (
     <AmountScreen

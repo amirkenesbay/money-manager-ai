@@ -29,7 +29,7 @@ describe('account delete', () => {
     await confirmBySlide(screen.getByRole('dialog', { name: strings.accountDelete }), strings.delete)
 
     expect(deleteAccount).toHaveBeenCalledWith(group().id, kaspi.id)
-    expect(onDone).toHaveBeenCalledWith({ overview: null, toast: strings.accountDeleted })
+    expect(onDone).toHaveBeenCalledWith({ overview: null, toast: { title: strings.accountDeleted, subject: { kind: 'wallet', label: kaspi.name, change: 'deleted' } } })
     expect(updateAccount).not.toHaveBeenCalled()
   })
 })
@@ -46,7 +46,7 @@ describe('bank sheets', () => {
     await confirmBySlide(screen.getByRole('dialog'), strings.delete)
 
     expect(deleteBank).toHaveBeenCalledWith('g1', bank.name)
-    expect(onDone).toHaveBeenCalledWith({ overview: null, toast: strings.bankDeleted })
+    expect(onDone).toHaveBeenCalledWith({ overview: null, toast: { title: strings.bankDeleted, subject: { kind: 'wallet', label: bank.name, change: 'deleted' } } })
   })
 
   it('renames the bank and passes the new overview on', async () => {
@@ -61,6 +61,6 @@ describe('bank sheets', () => {
     await userEvent.click(save)
 
     expect(renameBank).toHaveBeenCalledWith('g1', bank.name, 'Halyk')
-    expect(onDone).toHaveBeenCalledWith({ overview: OVERVIEW, toast: strings.bankRenamed })
+    expect(onDone).toHaveBeenCalledWith({ overview: OVERVIEW, toast: { title: strings.bankRenamed, subject: { kind: 'wallet', label: 'Halyk', change: 'changed' } } })
   })
 })

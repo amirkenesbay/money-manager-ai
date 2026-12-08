@@ -8,6 +8,7 @@ import { Button } from '../ui/Button'
 import { ChevronRightIcon, UserIcon, UsersIcon } from '../ui/icons'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import type { Notify } from '../ui/useToast'
+import { groupToast } from './groupToast'
 import { GroupDetail } from './GroupDetail'
 import { GroupForm } from './GroupForm'
 import { GroupReady } from './GroupReady'
@@ -60,12 +61,12 @@ export function GroupsScreen({ me, groups, actions, notify, onBack }: {
         onBack={toList}
         onActivate={async (group) => {
           const activated = await actions.activate(group)
-          notify({ title: activated ? strings.groupActivatedToast(group.name) : strings.groupSwitchFailed })
+          notify(activated ? groupToast(strings.groupActivatedToast(group.name), 'saved', group.name) : { tone: 'error', title: strings.groupSwitchFailed })
         }}
         onUpdated={actions.updated}
         onDeleted={(group) => {
           actions.deleted(group)
-          notify({ title: strings.groupDeletedToast, detail: group.name })
+          notify(groupToast(strings.groupDeletedToast, 'deleted', group.name))
           toList()
         }}
         notify={notify}

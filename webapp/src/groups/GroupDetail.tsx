@@ -15,9 +15,11 @@ import { LoadError } from '../ui/LoadError'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { SettingsRow } from '../ui/SettingsRow'
 import { SkeletonRows } from '../ui/Skeleton'
+import type { ToastMessage } from '../ui/Toast'
 import type { Notify } from '../ui/useToast'
+import { currencyToast, groupToast } from './groupToast'
 import { currencyBadge } from './currencies'
-import { CurrencySheet, type UndoAction } from './CurrencySheet'
+import { CurrencySheet } from './CurrencySheet'
 import { groupMeta } from './groupMeta'
 import { deleteGroup, fetchInvite, leaveGroup } from './groupsApi'
 import { BannedList, MemberList } from './GroupMembers'
@@ -47,10 +49,10 @@ export function GroupDetail({ me, group, onBack, onActivate, onUpdated, onDelete
   const [sheet, setSheet] = useState<SheetKind | null>(null)
   const shared = group.type === 'SHARED'
 
-  const updated = (next: Group, title: string, action?: UndoAction) => {
+  const updated = (next: Group, toast: ToastMessage) => {
     setSheet(null)
     onUpdated(next)
-    notify({ title, detail: next.name, action })
+    notify(toast)
   }
 
   return (
@@ -79,9 +81,9 @@ export function GroupDetail({ me, group, onBack, onActivate, onUpdated, onDelete
           <li><SettingsRow icon={<LogOutIcon />} label={strings.leaveGroup} danger onClick={() => setSheet('leave')} /></li>
         </ul>
       )}
-      {sheet === 'rename' && <RenameSheet group={group} onSaved={(next) => updated(next, strings.groupRenamedToast)} onClose={() => setSheet(null)} />}
-      {sheet === 'notices' && <NoticesSheet group={group} onSaved={(next) => updated(next, strings.groupNoticesSavedToast)} onClose={() => setSheet(null)} />}
-      {sheet === 'currency' && <CurrencySheet group={group} language={me.language} onSaved={(next, undo) => updated(next, strings.currencyChangedToast, undo)} onClose={() => setSheet(null)} />}
+      {sheet === 'rename' && <RenameSheet group={group} onSaved={(next) => updated(next, groupToast(strings.groupRenamedToast, 'changed', next.name))} onClose={() => setSheet(null)} />}
+      {sheet === 'notices' && <NoticesSheet group={group} onSaved={(next) => updated(next, groupToast(strings.groupNoticesSavedToast, 'changed', next.name))} onClose={() => setSheet(null)} />}
+      {sheet === 'currency' && <CurrencySheet group={group} language={me.language} onSaved={(next, undo) => updated(next, currencyToast(next, undo))} onClose={() => setSheet(null)} />}
       {sheet === 'leave' && (
         <ConfirmSheet
           title={strings.leaveGroupQuestion(group.name)}
@@ -160,10 +162,10 @@ function InviteActions({ url, groupName, notify }: { url: string; groupName: str
     try {
       await navigator.clipboard.writeText(url)
       notifyOutcome('success')
-      notify({ title: strings.linkCopiedToast })
+      notify(groupToast(strings.linkCopiedToast, 'saved'))
     } catch {
       notifyOutcome('error')
-      notify({ title: strings.copyFailed })
+      notify({ tone: 'error', title: strings.copyFailed })
     }
   }
 

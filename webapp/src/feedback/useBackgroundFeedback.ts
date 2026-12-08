@@ -24,7 +24,7 @@ export function useBackgroundFeedback() {
       try {
         await sendFeedback(payload.type, payload.text, payload.files)
         notifyOutcome('success')
-        show({ id, title: strings.feedbackSentToast })
+        show({ id, title: strings.feedbackSentToast, subject: { kind: 'chat', change: 'saved' } })
       } catch (failure) {
         notifyOutcome('error')
         show({ id, tone: 'error', title: serverMessage(failure) ?? strings.feedbackFailed, action: { label: strings.feedbackRetry, onClick: () => void deliver() } })

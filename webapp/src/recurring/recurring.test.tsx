@@ -63,7 +63,7 @@ describe('RecurringScreen', () => {
     await userEvent.click(screen.getByRole('button', { name: strings.save }))
 
     expect(createRecurring).toHaveBeenCalledWith(group().id, expect.objectContaining({ amount: '3500', description: 'Netflix', unit: 'MONTH', interval: 1, mode: 'AUTO' }))
-    expect(notify).toHaveBeenCalledWith({ title: strings.recurringCreatedToast, detail: 'Netflix' })
+    expect(notify).toHaveBeenCalledWith({ title: strings.recurringCreatedToast, subject: { emoji: expect.any(String), label: 'Netflix', change: 'saved' } })
   })
 
 })

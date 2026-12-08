@@ -13,10 +13,12 @@ import { SpotlightTour } from '../onboarding/SpotlightTour'
 import { tourSteps } from '../onboarding/tourSteps'
 import type { SaveResult } from '../operation/OperationForm'
 import { OperationMenu } from '../operation/OperationMenu'
+import { formatSignedMoney } from '../format'
 import { operationSummary } from '../operation/operationSummary'
 import { useQuickCategories } from '../operation/useQuickCategories'
 import type { OperationActions } from '../operations/operationActions'
-import { startRepeating } from '../recurring/repeatOperation'
+import { accountToast } from '../accounts/accountChange'
+import { type RepeatOutcome, startRepeating } from '../recurring/repeatOperation'
 import { strings } from '../strings'
 import { cn } from '../ui/cn'
 import { LoadError } from '../ui/LoadError'
@@ -93,12 +95,13 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
   const toast = useToast()
   useEffect(() => reportLaunchSource(), [])
   const summary = (operation: Operation) => group ? operationSummary(operation, group.currency, me.language) : undefined
+  const look = (operation: Operation) => group ? { emoji: operation.categoryIcon, label: formatSignedMoney(operation.type, operation.amount, group.currency, me.language), money: true, positive: operation.type === 'INCOME' } : undefined
   const open = (next: Overlay) => withMotion('forward', () => setOverlay(next))
   const goBack = (next: Overlay | null, after?: () => void) => withMotion('back', () => {
     setOverlay(next)
     after?.()
   })
-  useLaunchOperation(groupId, (operation) => open({ kind: 'form', operation }), () => toast.show({ title: strings.operationNotFoundToast }))
+  useLaunchOperation(groupId, (operation) => open({ kind: 'form', operation }), () => toast.show({ tone: 'error', title: strings.operationNotFoundToast }))
   const refreshData = () => setEpoch((value) => value + 1)
   useRefreshOnReturn(refreshData)
   const switchTab = (next: Tab) => {
@@ -147,15 +150,16 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
     if (tryVoice) open({ kind: 'voice' })
   }
 
-  const mutations = useOperationMutations({ groupId, refresh, summary, toast })
+  const mutations = useOperationMutations({ groupId, refresh, summary, look, toast })
 
-  const recorded = (operations: Operation[], note?: string) => {
+  const recorded = (operations: Operation[], repeat?: RepeatOutcome) => {
     goBack(null, () => {
       refresh()
       setTab('home')
     })
-    const detail = note ?? mutations.listDetail(operations)
-    toast.show({ title: strings.savedToast, detail, celebrate: true, action: { label: strings.undo, onClick: () => void mutations.undo(operations) } })
+    const action = { label: strings.undo, onClick: () => void mutations.undo(operations) }
+    toast.show(repeat?.ok ? mutations.operationToast(repeat.message, operations, 'repeating', action) : mutations.operationToast(strings.savedToast, operations, 'saved', action))
+    if (repeat && !repeat.ok) toast.show({ tone: 'error', title: repeat.message })
   }
 
   const operationActions: OperationActions = {
@@ -164,25 +168,25 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
     menu: setMenuFor,
   }
 
-  const saved = ({ operation, created, note }: SaveResult) => {
+  const saved = ({ operation, created, repeat }: SaveResult) => {
     if (created) {
-      recorded([operation], note)
+      recorded([operation], repeat)
       return
     }
     goBack({ kind: 'detail', operation }, refresh)
-    toast.show({ title: strings.changedToast, detail: summary(operation) })
+    toast.show(mutations.operationToast(strings.changedToast, [operation], 'changed'))
   }
 
   const deleted = (operation: Operation) => {
     goBack(null, refresh)
-    toast.show({ title: strings.deletedToast, detail: summary(operation) })
+    toast.show(mutations.operationToast(strings.deletedToast, [operation], 'deleted'))
   }
 
   const closeSection = () => goBack(null, refresh)
 
   const balanceChanged = (next: Group) => {
     actions.updated(next)
-    toast.show({ title: strings.balanceSavedToast, detail: next.name })
+    toast.show(accountToast(strings.balanceSavedToast, 'saved', next.name))
   }
 
   const closeImport = (showOperations: boolean) => {
@@ -250,7 +254,7 @@ function GroupScreens({ me, initialGroups, initialGroupId, onMeChanged }: {
           currency={group.currency}
           language={me.language}
           onRepeat={() => void mutations.repeatToday(menuFor)}
-          onRecurring={() => void startRepeating(groupId, menuFor, MONTHLY).then((note) => toast.show({ title: note }))}
+          onRecurring={() => void startRepeating(groupId, menuFor, MONTHLY).then(({ ok, message }) => toast.show(ok ? { title: message, subject: { emoji: menuFor.categoryIcon, label: message, change: 'repeating' } } : { tone: 'error', title: message }))}
           onMoveToAccount={accountList.length > 0 ? () => setMovingFor(menuFor) : undefined}
           onCopy={() => void mutations.copy(menuFor)}
           onDelete={() => void mutations.remove(menuFor)}

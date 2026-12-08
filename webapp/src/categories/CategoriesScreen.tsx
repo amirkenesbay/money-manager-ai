@@ -11,6 +11,7 @@ import { LoadError } from '../ui/LoadError'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { Segmented } from '../ui/Segmented'
 import { SkeletonRows } from '../ui/Skeleton'
+import type { ToastChange } from '../ui/Toast'
 import type { Notify } from '../ui/useToast'
 import { CategoryForm } from './CategoryForm'
 import { RememberedPlaces } from './RememberedPlaces'
@@ -52,7 +53,7 @@ export function CategoriesScreen({ me, group, notify, onBack }: {
       await reorderCategories(group.id, [...ids, ...others])
       categories.reload()
     } catch (error) {
-      notify({ title: serverMessage(error) ?? strings.saveFailed })
+      notify({ tone: 'error', title: serverMessage(error) ?? strings.saveFailed })
       categories.reload()
     }
   }
@@ -71,11 +72,11 @@ export function CategoriesScreen({ me, group, notify, onBack }: {
 
   const budgetOf = (categoryId: string) => (budgets.state.status === 'ready' ? budgets.state.data.find((budget) => budget.categoryId === categoryId) : undefined)
 
-  const changed = (title: string, category: Category) => {
+  const changed = (title: string, change: ToastChange, category: Category) => {
     categories.reload()
     budgets.reload()
     toList()
-    notify({ title, detail: `${category.icon} ${category.name}` })
+    notify({ title, subject: { emoji: category.icon, label: category.name, change } })
   }
 
   if (mode.kind === 'form') {
@@ -88,9 +89,9 @@ export function CategoriesScreen({ me, group, notify, onBack }: {
         onBack={toList}
         onSaved={(category, created) => {
           setType(category.type)
-          changed(created ? strings.categoryCreatedToast : strings.categorySavedToast, category)
+          changed(created ? strings.categoryCreatedToast : strings.categorySavedToast, created ? 'saved' : 'changed', category)
         }}
-        onDeleted={(category) => changed(strings.categoryDeletedToast, category)}
+        onDeleted={(category) => changed(strings.categoryDeletedToast, 'deleted', category)}
       />
     )
   }

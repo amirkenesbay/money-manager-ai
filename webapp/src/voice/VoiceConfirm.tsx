@@ -9,7 +9,7 @@ import { Button } from '../ui/Button'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { useSubmit } from '../ui/useSubmit'
 import { type Draft, draftReady, repeatedKeys, saveDraft, withCategory } from './drafts'
-import { startRepeating } from '../recurring/repeatOperation'
+import { type RepeatOutcome, startRepeating } from '../recurring/repeatOperation'
 import { ERROR_TEXT } from '../ui/textStyles'
 import { CategorySheet, TextSheet } from './VoiceSheets'
 import { DraftCard, type Field } from './DraftCard'
@@ -22,7 +22,7 @@ export function VoiceConfirm({ group, userId, language, initialDrafts, onSayAgai
   onSayAgain: () => void
   againLabel?: string
   onClose: () => void
-  onSaved: (operations: Operation[], note?: string) => void
+  onSaved: (operations: Operation[], repeat?: RepeatOutcome) => void
 }) {
   const [drafts, setDrafts] = useState(initialDrafts)
   const [editing, setEditing] = useState<{ key: string; field: Field } | null>(null)
@@ -40,17 +40,17 @@ export function VoiceConfirm({ group, userId, language, initialDrafts, onSayAgai
     const saved: Operation[] = []
     const created = new Map<string, Category>()
     const savedKeys = new Set<string>()
-    let note: string | undefined
+    let repeat: RepeatOutcome | undefined
     const result = await submit.run(async () => {
       for (const draft of drafts) {
         const operation = await saveDraft(group.id, draft, created)
         saved.push(operation)
         savedKeys.add(draft.key)
-        if (draft.repeat) note = await startRepeating(group.id, operation, draft.repeat)
+        if (draft.repeat) repeat = await startRepeating(group.id, operation, draft.repeat)
       }
       return saved
     }, strings.saveFailed)
-    if (result.ok) onSaved(result.value, note)
+    if (result.ok) onSaved(result.value, repeat)
     else setDrafts((list) => list.filter((draft) => !savedKeys.has(draft.key)))
   }
 

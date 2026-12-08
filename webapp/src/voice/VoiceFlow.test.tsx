@@ -112,7 +112,7 @@ describe('VoiceFlow', () => {
     await user.click(screen.getByRole('button', { name: strings.save }))
 
     expect(createLoan).toHaveBeenCalledWith(group().id, { direction: 'LENT', person: 'Ерлан', amount: '20000', dueDate: '2026-11-30', note: 'на ремонт' })
-    expect(onLoanSaved).toHaveBeenCalledWith(strings.loanSaved, expect.stringContaining('Ерлан'))
+    expect(onLoanSaved).toHaveBeenCalledWith(expect.objectContaining({ title: strings.loanSaved, subject: expect.objectContaining({ kind: 'debts', change: 'saved' }) }))
   })
 
   it('parses composed text into drafts and returns to the text on edit', async () => {
@@ -257,7 +257,7 @@ describe('VoiceFlow', () => {
     await user.click(screen.getByRole('button', { name: strings.save }))
 
     expect(createRecurring).toHaveBeenCalledWith(PERSONAL_GROUP_ID, expect.objectContaining({ unit: 'MONTH', firstRecorded: true }))
-    expect(onSaved).toHaveBeenCalledWith([saved], strings.repeatSavedToast(strings.scheduleEveryMonth))
+    expect(onSaved).toHaveBeenCalledWith([saved], { ok: true, message: strings.repeatSavedToast(strings.scheduleEveryMonth) })
   })
 
   it('creates a suggested category once for several operations', async () => {

@@ -24,7 +24,7 @@ export function useTransferForm({ group, language, overview, start, onDone }: {
   language: string
   overview: AccountsOverview
   start: TransferStart
-  onDone: (detail: string) => void
+  onDone: (amount: string) => void
 }) {
   const list = overview.accounts
   const [fromId, setFromId] = useState<string | null>(() => start.fromId ?? overview.lastUsedAccountId ?? list[0]?.id ?? null)
@@ -69,7 +69,7 @@ export function useTransferForm({ group, language, overview, start, onDone }: {
     playHaptic('liquidMerge')
     setSending(true)
     if (!prefersLessMotion()) await wait(SEND_MS)
-    onDone(`${from.name} → ${to.name}, ${money(amount)}`)
+    onDone(money(amount))
   }
 
   return { list, from, to, fromId, toId, entry, amount, date, note, swaps, saving, sending, error, money, swap, pickFrom, pickTo, setDate, setNote, save }

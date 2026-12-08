@@ -48,7 +48,7 @@ describe('CategoriesScreen', () => {
     await user.click(screen.getByRole('button', { name: strings.forgetPlace('магнум') }))
 
     expect(forgetCategoryRule).toHaveBeenCalledWith(PERSONAL_GROUP_ID, 'rule-1')
-    expect(notify).toHaveBeenCalledWith({ title: strings.placeForgottenToast })
+    expect(notify).toHaveBeenCalledWith({ title: strings.placeForgottenToast, subject: { emoji: groceries.icon, label: 'магнум', change: 'deleted' } })
     expect(screen.queryByText(strings.rememberedPlace('магнум'))).not.toBeInTheDocument()
   })
 
@@ -75,7 +75,7 @@ describe('CategoriesScreen', () => {
     await user.click(screen.getByRole('button', { name: strings.save }))
 
     expect(createCategory).toHaveBeenCalledWith(PERSONAL_GROUP_ID, { name: 'Кафе', icon: '☕', type: 'EXPENSE' })
-    expect(notify).toHaveBeenCalledWith({ title: strings.categoryCreatedToast, detail: '☕ Кафе' })
+    expect(notify).toHaveBeenCalledWith({ title: strings.categoryCreatedToast, subject: { emoji: '☕', label: 'Кафе', change: 'saved' } })
     expect(await screen.findByRole('button', { name: strings.addCategory })).toBeInTheDocument()
   })
 
@@ -114,7 +114,7 @@ describe('CategoriesScreen', () => {
     await user.click(screen.getByRole('button', { name: strings.saveChanges }))
 
     expect(updateCategory).toHaveBeenCalledWith(PERSONAL_GROUP_ID, groceries.id, { name: 'Еда', icon: '🛒' })
-    expect(notify).toHaveBeenCalledWith({ title: strings.categorySavedToast, detail: '🛒 Еда' })
+    expect(notify).toHaveBeenCalledWith({ title: strings.categorySavedToast, subject: { emoji: '🛒', label: 'Еда', change: 'changed' } })
   })
 
   it('deletes a category after confirmation', async () => {
@@ -127,7 +127,7 @@ describe('CategoriesScreen', () => {
     await confirmBySlide(screen.getByRole('dialog'), strings.delete)
 
     expect(deleteCategory).toHaveBeenCalledWith(PERSONAL_GROUP_ID, groceries.id)
-    expect(notify).toHaveBeenCalledWith({ title: strings.categoryDeletedToast, detail: '🛒 Продукты' })
+    expect(notify).toHaveBeenCalledWith({ title: strings.categoryDeletedToast, subject: { emoji: '🛒', label: 'Продукты', change: 'deleted' } })
   })
 
   it('saves a new order when a category is moved above another', async () => {

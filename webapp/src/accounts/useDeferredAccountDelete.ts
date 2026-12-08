@@ -48,7 +48,7 @@ export function useDeferredAccountDelete(groupId: string, onDeleted: () => void)
 
   const remove = (account: Account) => {
     setHiddenIds((ids) => [...ids, account.id])
-    toast.show({ title: strings.accountDeletedNamed(account.name), action: { label: strings.undo, onClick: () => undo(account.id) } })
+    toast.show({ title: strings.accountDeletedNamed(account.name), subject: { kind: 'wallet', label: account.name, change: 'deleted' }, action: { label: strings.undo, onClick: () => undo(account.id) } })
     timers.current.set(account.id, setTimeout(() => void commit(account.id), TOAST_DURATION_MS))
   }
 

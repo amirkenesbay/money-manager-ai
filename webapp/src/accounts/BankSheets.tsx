@@ -6,7 +6,7 @@ import { NameField } from '../ui/NameField'
 import { Sheet } from '../ui/Sheet'
 import { ERROR_TEXT, HINT, SHEET_TITLE } from '../ui/textStyles'
 import { useSubmit } from '../ui/useSubmit'
-import type { AccountChange } from './accountChange'
+import { type AccountChange, accountToast } from './accountChange'
 import { type Bank, bankCaption } from './accountLook'
 import { MAX_NAME_LENGTH } from './accountNaming'
 import { deleteBank, renameBank } from './accountsApi'
@@ -24,7 +24,7 @@ export function RenameBankSheet({ groupId, bank, onDone, onClose }: BankSheetPro
   const trimmed = name.trim()
   const save = async () => {
     const result = await submit.run(() => renameBank(groupId, bank.name, trimmed), strings.saveFailed)
-    if (result.ok) onDone({ overview: result.value, toast: strings.bankRenamed })
+    if (result.ok) onDone({ overview: result.value, toast: accountToast(strings.bankRenamed, 'changed', trimmed) })
   }
   return (
     <Sheet label={strings.bankRenameTitle} onClose={onClose}>
@@ -39,7 +39,7 @@ export function RenameBankSheet({ groupId, bank, onDone, onClose }: BankSheetPro
 export function DeleteBankSheet({ groupId, bank, onDone, onClose }: BankSheetProps) {
   return (
     <ConfirmSheet title={strings.bankDeleteTitle(bank.name, bankCaption(bank))} confirmLabel={strings.delete} onConfirm={() => deleteBank(groupId, bank.name)}
-      onDone={() => onDone({ overview: null, toast: strings.bankDeleted })} onClose={onClose}>
+      onDone={() => onDone({ overview: null, toast: accountToast(strings.bankDeleted, 'deleted', bank.name) })} onClose={onClose}>
       <p className={HINT}>{strings.accountDeleteHint}</p>
     </ConfirmSheet>
   )

@@ -40,7 +40,7 @@ describe('NewAccountFlow', () => {
 
     expect(createAccount).toHaveBeenCalledWith(group().id, expect.objectContaining({ bank: 'Kaspi', kind: 'DEPOSIT', initialBalance: '5000', name: 'Kaspi Депозит', creditLimit: null }))
     expect(setAccountLimit).not.toHaveBeenCalled()
-    await vi.waitFor(() => expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ toast: strings.accountAddedTo('Kaspi'), detail: 'Kaspi Депозит', createdId: 'acc-new' })))
+    await vi.waitFor(() => expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ toast: { title: strings.accountAddedTo('Kaspi'), subject: { kind: 'wallet', label: 'Kaspi Депозит', change: 'saved' } }, createdId: 'acc-new' })))
   })
 
   it('saves the chosen monthly limit on the new card', async () => {
@@ -55,7 +55,7 @@ describe('NewAccountFlow', () => {
     await userEvent.click(screen.getByRole('button', { name: strings.accountAddTo('Kaspi') }))
 
     await vi.waitFor(() => expect(setAccountLimit).toHaveBeenCalledWith(group().id, 'acc-new', 100000))
-    await vi.waitFor(() => expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ toast: strings.accountAddedTo('Kaspi') })))
+    await vi.waitFor(() => expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ toast: { title: strings.accountAddedTo('Kaspi'), subject: { kind: 'wallet', label: 'Kaspi Карта', change: 'saved' } } })))
   })
 
   it('asks for the debt and the credit limit on a credit card and stores the debt as negative', async () => {
