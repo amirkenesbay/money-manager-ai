@@ -8,7 +8,7 @@ export const INSET_TOP_VAR = '--inset-top'
 export const INSET_BOTTOM_VAR = '--inset-bottom'
 export const ANDROID_PLATFORM = 'android'
 const IOS_PLATFORM = 'ios'
-const FULLSCREEN_PLATFORMS = new Set([IOS_PLATFORM, ANDROID_PLATFORM])
+const MOBILE_PLATFORMS = new Set([IOS_PLATFORM, ANDROID_PLATFORM])
 
 export function initTelegram(): boolean {
   if (!isTMA()) return false
@@ -51,7 +51,7 @@ async function mountViewport(): Promise<void> {
   setAppHeight(viewport.stableHeight())
   viewport.stableHeight.sub(setAppHeight)
   followInsets()
-  if (FULLSCREEN_PLATFORMS.has(telegramPlatform() ?? '')) requestFullscreen()
+  if (isMobileTelegram()) requestFullscreen()
 }
 
 function requestFullscreen(): void {
@@ -96,6 +96,10 @@ export function telegramPlatform(): string | undefined {
   } catch {
     return undefined
   }
+}
+
+export function isMobileTelegram(): boolean {
+  return MOBILE_PLATFORMS.has(telegramPlatform() ?? '')
 }
 
 export function launchLanguage(): string {

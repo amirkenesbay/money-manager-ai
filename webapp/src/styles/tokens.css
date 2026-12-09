@@ -59,6 +59,7 @@
   --glass-sheet: rgba(243, 247, 245, 0.97);
   --glass-sheen: rgba(255, 255, 255, 0.55);
   --glass-sheen-soft: rgba(255, 255, 255, 0.38);
+  --glass-clear: rgba(255, 255, 255, 0.14);
   --glass-frost: rgba(255, 255, 255, 0.72);
   --glass-frost-edge: rgba(255, 255, 255, 0.95);
   --tone-green: #22b46a;
@@ -151,6 +152,7 @@
   --glass-sheet: rgba(16, 22, 21, 0.97);
   --glass-sheen: rgba(255, 255, 255, 0.16);
   --glass-sheen-soft: rgba(255, 255, 255, 0.11);
+  --glass-clear: rgba(255, 255, 255, 0.04);
   --glass-frost: rgba(255, 255, 255, 0.62);
   --glass-frost-edge: rgba(255, 255, 255, 0.9);
   --tone-green: #2fca7c;

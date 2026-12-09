@@ -43,7 +43,7 @@ import { useAccounts } from '../accounts/useAccounts'
 import { useOperationMutations } from './useOperationMutations'
 import { SCREEN, WITH_TAB_BAR } from '../ui/styles'
 
-const ENTRY_SCREEN = 'has-data-entry:gap-2 has-data-entry:pt-[calc(0.75rem+var(--inset-top))] [@media(max-height:680px)]:has-data-entry:gap-2 [@media(max-height:680px)]:has-data-entry:pt-[calc(0.75rem+var(--inset-top))]'
+const ENTRY_SCREEN = 'has-data-entry:gap-2 has-data-entry:pt-[calc(0.75rem+var(--inset-top))]'
 
 const SECONDARY_TABS = TABS.filter((candidate): candidate is SecondaryTab => candidate !== 'home')
 
