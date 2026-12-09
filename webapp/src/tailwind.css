@@ -7,8 +7,9 @@
 @import './styles/tokens.css' layer(base);
 @import './styles/base.css' layer(base);
 
-@custom-variant short (@media (max-height: 760px));
-@custom-variant shorter (@media (max-height: 700px));
+@custom-variant short (&:where([data-short] *));
+@custom-variant shorter (&:where([data-shorter] *));
+@custom-variant compact (&:where([data-compact] *));
 
 @theme inline {
   --color-*: initial;

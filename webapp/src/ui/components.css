@@ -6,6 +6,31 @@
     box-shadow: var(--glass-shadow);
   }
 
+  .glass-orb {
+    position: relative;
+    background: radial-gradient(closest-side, transparent 62%, var(--glass-sheen-soft)), var(--glass-clear);
+    box-shadow:
+      inset 2px 2px 1px -1px var(--glass-rim),
+      inset -2px -2px 1px -1px var(--glass-rim-soft),
+      0 0 0 0.5px var(--glass-shade),
+      0 8px 20px var(--glass-shade);
+    -webkit-backdrop-filter: blur(2px) saturate(1.8) brightness(1.06);
+    backdrop-filter: blur(2px) saturate(1.8) brightness(1.06);
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      padding: 1.5px;
+      border-radius: inherit;
+      background: linear-gradient(135deg, var(--glass-rim) 0%, transparent 30%, transparent 65%, var(--glass-rim) 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      content: '';
+    }
+  }
+
   .pressable {
     transition: box-shadow var(--press), transform 0.45s var(--liquid-settle);
 
