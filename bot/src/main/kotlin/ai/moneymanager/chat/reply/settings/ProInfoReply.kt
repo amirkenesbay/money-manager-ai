@@ -23,7 +23,7 @@ fun RepliesBuilder<MoneyManagerState, MoneyManagerContext>.proInfoReply(
             val title = localizationService.t("pro.info.title", lang)
             val body = localizationService.t(
                 "pro.info.body", lang,
-                subscriptionLimitsService.paidAiRequestsPerDay, subscriptionLimitsService.freeAiRequestsPerWindow, subscriptionLimitsService.freeAiWindowDays
+                subscriptionLimitsService.freeAiRequestsPerWindow, subscriptionLimitsService.freeAiWindowDays
             )
             val note = localizationService.t("pro.info.activation_note", lang)
 

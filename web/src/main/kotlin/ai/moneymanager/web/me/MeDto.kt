@@ -30,7 +30,6 @@ data class SubscriptionResponse(
     val tier: SubscriptionTier,
     val expiresAt: Instant?,
     val subscribeUrl: String,
-    val aiRequestsPerDayPaid: Int,
 )
 
 data class DigestSettingRequest(

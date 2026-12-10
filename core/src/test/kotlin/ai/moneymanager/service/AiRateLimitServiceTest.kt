@@ -66,9 +66,8 @@ class AiRateLimitServiceTest {
 
         assertThat(exceeded.paid).isFalse()
         assertThat(exceeded.limit).isEqualTo(TEST_FREE_AI_REQUESTS_PER_WINDOW)
-        assertThat(exceeded.paidDailyLimit).isEqualTo(TEST_PAID_AI_REQUESTS_PER_DAY)
         assertThat(exceeded.resetDate).isEqualTo(LocalDate.of(2026, 12, 4))
-        assertThat(exceeded.messageArgs(RUSSIAN)).containsExactly("4 декабря", TEST_PAID_AI_REQUESTS_PER_DAY)
+        assertThat(exceeded.messageArgs(RUSSIAN)).containsExactly("4 декабря")
     }
 
     @Test

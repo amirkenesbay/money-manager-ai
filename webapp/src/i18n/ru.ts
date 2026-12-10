@@ -567,7 +567,7 @@ export const ru = {
 
   premiumTitle: 'Premium',
   premiumTagline: 'ИИ без пауз',
-  premiumAiPerDay: (count: number) => `До ${count} голосовых и вопросов к ИИ в день.`,
+  premiumAiDaily: 'Голосовые и вопросы к ИИ каждый день.',
   subscribePremium: 'Оформить Premium',
   premiumForeverBody: 'Premium навсегда',
   tributeNote: 'Оплата через Tribute в Telegram',

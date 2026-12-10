@@ -13,11 +13,11 @@ private const val PAID_LIMIT_KEY = "ai.limit.paid"
 
 sealed class AiRateLimitResult {
     object Allowed : AiRateLimitResult()
-    data class Exceeded(val limit: Int, val paidDailyLimit: Int, val resetDate: LocalDate, val paid: Boolean) : AiRateLimitResult() {
+    data class Exceeded(val limit: Int, val resetDate: LocalDate, val paid: Boolean) : AiRateLimitResult() {
         val messageKey: String get() = if (paid) PAID_LIMIT_KEY else FREE_LIMIT_KEY
 
         fun messageArgs(language: String?): List<Any> =
-            if (paid) listOf(limit) else listOf(formatDayMonth(resetDate, language), paidDailyLimit)
+            if (paid) listOf(limit) else listOf(formatDayMonth(resetDate, language))
     }
 }
 
@@ -52,6 +52,6 @@ class AiRateLimitService(
 
     private fun exceeded(telegramUserId: Long, count: Int, limit: Int, resetDate: LocalDate, paid: Boolean): AiRateLimitResult {
         log.info("AI rate limit exceeded: userId=$telegramUserId, count=$count, limit=$limit, paid=$paid")
-        return AiRateLimitResult.Exceeded(limit, subscriptionLimitsService.paidAiRequestsPerDay, resetDate, paid)
+        return AiRateLimitResult.Exceeded(limit, resetDate, paid)
     }
 }

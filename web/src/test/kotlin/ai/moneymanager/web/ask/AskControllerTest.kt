@@ -56,7 +56,6 @@ private const val QUESTION = "сколько на такси в этом мес�
 private const val EXAMPLE = "Сколько на такси в этом месяце?"
 private const val PARSE_TEXT = "parseCommands"
 private const val FREE_AI_LIMIT = 3
-private const val PAID_AI_LIMIT = 20
 private val AI_RESET_DATE: LocalDate = LocalDate.of(2026, 12, 4)
 
 @WebMvcTest(controllers = [AskController::class])
@@ -152,7 +151,7 @@ class AskControllerTest {
 
     @Test
     fun `stops at the free ai limit`() {
-        `when`(aiRateLimitService.tryConsume(TEST_USER_ID, false)).thenReturn(AiRateLimitResult.Exceeded(FREE_AI_LIMIT, PAID_AI_LIMIT, AI_RESET_DATE, paid = false))
+        `when`(aiRateLimitService.tryConsume(TEST_USER_ID, false)).thenReturn(AiRateLimitResult.Exceeded(FREE_AI_LIMIT, AI_RESET_DATE, paid = false))
 
         mockMvc.perform(ask("""{"text":"$QUESTION"}"""))
             .andExpect(status().isTooManyRequests)

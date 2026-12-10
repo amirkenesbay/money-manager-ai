@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { formatDate } from '../format'
 import { strings } from '../strings'
-import { AI_REQUESTS_PER_DAY_PAID, me } from '../test/fixtures'
+import { me } from '../test/fixtures'
 import { PremiumScreen } from './PremiumScreen'
 
 const LANGUAGE = 'ru'
@@ -10,11 +10,11 @@ const base = me()
 const withSubscription = (changes: Partial<typeof base.subscription>) => me({ subscription: { ...base.subscription, ...changes } })
 
 describe('PremiumScreen', () => {
-  it('offers to subscribe and tells how many AI requests a day Premium gives', () => {
+  it('offers to subscribe and says Premium gives AI every day', () => {
     render(<PremiumScreen me={base} onBack={vi.fn()} />)
 
     expect(screen.getByText(strings.premiumTagline)).toBeInTheDocument()
-    expect(screen.getByText(strings.premiumAiPerDay(AI_REQUESTS_PER_DAY_PAID))).toBeInTheDocument()
+    expect(screen.getByText(strings.premiumAiDaily)).toBeInTheDocument()
     expect(screen.getByText(strings.tributeNote)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: strings.subscribePremium })).toBeInTheDocument()
   })

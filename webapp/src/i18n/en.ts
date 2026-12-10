@@ -568,7 +568,7 @@ export const en: Strings = {
 
   premiumTitle: 'Premium',
   premiumTagline: 'AI without pauses',
-  premiumAiPerDay: (count: number) => `Up to ${count} voice notes and AI questions a day.`,
+  premiumAiDaily: 'Voice notes and AI questions every day.',
   subscribePremium: 'Get Premium',
   premiumForeverBody: 'Premium forever',
   tributeNote: 'Payment opens in Tribute — right inside Telegram',

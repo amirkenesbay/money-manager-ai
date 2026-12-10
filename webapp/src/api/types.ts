@@ -26,7 +26,6 @@ export interface Subscription {
   tier: SubscriptionTier
   expiresAt: string | null
   subscribeUrl: string
-  aiRequestsPerDayPaid: number
 }
 
 export type DigestKind = 'DAY' | 'WEEK' | 'MONTH'
