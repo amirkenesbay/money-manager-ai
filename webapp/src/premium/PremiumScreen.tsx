@@ -43,7 +43,7 @@ export function PremiumScreen({ me, onBack }: { me: Me; onBack: () => void }) {
             </Button>
           )}
           <p className={cn(CAPTION, 'flex flex-col text-center')}>
-            <span>{strings.premiumAiPerDay(subscription.aiRequestsPerDayPaid)}</span>
+            <span>{strings.premiumAiDaily}</span>
             <span>{strings.tributeNote}</span>
           </p>
         </div>

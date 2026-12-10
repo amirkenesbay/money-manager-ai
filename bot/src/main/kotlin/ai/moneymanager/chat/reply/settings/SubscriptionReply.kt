@@ -23,18 +23,17 @@ fun RepliesBuilder<MoneyManagerState, MoneyManagerContext>.subscriptionViewReply
             val lang = context.userInfo?.language
             val userInfo = context.userInfo
             val hasPaidSubscription = userInfo?.hasActivePaidSubscription() == true
-            val paidPerDay = subscriptionLimitsService.paidAiRequestsPerDay
 
             val title = localizationService.t("subscription.view.title", lang)
             val body = if (userInfo?.whitelisted == true) {
-                localizationService.t("subscription.view.forever", lang, paidPerDay)
+                localizationService.t("subscription.view.forever", lang)
             } else if (hasPaidSubscription) {
                 val expiresAt = userInfo?.subscriptionExpiresAt?.toLocalDate()?.format(dateFormatter).orEmpty()
-                localizationService.t("subscription.view.paid", lang, expiresAt, paidPerDay)
+                localizationService.t("subscription.view.paid", lang, expiresAt)
             } else {
                 val freeBody = localizationService.t(
                     "subscription.view.free", lang,
-                    subscriptionLimitsService.freeAiRequestsPerWindow, subscriptionLimitsService.freeAiWindowDays, paidPerDay
+                    subscriptionLimitsService.freeAiRequestsPerWindow, subscriptionLimitsService.freeAiWindowDays
                 )
                 freeBody + localizationService.t("subscription.view.upgrade_hint", lang, PREMIUM_SUBSCRIBE_LINK)
             }

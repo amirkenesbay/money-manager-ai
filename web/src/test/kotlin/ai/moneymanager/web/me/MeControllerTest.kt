@@ -13,7 +13,6 @@ import ai.moneymanager.domain.model.SubscriptionTier
 import ai.moneymanager.domain.model.UserAccess
 import ai.moneymanager.domain.model.UserInfo
 import ai.moneymanager.service.OnboardingService
-import ai.moneymanager.service.SubscriptionLimitsService
 import ai.moneymanager.service.UserInfoService
 import ai.moneymanager.web.ApiWebLayerSetup
 import ai.moneymanager.testing.ENGLISH
@@ -35,7 +34,6 @@ import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
-import org.springframework.test.web.servlet.ResultActions
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
@@ -57,13 +55,10 @@ private const val OPENING_BALANCE = "150000.50"
 
 @WebMvcTest(controllers = [MeController::class])
 @ApiWebLayerSetup
-@Import(MeResponseFactory::class, SubscriptionLimitsService::class)
+@Import(MeResponseFactory::class)
 class MeControllerTest {
     @Autowired
     private lateinit var mockMvc: MockMvc
-
-    @Autowired
-    private lateinit var limits: SubscriptionLimitsService
 
     @MockitoBean
     private lateinit var userInfoService: UserInfoService
@@ -108,7 +103,6 @@ class MeControllerTest {
             .andExpect(jsonPath("$.subscription.tier").value("FREE"))
             .andExpect(jsonPath("$.subscription.expiresAt").value(nullValue()))
             .andExpect(jsonPath("$.subscription.subscribeUrl").value(PREMIUM_SUBSCRIBE_LINK))
-            .andExpectPaidAiCap()
     }
 
     @Test
@@ -120,7 +114,6 @@ class MeControllerTest {
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.subscription.tier").value("PAID"))
             .andExpect(jsonPath("$.subscription.expiresAt").value(expiresAt.atZone(ZoneId.systemDefault()).toInstant().toString()))
-            .andExpectPaidAiCap()
     }
 
     @Test
@@ -131,7 +124,6 @@ class MeControllerTest {
         mockMvc.perform(get(ME_PATH).withTelegramAuth())
             .andExpect(jsonPath("$.subscription.tier").value("FREE"))
             .andExpect(jsonPath("$.subscription.expiresAt").value(nullValue()))
-            .andExpectPaidAiCap()
     }
 
     @Test
@@ -216,11 +208,11 @@ class MeControllerTest {
     }
 
     @Test
-    fun `describes premium with its daily AI cap and no free comparison`() {
+    fun `describes premium without a daily AI cap or a free comparison`() {
         givenCurrentUser(testUser())
 
         mockMvc.perform(get(ME_PATH).withTelegramAuth())
-            .andExpectPaidAiCap()
+            .andExpect(jsonPath("$.subscription.aiRequestsPerDayPaid").doesNotExist())
             .andExpect(jsonPath("$.subscription.limits").doesNotExist())
             .andExpect(jsonPath("$.subscription.freeLimits").doesNotExist())
             .andExpect(jsonPath("$.subscription.paidLimits").doesNotExist())
@@ -235,7 +227,6 @@ class MeControllerTest {
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.subscription.tier").value("PAID"))
             .andExpect(jsonPath("$.subscription.expiresAt").value(nullValue()))
-            .andExpectPaidAiCap()
     }
 
     @Test
@@ -336,7 +327,4 @@ class MeControllerTest {
     private fun assertOnboardingUntouched() {
         check(mockingDetails(onboardingService).invocations.isEmpty()) { "onboarding must not be called" }
     }
-
-    private fun ResultActions.andExpectPaidAiCap(): ResultActions =
-        andExpect(jsonPath("$.subscription.aiRequestsPerDayPaid").value(limits.paidAiRequestsPerDay))
 }

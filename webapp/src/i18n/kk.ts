@@ -560,7 +560,7 @@ export const kk: Strings = {
 
   premiumTitle: 'Premium',
   premiumTagline: 'ИИ үзіліссіз',
-  premiumAiPerDay: (count: number) => `Күніне ${count} дейін дауыстық хабар мен ИИ сұрағы.`,
+  premiumAiDaily: 'Дауыстық хабар мен ИИ сұрақтары күн сайын.',
   subscribePremium: 'Premium рәсімдеу',
   premiumForeverBody: 'Premium мерзімсіз',
   tributeNote: 'Төлем Tribute-та ашылады — тура Telegram ішінде',

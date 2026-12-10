@@ -2,7 +2,6 @@ import { type Account, APP_HINTS, type AppHint, type Balance, type Category, typ
 
 export const PERSONAL_GROUP_ID = '6650a1b2c3d4e5f6a7b8c9d0'
 export const FAMILY_GROUP_ID = '6650a1b2c3d4e5f6a7b8c9d1'
-export const AI_REQUESTS_PER_DAY_PAID = 20
 export const SUBSCRIBE_URL = 'https://t.me/tribute/app?startapp=test'
 
 export const EVERY_HINT: AppHint[] = [...APP_HINTS]
@@ -25,7 +24,6 @@ export const me = (overrides: Partial<Me> = {}): Me => ({
     tier: 'FREE',
     expiresAt: null,
     subscribeUrl: SUBSCRIBE_URL,
-    aiRequestsPerDayPaid: AI_REQUESTS_PER_DAY_PAID,
   },
   ...overrides,
 })

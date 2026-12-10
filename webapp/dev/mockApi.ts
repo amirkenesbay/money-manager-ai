@@ -30,7 +30,6 @@ const CONFLICT_STATUS = 409
 const CREATED_STATUS = 201
 const DEFAULT_REMINDER_ICON = '🔔'
 const VOICE_DELAY_MS = 1500
-const AI_REQUESTS_PER_DAY_PAID = 20
 const SUBSCRIBE_URL = 'https://t.me/tribute/app?startapp=s11rb'
 const DEFAULT_PAGE_SIZE = 20
 const FILLER_OPERATIONS = 26
@@ -61,7 +60,6 @@ const me = (activeGroupId: string | null, tier: SubscriptionTier): Me => ({
     tier,
     expiresAt: tier === 'PAID' ? PREMIUM_EXPIRES_AT : null,
     subscribeUrl: SUBSCRIBE_URL,
-    aiRequestsPerDayPaid: AI_REQUESTS_PER_DAY_PAID,
   },
 })
 
